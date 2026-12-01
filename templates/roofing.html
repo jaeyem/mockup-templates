@@ -256,7 +256,7 @@ const SITE = {
 
   const sectionHead = (num, eb, title, sub = "", { center = false, dark = false } = {}) => `
     <div class="${center ? "mx-auto text-center" : ""} max-w-2xl">
-      <p class="font-display text-sm font-bold uppercase tracking-[0.16em] ${dark ? "text-copper-light" : "text-copper-dark"}">${num ? `<span class="${dark ? "text-white/40" : "text-stone-400"}">${num} /</span> ` : ""}${esc(eb)}</p>
+      <p class="font-display text-base font-bold ${dark ? "text-copper-light" : "text-copper-dark"}">${num ? `<span class="${dark ? "text-white/40" : "text-stone-400"}">${num} /</span> ` : ""}${esc(eb)}</p>
       <h2 class="mt-3 font-display text-[2.1rem] sm:text-5xl leading-[1.04] font-extrabold tracking-tight ${dark ? "text-white" : "text-ink"}">${title}</h2>
       ${sub ? `<p class="mt-4 text-lg ${dark ? "text-stone-300" : "text-stone-600"}">${sub}</p>` : ""}
     </div>`;
@@ -382,17 +382,17 @@ const SITE = {
       <ul class="mt-5 space-y-3 flex-1">
         ${g.items.map((s) => `
           <li class="flex items-start gap-3">
-            <span class="mt-0.5 w-7 h-7 shrink-0 rounded-full ${big ? "bg-white/10 text-copper-light" : "bg-paper text-copper-dark"} flex items-center justify-center">${icon(s.icon, "w-4 h-4")}</span>
+            <span class="mt-0.5 shrink-0 ${big ? "text-copper-light" : "text-copper-dark"}">${icon(s.icon, "w-5 h-5")}</span>
             <span><span class="block font-semibold ${big ? "text-white" : "text-ink"}">${esc(s.name)}</span>${has(s.desc) ? `<span class="block text-[15px] ${big ? "text-stone-300" : "text-stone-600"}">${esc(s.desc)}</span>` : ""}</span>
           </li>`).join("")}
       </ul>
-      <a href="#contact" data-service="${esc(g.items[0].name)}" class="mt-7 inline-flex items-center gap-2 font-bold ${big ? "text-copper-light" : "text-copper-dark"} hover:gap-3 transition-all">${ctaLabel} ${icon("arrow", "w-4 h-4")}<span class="sr-only">: ${esc(g.title)}</span></a>
+      <a href="#contact" data-service="${esc(g.items[0].name)}" class="mt-7 inline-flex items-center gap-2 font-bold ${big ? "text-copper-light" : "text-copper-dark"} hover:underline underline-offset-4">${ctaLabel} ${icon("arrow", "w-4 h-4")}<span class="sr-only">: ${esc(g.title)}</span></a>
     </article>`;
   };
   const servicesSection = !GROUPS.length ? "" : `
   <section id="services" class="py-20 sm:py-28">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      ${sectionHead(num(), "Services", "Roofing, top to bottom.", `Serving ${esc(cityShort)} and nearby areas.`)}
+      ${sectionHead(num(), "Services", "What we do", `Serving ${esc(cityShort)} and nearby areas.`)}
       <div class="mt-12 grid gap-5 ${GROUPS.length > 2 ? "md:grid-cols-4" : GROUPS.length === 2 ? "md:grid-cols-2" : ""}">
         ${GROUPS.map(groupCard).join("")}
       </div>
@@ -433,9 +433,9 @@ const SITE = {
               ${has(g.caption) ? `<figcaption class="mt-2 text-sm text-stone-300">${esc(g.caption)}</figcaption>` : ""}
             </figure>`).join("")}
         </div>
-        ${gallery.length > 2 ? `<div class="lg:col-span-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${gallery.slice(2).map((g) => `
+        ${gallery.length > 2 ? `<div class="lg:col-span-5 grid gap-5 ${gallery.length === 3 ? "" : "sm:grid-cols-2 lg:grid-cols-3"}">${gallery.slice(2).map((g) => `
             <figure>
-              ${img(g.src, g.alt, 800, 600, "w-full h-auto rounded-3xl object-cover aspect-[4/3]", "dark")}
+              ${img(g.src, g.alt, gallery.length === 3 ? 1600 : 800, gallery.length === 3 ? 600 : 600, `w-full h-auto rounded-3xl object-cover ${gallery.length === 3 ? "aspect-[4/3] sm:aspect-[8/3]" : "aspect-[4/3]"}`, "dark")}
               ${has(g.caption) ? `<figcaption class="mt-2 text-sm text-stone-300">${esc(g.caption)}</figcaption>` : ""}
             </figure>`).join("")}</div>` : ""}
       </div>
@@ -448,7 +448,7 @@ const SITE = {
   <section id="reviews" class="relative py-20 sm:py-28">
     ${SITE.showProjects ? peak("var(--primary)") : ""}
     <div class="mx-auto max-w-5xl px-4 sm:px-6 text-center">
-      <p class="font-display text-sm font-bold uppercase tracking-[0.16em] text-copper-dark"><span class="text-stone-400">${num()} /</span> Reviews</p>
+      <p class="font-display text-base font-bold text-copper-dark"><span class="text-stone-500">${num()} /</span> Reviews</p>
       ${hasRating ? `
       <a ${has(SITE.rating.url) ? `href="${esc(SITE.rating.url)}" target="_blank" rel="noopener"` : ""} class="mt-5 inline-flex items-center gap-3 rounded-full bg-white border border-stone-200 px-5 py-2.5">
         ${GOOGLE_G}${stars(SITE.rating.value, "w-4 h-4")}<span class="font-bold text-ink text-[15px]">${ratingText()}</span>
@@ -521,12 +521,12 @@ const SITE = {
   const steps = [
     ["phone", "Reach out", "Call us or send the form with a few details about your roof."],
     ["search", "We take a look", "We'll set a time to come out and look at your roof."],
-    ["hammer", "We do the work", "Once you're ready, our crew takes care of the job."],
+    ["hammer", "We do the work", "Once you're ready, we schedule the work and get it done."],
   ];
   const process = !SITE.showProcess ? "" : `
   <section class="py-20 sm:py-28">
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
-      ${sectionHead(num(), "How it works", "Three steps to a sound roof.")}
+      ${sectionHead(num(), "How it works", "Three simple steps")}
       <ol class="mt-12 grid gap-5 md:grid-cols-3">
         ${steps.map(([i, t, d], k) => `
           <li class="relative overflow-hidden rounded-3xl bg-white border border-stone-200 p-8">
@@ -545,7 +545,7 @@ const SITE = {
     ${peak(SITE.showProcess ? "#FAF7F2" : is247 ? "var(--accent)" : whyPoints.length ? "#FFFFFF" : "#FAF7F2")}
     <div class="mx-auto max-w-7xl px-4 sm:px-6 grid lg:grid-cols-12 gap-12">
       <div class="lg:col-span-7">
-        ${sectionHead(num(), "Service area", `Proudly roofing ${esc(cityShort)} &amp; beyond`, "", { dark: true })}
+        ${sectionHead(num(), "Service area", `Serving ${esc(cityShort)}${(SITE.serviceArea || []).filter(has).length > 1 ? " &amp; nearby" : ""}`, "", { dark: true })}
         ${has(SITE.serviceArea) ? `
         <p class="mt-8 font-display text-2xl sm:text-3xl font-bold leading-relaxed text-stone-300">
           ${SITE.serviceArea.map((a) => `<span class="text-white">${esc(a)}</span>`).join(`<span class="text-copper-light mx-2" aria-hidden="true">/</span>`)}
@@ -592,7 +592,7 @@ const SITE = {
     <div class="mx-auto max-w-7xl px-4 sm:px-6">
       <div class="rounded-[2.5rem] bg-white border border-stone-200 overflow-hidden grid lg:grid-cols-12">
         <div class="lg:col-span-5 bg-copper text-white p-8 sm:p-12 flex flex-col">
-          <p class="font-display text-sm font-bold uppercase tracking-[0.16em] text-white/70">${num()} / Contact</p>
+          <p class="font-display text-base font-bold text-white/90">${num()} / Contact</p>
           <h2 class="mt-3 font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-[1.02]">${ctaLabel}</h2>
           <p class="mt-4 text-lg text-orange-50">Tell us about your roof and we'll get back to you.</p>
           <div class="mt-auto pt-10 space-y-4">
@@ -601,10 +601,10 @@ const SITE = {
               <span><span class="block text-sm text-orange-100">${is247 ? "Call any time, 24/7" : "Call us"}</span><span class="block font-display text-2xl font-bold group-hover:underline underline-offset-4">${esc(SITE.phone)}</span></span>
             </a>
             ${has(SITE.email) ? `<a href="mailto:${esc(SITE.email)}" class="flex items-center gap-4 group">
-              <span class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center">${icon("mail", "w-6 h-6")}</span>
+              <span class="w-12 flex justify-center">${icon("mail", "w-6 h-6")}</span>
               <span class="font-semibold break-all group-hover:underline">${esc(SITE.email)}</span>
             </a>` : ""}
-            <p class="flex items-center gap-4"><span class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center">${icon("pin", "w-6 h-6")}</span><span class="font-semibold">${esc(SITE.city)}</span></p>
+            <p class="flex items-center gap-4"><span class="w-12 flex justify-center">${icon("pin", "w-6 h-6")}</span><span class="font-semibold">${esc(SITE.city)}</span></p>
           </div>
         </div>
         <form class="demo-form lg:col-span-7 p-8 sm:p-12 grid gap-5 sm:grid-cols-2 content-start" novalidate>

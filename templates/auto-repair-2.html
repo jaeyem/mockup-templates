@@ -235,7 +235,7 @@ const SITE = {
     `<img src="${esc(has(src) ? src : placeholder("Photo: " + alt, w, h))}" alt="${esc(alt)}" width="${w}" height="${h}" class="${cls}" loading="lazy" decoding="async" />`;
 
   const tag = (text, dark = false) =>
-    `<p class="inline-flex items-center gap-2 rounded-full ${dark ? "bg-white/10 text-white" : "bg-petrol-tint text-petrol"} px-3 py-1 text-sm font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-amber2" aria-hidden="true"></span>${text}</p>`;
+    `<p class="text-base font-semibold ${dark ? "text-amber2" : "text-petrol"}">${text}</p>`;
   const h2 = (text, dark = false) =>
     `<h2 class="mt-4 font-display font-bold text-[2rem] sm:text-[2.75rem] leading-[1.08] tracking-tight ${dark ? "text-white" : "text-slate-900"}">${text}</h2>`;
   const btnAmber = "inline-flex items-center justify-center gap-2 rounded-xl bg-amber2 text-slate-900 font-bold px-6 py-3.5 hover:brightness-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-200";
@@ -317,7 +317,7 @@ const SITE = {
       <div class="text-white">
         ${tag(`Auto repair · ${esc(cityShort)}`, true)}
         <h1 class="mt-5 font-display font-bold text-[2.5rem] sm:text-6xl leading-[1.02] tracking-tight">
-          ${has(SITE.tagline) ? esc(SITE.tagline) : `Honest answers about <span class="text-amber2">your car</span>.`}
+          ${has(SITE.tagline) ? esc(SITE.tagline) : `Auto repair in <span class="text-amber2">${esc(cityShort)}</span>`}
         </h1>
         <p class="mt-5 text-lg text-white/80 max-w-xl">Book your vehicle in at ${esc(SITE.name)}${hasAddress ? `, ${esc(SITE.address)}` : ` in ${esc(cityShort)}`}.</p>
         <div class="mt-8 flex flex-col sm:flex-row gap-3">
@@ -462,7 +462,7 @@ const SITE = {
       <ol class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-0">
         ${steps.map(([ic, t, d], i) => `
         <li class="relative flex gap-4 lg:px-6 ${i ? "lg:border-l lg:border-white/15" : "lg:pl-0"}">
-          <span class="w-12 h-12 rounded-xl bg-white/10 text-amber2 flex items-center justify-center shrink-0">${icon(ic, "w-6 h-6")}</span>
+          <span class="shrink-0 pt-1 text-amber2">${icon(ic, "w-7 h-7")}</span>
           <span>
             <span class="block font-mono text-xs text-white/60">STEP ${i + 1}</span>
             <span class="block font-display font-bold text-lg">${t}</span>

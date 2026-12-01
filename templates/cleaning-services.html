@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
   <title>Cleaning Services</title>
   <meta name="description" content="" />
 
@@ -10,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind Play CDN: perfect for previews. For a live client site, compile Tailwind instead. -->
+  <!-- Tailwind Play CDN: fine for previews. For a live client site, compile Tailwind instead. -->
   <script src="https://cdn.tailwindcss.com/3.4.16"></script>
   <script>
     tailwind.config = {
@@ -40,8 +41,8 @@
       --brand-dark: color-mix(in srgb, var(--brand) 78%, black);
     }
     html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     body { -webkit-font-smoothing: antialiased; }
-    [x-cloak] { display: none; }
   </style>
 </head>
 <body class="bg-white text-slate-700 font-sans">
@@ -49,8 +50,13 @@
 <!--
   ============================================================
    EDIT THIS BLOCK ONLY. Everything on the page is built from it.
+   Same fields as cleaning-services-2.html, so details can be pasted into either design.
    - Use only real details from the business. Don't invent reviews or claims.
-   - Leave a field as "" or [] to hide it (e.g. no reviews = no reviews section).
+   - Leave a field as "" or [] (or "UNKNOWN") to hide it (e.g. no reviews = no reviews section).
+   - YES/NO/UNKNOWN fields: only "YES" shows anything.
+   - Quote wording comes from what they actually offer:
+       freeQuotes YES -> "Get a Free Quote"
+       otherwise      -> "Request a Quote"
    - images: paste a URL or a relative path like "images/hero.jpg".
      Leave empty to show a labeled placeholder.
   ============================================================
@@ -64,11 +70,15 @@ const SITE = {
   email: "",                     // optional, shown in the contact section if set
   brandColor: "#0F766E",         // from their logo/signage; needs to stay readable behind white text
 
+  freeQuotes: "UNKNOWN",         // "YES" only if their listing/site says quotes are free
+  commercial: "UNKNOWN",         // "YES" if they also clean offices/businesses
+
   services: [
-    // icon options: home, building, sparkle, truck, window, sofa, leaf, calendar
-    { name: "[SERVICE 1]", desc: "[Optional one-line description]", icon: "home" },
-    { name: "[SERVICE 2]", desc: "[Optional one-line description]", icon: "building" },
-    { name: "[SERVICE 3]", desc: "[Optional one-line description]", icon: "sparkle" },
+    // icon options: home, building, spray, truck, window, sofa, leaf, calendar
+    // includes: optional checklist of what a visit covers, word for word from THEIR site. [] = hidden.
+    { name: "[SERVICE 1]", desc: "[Optional one-line description]", icon: "home", includes: ["[INCLUDED ITEM]", "[INCLUDED ITEM]", "[INCLUDED ITEM]"] },
+    { name: "[SERVICE 2]", desc: "[Optional one-line description]", icon: "building", includes: [] },
+    { name: "[SERVICE 3]", desc: "[Optional one-line description]", icon: "spray", includes: [] },
   ],
 
   hours: [
@@ -106,36 +116,47 @@ const SITE = {
 (function () {
   /* ---------- helpers ---------- */
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const has = (v) => (Array.isArray(v) ? v.length > 0 : String(v ?? "").trim() !== "");
+  const has = (v) => (Array.isArray(v) ? v.length > 0 : String(v ?? "").trim() !== "" && !/^unknown$/i.test(String(v).trim()));
+  const yes = (v) => /^\s*yes/i.test(String(v ?? ""));
 
   const digits = String(SITE.phone).replace(/\D/g, "");
   const tel = digits.length === 10 ? `tel:+1${digits}` : digits.length === 11 && digits[0] === "1" ? `tel:+${digits}` : `tel:${digits}`;
+  const cityShort = String(SITE.city).split(",")[0];
+  const freeQ = yes(SITE.freeQuotes);
+  const quoteCta = freeQ ? "Get a Free Quote" : "Request a Quote";
+  const quoteSubmit = freeQ ? "Request My Free Quote" : "Send My Quote Request";
+  const who = yes(SITE.commercial) ? "homes and businesses" : "homes";
+  const services = (SITE.services || []).filter((s) => has(s.name));
+  const areas = (SITE.serviceArea || []).filter(has);
+  const trust = (SITE.trustPoints || []).filter(has);
+  const reviewsList = (SITE.reviews || []).filter((r) => has(r.text));
 
   document.documentElement.style.setProperty("--brand", SITE.brandColor || "#0F766E");
 
   const ICONS = {
     home: "M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5",
     building: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18M8 7h4M8 11h4M8 15h4",
-    sparkle: "M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8L12 3zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8L19 15z",
+    spray: "M8 21v-9l2-3h4l2 3v9zM10 9V6h5l2 1.5-2 1.5M19.5 5h.01M21.5 3.5h.01M21.5 6.5h.01",
+    sparkle: "M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8L12 3z", // kept so older copies still render
     truck: "M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
     window: "M4 4h16v16H4zM12 4v16M4 12h16",
     sofa: "M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2",
     leaf: "M5 19c0-8 6-14 15-14 0 9-6 15-14 15-.5 0-1 0-1-1zM5 19l7-7",
     calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
-    shield: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4",
     check: "M5 12l4.5 4.5L19 7",
     phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
     pin: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
     clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
     mail: "M3 6h18v12H3zM3 7l9 6 9-6",
+    arrow: "M5 12h14M13 6l6 6-6 6",
   };
   const icon = (name, cls = "w-6 h-6") =>
-    `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.sparkle}"/></svg>`;
+    `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.spray}"/></svg>`;
 
   const STAR = "M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z";
   const stars = (n, cls = "w-5 h-5") => {
     const filled = Math.max(0, Math.min(5, Math.round(parseFloat(n) || 0)));
-    return `<span class="inline-flex gap-0.5" aria-label="${filled} out of 5 stars">${[1, 2, 3, 4, 5]
+    return `<span class="inline-flex gap-0.5" role="img" aria-label="${filled} out of 5 stars">${[1, 2, 3, 4, 5]
       .map((i) => `<svg class="${cls} ${i <= filled ? "text-amber-400" : "text-slate-200"}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${STAR}"/></svg>`)
       .join("")}</span>`;
   };
@@ -154,14 +175,19 @@ const SITE = {
     `<img src="${esc(has(src) ? src : placeholder("Photo: " + alt, w, h))}" alt="${esc(alt)}" width="${w}" height="${h}" class="${cls}" loading="lazy" decoding="async" />`;
 
   const callBtn = (label, cls) =>
-    `<a href="${tel}" class="inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white font-semibold shadow-sm hover:bg-brand-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 transition ${cls}">${icon("phone", "w-5 h-5")}${label}</a>`;
+    `<a href="${tel}" class="inline-flex items-center justify-center gap-2 rounded-full bg-brand text-white font-semibold shadow-sm hover:bg-brand-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 transition-colors ${cls}">${icon("phone", "w-5 h-5")}${label}</a>`;
 
-  const sectionHead = (eyebrow, title, sub = "") => `
+  const sectionHead = (title, sub = "") => `
     <div class="max-w-2xl">
-      <p class="text-sm font-semibold uppercase tracking-wider text-brand">${esc(eyebrow)}</p>
-      <h2 class="mt-2 font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">${title}</h2>
+      <h2 class="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-tight">${title}</h2>
       ${sub ? `<p class="mt-3 text-lg text-slate-600">${sub}</p>` : ""}
     </div>`;
+
+  /* ---------- preview banner ---------- */
+  const banner = `
+  <div class="bg-slate-900 text-slate-100 text-center text-xs sm:text-sm px-4 py-2">
+    Preview website made for <strong class="font-semibold">${esc(SITE.name)}</strong> – not yet live
+  </div>`;
 
   /* ---------- sections ---------- */
   const header = `
@@ -170,9 +196,9 @@ const SITE = {
       <a href="#top" class="font-display font-bold text-slate-900 text-lg truncate">${esc(SITE.name)}</a>
       <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600" aria-label="Main">
         <a href="#services" class="hover:text-brand">Services</a>
-        ${has(SITE.reviews) ? `<a href="#reviews" class="hover:text-brand">Reviews</a>` : ""}
+        ${reviewsList.length ? `<a href="#reviews" class="hover:text-brand">Reviews</a>` : ""}
         <a href="#area" class="hover:text-brand">Service Area</a>
-        <a href="#quote" class="hover:text-brand">Free Quote</a>
+        <a href="#quote" class="hover:text-brand">${freeQ ? "Free Quote" : "Get a Quote"}</a>
       </nav>
       ${callBtn(`<span class="sm:hidden">Call</span><span class="hidden sm:inline">${esc(SITE.phone)}</span>`, "px-4 py-2 text-sm shrink-0")}
     </div>
@@ -186,19 +212,19 @@ const SITE = {
           ${icon("pin", "w-4 h-4 text-brand")}${esc(SITE.city)}
         </p>
         <h1 class="mt-5 font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.05]">${esc(SITE.name)}</h1>
-        <p class="mt-5 text-lg sm:text-xl text-slate-600 max-w-xl">${esc(SITE.tagline)}</p>
+        ${has(SITE.tagline) ? `<p class="mt-5 text-lg sm:text-xl text-slate-600 max-w-xl">${esc(SITE.tagline)}</p>` : ""}
         <div class="mt-8 flex flex-col sm:flex-row gap-3">
           ${callBtn("Call Now", "px-8 py-4 text-lg")}
-          <a href="#quote" class="inline-flex items-center justify-center rounded-full border-2 border-slate-200 bg-white px-8 py-4 text-lg font-semibold text-slate-800 hover:border-brand hover:text-brand transition">Get a Free Quote</a>
+          <a href="#quote" class="inline-flex items-center justify-center rounded-full border-2 border-slate-200 bg-white px-8 py-4 text-lg font-semibold text-slate-800 hover:border-brand hover:text-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 transition-colors">${quoteCta}</a>
         </div>
         ${has(SITE.rating.value) ? `
         <div class="mt-6 flex items-center gap-2 text-sm text-slate-600">
           ${stars(SITE.rating.value, "w-4 h-4")}
           <span><strong class="text-slate-900">${esc(SITE.rating.value)}</strong>${has(SITE.rating.count) ? ` from ${esc(SITE.rating.count)} Google reviews` : " on Google"}</span>
         </div>` : ""}
-        ${has(SITE.trustPoints) ? `
+        ${trust.length ? `
         <ul class="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-slate-700">
-          ${SITE.trustPoints.slice(0, 3).map((t) => `<li class="flex items-center gap-1.5">${icon("check", "w-4 h-4 text-brand")}${esc(t)}</li>`).join("")}
+          ${trust.slice(0, 3).map((t) => `<li class="flex items-center gap-1.5">${icon("check", "w-4 h-4 text-brand")}${esc(t)}</li>`).join("")}
         </ul>` : ""}
       </div>
       <div class="relative">
@@ -207,46 +233,54 @@ const SITE = {
     </div>
   </section>`;
 
-  const services = `
+  // Services: open columns (no boxed cards), each with its own "what's included" checklist
+  const servicesSection = `
   <section id="services" class="py-16 sm:py-24">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      ${sectionHead("Services", "What we clean", `Serving ${esc(SITE.city)} and nearby areas.`)}
-      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        ${SITE.services.map((s) => `
-          <article class="rounded-2xl border border-slate-200 p-6 hover:border-brand hover:shadow-md transition">
-            <div class="w-12 h-12 rounded-xl bg-brand-50 text-brand flex items-center justify-center">${icon(s.icon)}</div>
-            <h3 class="mt-5 font-display text-lg font-bold text-slate-900">${esc(s.name)}</h3>
+      ${sectionHead("What we clean", areas.length ? `For ${who} in ${esc(cityShort)} and nearby areas.` : `For ${who} in ${esc(cityShort)}.`)}
+      <div class="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-${Math.min(Math.max(services.length, 1), 3)}">
+        ${services.map((s, i) => {
+          const inc = (s.includes || []).filter(has);
+          return `
+          <article class="flex flex-col border-t-2 border-brand pt-6">
+            <h3 class="flex items-center gap-2.5 font-display text-xl font-bold text-slate-900">${icon(s.icon, "w-6 h-6 text-brand shrink-0")}${esc(s.name)}</h3>
             ${has(s.desc) ? `<p class="mt-2 text-slate-600">${esc(s.desc)}</p>` : ""}
-          </article>`).join("")}
+            ${inc.length ? `
+            <div class="mt-5">
+              <p class="text-sm font-semibold text-slate-900">What's included</p>
+              <ul class="mt-2 space-y-1.5">
+                ${inc.map((t) => `<li class="flex items-start gap-2 text-slate-700">${icon("check", "w-4 h-4 mt-1 text-brand shrink-0")}${esc(t)}</li>`).join("")}
+              </ul>
+            </div>` : ""}
+            <a href="#quote" data-service="${i}" class="mt-auto pt-5 inline-flex items-center gap-1.5 self-start font-semibold text-brand hover:underline underline-offset-4 rounded focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-100">${freeQ ? "Free quote" : "Get a quote"} for this ${icon("arrow", "w-4 h-4")}<span class="sr-only">: ${esc(s.name)}</span></a>
+          </article>`;
+        }).join("")}
       </div>
     </div>
   </section>`;
 
-  const reviews = !has(SITE.reviews) ? "" : `
+  const reviews = !reviewsList.length ? "" : `
   <section id="reviews" class="py-16 sm:py-24 bg-slate-50">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
       <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
-        ${sectionHead("Reviews", "What customers say")}
+        ${sectionHead("What customers say")}
         ${has(SITE.rating.value) ? `
-        <div class="flex items-center gap-4 rounded-2xl bg-white border border-slate-200 px-5 py-4 self-start md:self-auto">
+        <div class="flex items-center gap-4 self-start md:self-auto">
           <span class="font-display text-4xl font-extrabold text-slate-900">${esc(SITE.rating.value)}</span>
           <div>
             ${stars(SITE.rating.value)}
-            <p class="text-sm text-slate-500 mt-0.5">${has(SITE.rating.count) ? `${esc(SITE.rating.count)} Google reviews` : "Google rating"}</p>
+            <p class="text-sm text-slate-600 mt-0.5">${has(SITE.rating.count) ? `${esc(SITE.rating.count)} Google reviews` : "Google rating"}</p>
           </div>
         </div>` : ""}
       </div>
-      <div class="mt-10 grid gap-5 md:grid-cols-${Math.min(SITE.reviews.length, 3)}">
-        ${SITE.reviews.map((r) => `
-          <figure class="rounded-2xl bg-white border border-slate-200 p-6 flex flex-col">
+      <div class="mt-10 grid gap-5 md:grid-cols-${Math.min(reviewsList.length, 3)}">
+        ${reviewsList.map((r) => `
+          <figure class="rounded-2xl bg-white p-6 flex flex-col">
             ${stars(r.stars, "w-4 h-4")}
             <blockquote class="mt-4 text-slate-700 leading-relaxed flex-1">“${esc(r.text)}”</blockquote>
-            <figcaption class="mt-5 flex items-center gap-3">
-              <span class="w-9 h-9 rounded-full bg-brand-100 text-brand font-semibold flex items-center justify-center" aria-hidden="true">${esc(String(r.name).replace(/[^A-Za-z]/g, "").charAt(0) || "★")}</span>
-              <span>
-                <span class="block font-semibold text-slate-900 text-sm">${esc(r.name)}</span>
-                <span class="block text-xs text-slate-500">Google review</span>
-              </span>
+            <figcaption class="mt-5 text-sm">
+              <span class="font-semibold text-slate-900">${esc(r.name)}</span>
+              <span class="text-slate-500"> · Google review</span>
             </figcaption>
           </figure>`).join("")}
       </div>
@@ -254,19 +288,19 @@ const SITE = {
     </div>
   </section>`;
 
-  const why = !has(SITE.trustPoints) ? "" : `
+  const why = !trust.length ? "" : `
   <section id="why" class="py-16 sm:py-24">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
       <div class="order-2 lg:order-1">
         ${img(SITE.images.why, `The ${SITE.name} cleaning team at work`, 1200, 900, "w-full h-auto rounded-3xl object-cover aspect-[4/3]")}
       </div>
       <div class="order-1 lg:order-2">
-        ${sectionHead("Why choose us", `Why ${esc(SITE.city.split(",")[0])} chooses ${esc(SITE.name)}`)}
+        ${sectionHead(`Why choose ${esc(SITE.name)}`)}
         <ul class="mt-8 space-y-4">
-          ${SITE.trustPoints.map((t) => `
-            <li class="flex items-start gap-4">
-              <span class="mt-0.5 w-9 h-9 shrink-0 rounded-full bg-brand-50 text-brand flex items-center justify-center">${icon("shield", "w-5 h-5")}</span>
-              <span class="pt-1.5 text-lg font-medium text-slate-800">${esc(t)}</span>
+          ${trust.map((t) => `
+            <li class="flex items-start gap-3">
+              ${icon("check", "w-6 h-6 mt-0.5 text-brand shrink-0")}
+              <span class="text-lg font-medium text-slate-800">${esc(t)}</span>
             </li>`).join("")}
         </ul>
       </div>
@@ -276,14 +310,14 @@ const SITE = {
   const area = `
   <section id="area" class="py-16 sm:py-24 bg-slate-50">
     <div class="mx-auto max-w-6xl px-4 sm:px-6">
-      ${sectionHead("Service area & hours", "Where and when we work")}
+      ${sectionHead("Where and when we work")}
       <div class="mt-10 grid gap-5 lg:grid-cols-2">
         <div class="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8">
           <h3 class="flex items-center gap-2 font-display text-lg font-bold text-slate-900">${icon("pin", "w-5 h-5 text-brand")}Areas we serve</h3>
           <ul class="mt-5 flex flex-wrap gap-2">
-            ${SITE.serviceArea.map((a) => `<li class="rounded-full bg-brand-50 text-slate-800 px-4 py-1.5 text-sm font-medium">${esc(a)}</li>`).join("")}
+            ${(areas.length ? areas : [SITE.city]).map((a) => `<li class="rounded-full bg-brand-50 text-slate-800 px-4 py-1.5 text-sm font-medium">${esc(a)}</li>`).join("")}
           </ul>
-          <p class="mt-5 text-sm text-slate-500">Not sure if we cover your area? <a href="${tel}" class="font-semibold text-brand hover:underline">Give us a call.</a></p>
+          <p class="mt-5 text-sm text-slate-600">Not sure if we cover your area? <a href="${tel}" class="font-semibold text-brand hover:underline">Give us a call.</a></p>
         </div>
         <div class="rounded-2xl bg-white border border-slate-200 p-6 sm:p-8">
           <h3 class="flex items-center gap-2 font-display text-lg font-bold text-slate-900">${icon("clock", "w-5 h-5 text-brand")}Hours</h3>
@@ -299,17 +333,17 @@ const SITE = {
     </div>
   </section>`;
 
-  const field = "mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand-100";
+  const field = "mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 placeholder:text-slate-400 focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand-100";
   const contact = `
   <section id="quote" class="py-16 sm:py-24">
     <div class="mx-auto max-w-6xl px-4 sm:px-6 grid lg:grid-cols-5 gap-10 lg:gap-14">
       <div class="lg:col-span-2">
-        ${sectionHead("Free quote", "Get your free quote", "Tell us a little about your space and we'll get back to you. Prefer to talk? Call us.")}
+        ${sectionHead(freeQ ? "Get your free quote" : "Request a quote", "Tell us a little about your space and we'll get back to you. Prefer to talk? Call us.")}
         <div class="mt-8 rounded-2xl bg-brand text-white p-6 sm:p-8">
-          <p class="text-white/80 text-sm font-medium">Call or text</p>
+          <p class="text-white text-sm font-medium">Call or text</p>
           <a href="${tel}" class="mt-1 block font-display text-3xl font-extrabold tracking-tight hover:underline">${esc(SITE.phone)}</a>
-          ${has(SITE.email) ? `<a href="mailto:${esc(SITE.email)}" class="mt-4 flex items-center gap-2 text-white/90 hover:text-white">${icon("mail", "w-5 h-5")}${esc(SITE.email)}</a>` : ""}
-          <p class="mt-4 flex items-center gap-2 text-white/90">${icon("pin", "w-5 h-5")}${esc(SITE.city)}</p>
+          ${has(SITE.email) ? `<a href="mailto:${esc(SITE.email)}" class="mt-4 flex items-center gap-2 text-white hover:underline">${icon("mail", "w-5 h-5")}${esc(SITE.email)}</a>` : ""}
+          <p class="mt-4 flex items-center gap-2 text-white">${icon("pin", "w-5 h-5")}${esc(SITE.city)}</p>
         </div>
       </div>
       <form id="quote-form" class="lg:col-span-3 rounded-3xl border border-slate-200 p-6 sm:p-8 grid gap-5 sm:grid-cols-2" ${has(SITE.formEndpoint) ? `action="${esc(SITE.formEndpoint)}" method="POST"` : ""}>
@@ -319,12 +353,13 @@ const SITE = {
         <label class="block text-sm font-medium text-slate-700">Phone
           <input name="phone" type="tel" required autocomplete="tel" class="${field}" placeholder="(555) 555-5555" />
         </label>
-        <label class="block text-sm font-medium text-slate-700 sm:col-span-2">Email <span class="text-slate-400 font-normal">(optional)</span>
+        <label class="block text-sm font-medium text-slate-700 sm:col-span-2">Email <span class="text-slate-500 font-normal">(optional)</span>
           <input name="email" type="email" autocomplete="email" class="${field}" placeholder="you@example.com" />
         </label>
         <label class="block text-sm font-medium text-slate-700 sm:col-span-2">Service needed
-          <select name="service" class="${field}">
-            ${SITE.services.map((s) => `<option>${esc(s.name)}</option>`).join("")}
+          <select id="f-service" name="service" class="${field}">
+            <option value="">Choose a service</option>
+            ${services.map((s) => `<option>${esc(s.name)}</option>`).join("")}
             <option>Something else</option>
           </select>
         </label>
@@ -332,8 +367,8 @@ const SITE = {
           <textarea name="message" rows="4" class="${field}" placeholder="Size of your home or office, preferred date, anything we should know"></textarea>
         </label>
         <div class="sm:col-span-2">
-          <button type="submit" class="w-full rounded-full bg-brand px-8 py-4 text-lg font-semibold text-white hover:bg-brand-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 transition">Request My Free Quote</button>
-          <p id="form-note" class="mt-3 text-center text-sm text-slate-500" role="status"></p>
+          <button type="submit" class="w-full rounded-full bg-brand px-8 py-4 text-lg font-semibold text-white hover:bg-brand-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 transition-colors">${quoteSubmit}</button>
+          <p id="form-note" class="mt-3 text-center text-sm font-medium text-slate-700" role="status" aria-live="polite"></p>
         </div>
       </form>
     </div>
@@ -344,12 +379,12 @@ const SITE = {
     <div class="mx-auto max-w-6xl px-4 sm:px-6 py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
       <div>
         <p class="font-display font-bold text-slate-900 text-lg">${esc(SITE.name)}</p>
-        <p class="mt-1 text-sm text-slate-500">${esc(SITE.city)}</p>
+        <p class="mt-1 text-sm text-slate-600">${esc(SITE.city)}</p>
       </div>
       ${callBtn(esc(SITE.phone), "px-6 py-3 self-start md:self-auto")}
     </div>
     <div class="border-t border-slate-200">
-      <div class="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:justify-between gap-2 text-xs text-slate-500">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:justify-between gap-2 text-xs text-slate-600">
         <p>© ${new Date().getFullYear()} ${esc(SITE.name)}. All rights reserved.</p>
         <p>Website preview by ${esc(SITE.studio)}</p>
       </div>
@@ -357,7 +392,7 @@ const SITE = {
   </footer>`;
 
   document.getElementById("app").innerHTML =
-    header + `<main>${hero}${services}${reviews}${why}${area}${contact}</main>` + footer;
+    banner + header + `<main>${hero}${servicesSection}${reviews}${why}${area}${contact}</main>` + footer;
 
   /* ---------- meta / SEO ---------- */
   document.title = `${SITE.name} | Cleaning Services in ${SITE.city}`;
@@ -376,12 +411,16 @@ const SITE = {
   ldTag.textContent = JSON.stringify(ld);
   document.head.appendChild(ldTag);
 
-  /* ---------- form (preview mode) ---------- */
+  /* ---------- "quote for this" links pre-select the service ---------- */
+  const select = document.getElementById("f-service");
+  document.querySelectorAll("[data-service]").forEach((a) =>
+    a.addEventListener("click", () => { select.selectedIndex = Number(a.dataset.service) + 1; }));
+
+  /* ---------- form (preview mode: nothing is sent) ---------- */
   if (!has(SITE.formEndpoint)) {
     document.getElementById("quote-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      document.getElementById("form-note").textContent =
-        "This is a website preview, so the form isn't connected yet. Please call us for a quote.";
+      document.getElementById("form-note").textContent = "Demo form – not connected yet";
     });
   }
 })();

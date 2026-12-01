@@ -222,9 +222,7 @@ const SITE = {
   const sectionTitle = (iconName, title, sub = "", action = "") => `
     <div class="flex items-end justify-between gap-4">
       <div>
-        <h2 class="flex items-center gap-2.5 text-2xl sm:text-[1.75rem] font-extrabold tracking-tight text-slate-900">
-          <span class="w-9 h-9 rounded-xl bg-brand-100 text-brand flex items-center justify-center">${icon(iconName, "w-5 h-5")}</span>${title}
-        </h2>
+        <h2 class="text-2xl sm:text-[1.75rem] font-extrabold tracking-tight text-slate-900">${title}</h2>
         ${sub ? `<p class="mt-2 text-slate-600">${sub}</p>` : ""}
       </div>
       ${action}
@@ -287,7 +285,7 @@ const SITE = {
 
   /* ---------- mobile top bar ---------- */
   const topbar = `
-  <div class="lg:hidden sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+  <div class="lg:hidden sticky top-0 z-40 bg-white border-b border-slate-200">
     <div class="px-4 h-14 flex items-center justify-between gap-3">
       <a href="#home" class="flex items-center gap-2.5 min-w-0">
         <span class="w-9 h-9 shrink-0 rounded-xl bg-brand text-white flex items-center justify-center">${icon("roof", "w-5 h-5")}</span>
@@ -328,7 +326,7 @@ const SITE = {
     </div>
     <ul class="mt-4 grid grid-cols-2 sm:grid-cols-${quick.length} gap-3">
       ${quick.map(([i, t, h, c]) => `
-        <li><a href="${h}" class="flex flex-col gap-3 rounded-3xl ${c} shadow-card p-4 sm:p-5 font-bold hover:-translate-y-0.5 transition h-full">
+        <li><a href="${h}" class="flex flex-col gap-3 rounded-3xl ${c} shadow-card p-4 sm:p-5 font-bold hover:ring-2 hover:ring-brand focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 h-full">
           <span class="w-10 h-10 rounded-2xl ${c.includes("bg-brand") ? "bg-white/15" : "bg-canvas"} flex items-center justify-center">${icon(i, "w-5 h-5")}</span>${esc(t)}
         </a></li>`).join("")}
     </ul>
@@ -369,12 +367,12 @@ const SITE = {
       ${GROUPS.flatMap((g) => g.items.map((s) => `
         <li data-group="${g.key}">
           <a href="#estimate" data-service="${esc(s.name)}" class="group flex items-center gap-4 rounded-3xl bg-white shadow-card p-4 sm:p-5 hover:ring-2 hover:ring-brand transition h-full">
-            <span class="w-12 h-12 shrink-0 rounded-2xl bg-brand-50 text-brand flex items-center justify-center group-hover:bg-brand group-hover:text-white transition">${icon(s.icon, "w-6 h-6")}</span>
+            <span class="shrink-0 text-brand">${icon(s.icon, "w-7 h-7")}</span>
             <span class="flex-1 min-w-0">
               <span class="block font-bold text-slate-900">${esc(s.name)}</span>
               <span class="block text-sm text-slate-500">${has(s.desc) ? esc(s.desc) : esc(g.title)}</span>
             </span>
-            <span class="w-8 h-8 shrink-0 rounded-full bg-canvas text-slate-500 flex items-center justify-center group-hover:bg-brand-100 group-hover:text-brand">${icon("arrow", "w-4 h-4")}</span>
+            <span class="shrink-0 text-slate-500 group-hover:text-brand">${icon("arrow", "w-5 h-5")}</span>
             <span class="sr-only">Start an estimate for ${esc(s.name)}</span>
           </a>
         </li>`)).join("")}
@@ -392,7 +390,7 @@ const SITE = {
   const projects = !SITE.showProjects ? "" : `
   <section id="projects" data-section>
     ${sectionTitle("image", "Projects", "Recent work.")}
-    <div class="mt-5 grid gap-3 xl:grid-cols-5">
+    <div class="mt-5 grid gap-3 xl:grid-cols-5 xl:items-start">
       ${card(`
         <figure class="p-3">
           <div class="relative overflow-hidden rounded-[1.25rem] aspect-[4/3]">
@@ -466,7 +464,7 @@ const SITE = {
   const steps = [
     ["phone", "Reach out", "Call or use the estimate form."],
     ["search", "We take a look", "We set a time to look at your roof."],
-    ["hammer", "We do the work", "Our crew takes care of the job."],
+    ["hammer", "We do the work", "We schedule the work and get it done."],
   ];
   const process = !SITE.showProcess ? "" : `
   <section aria-labelledby="how-h">
@@ -546,12 +544,12 @@ const SITE = {
           <a href="${tel}" class="inline-flex items-center gap-2 font-bold text-slate-700 hover:text-brand">${icon("phone", "w-5 h-5 text-brand")}Or call ${esc(SITE.phone)}</a>
         </div>
 
-        <div class="mt-6 h-2 rounded-full bg-canvas overflow-hidden" aria-hidden="true"><div id="wz-bar" class="h-full rounded-full bg-brand transition-all duration-300" style="width:33%"></div></div>
+        <div class="mt-6 h-2 rounded-full bg-canvas overflow-hidden" aria-hidden="true"><div id="wz-bar" class="h-full w-full rounded-full bg-brand origin-left transition-transform duration-300 motion-reduce:transition-none" style="transform:scaleX(.3333)"></div></div>
         <p id="wz-status" class="mt-2 text-sm font-semibold text-slate-600" aria-live="polite">Step 1 of 3</p>
 
         <form id="wizard" class="mt-6" novalidate>
           <fieldset class="wz-step" data-step="1">
-            <legend tabindex="-1" class="text-lg font-extrabold text-slate-900 outline-none">What do you need help with?</legend>
+            <legend tabindex="-1" class="text-lg font-extrabold text-slate-900 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">What do you need help with?</legend>
             <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               ${services.map((s, i) => choice("service", s.name, s.name, s.icon, i === 0)).join("")}
               ${choice("service", "Not sure yet", "Not sure yet", "help")}
@@ -559,7 +557,7 @@ const SITE = {
           </fieldset>
 
           <fieldset class="wz-step hidden" data-step="2">
-            <legend tabindex="-1" class="text-lg font-extrabold text-slate-900 outline-none">Tell us about the job</legend>
+            <legend tabindex="-1" class="text-lg font-extrabold text-slate-900 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">Tell us about the job</legend>
             <div class="mt-4 grid gap-5 sm:grid-cols-2">
               <div>
                 <label for="w-city" class="block text-sm font-bold text-slate-800">Property city / area</label>
@@ -582,7 +580,7 @@ const SITE = {
           </fieldset>
 
           <fieldset class="wz-step hidden" data-step="3">
-            <legend tabindex="-1" class="text-lg font-extrabold text-slate-900 outline-none">How can we reach you?</legend>
+            <legend tabindex="-1" class="text-lg font-extrabold text-slate-900 rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">How can we reach you?</legend>
             <div class="mt-4 grid gap-5 sm:grid-cols-2">
               <div>
                 <label for="w-name" class="block text-sm font-bold text-slate-800">Name</label>
@@ -707,7 +705,7 @@ const SITE = {
     back.classList.toggle("hidden", s === 1);
     next.classList.toggle("hidden", s === 3);
     submit.classList.toggle("hidden", s !== 3);
-    bar.style.width = `${(s / 3) * 100}%`;
+    bar.style.transform = `scaleX(${s / 3})`;
     status.textContent = `Step ${s} of 3`;
     err.classList.add("hidden");
     if (focus) stepsEls[s - 1].querySelector("legend").focus();

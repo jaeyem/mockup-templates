@@ -250,7 +250,7 @@ const SITE = {
   };
 
   const kicker = (text, dark = false) =>
-    `<p class="text-xs font-display font-semibold uppercase tracking-[0.2em] ${dark ? "text-white/70" : "text-clay"}">${text}</p>`;
+    `<p class="text-sm font-bold ${dark ? "text-white/85" : "text-clay-deep"}">${text}</p>`;
   const h2 = (text, dark = false) =>
     `<h2 class="mt-3 font-display font-semibold text-[1.75rem] sm:text-[2.6rem] leading-[1.12] tracking-tight ${dark ? "text-white" : "text-ink"}">${text}</h2>`;
   const btnPrimary = "inline-flex items-center justify-center gap-2 rounded-xl bg-clay text-white font-extrabold px-6 py-3.5 hover:bg-clay-deep focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-200";
@@ -421,7 +421,7 @@ const SITE = {
         <div class="snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-auto rounded-2xl ${idx % 2 ? "bg-brand" : "bg-brand-deep"} p-6 flex flex-col">
           <div class="flex items-center justify-between">
             <h3 class="font-display font-semibold text-xl">${c.label}</h3>
-            <span class="w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center">${icon(c.icon, "w-6 h-6")}</span>
+            <span class="text-white/85">${icon(c.icon, "w-7 h-7")}</span>
           </div>
           <ul class="mt-6 grid gap-3">
             ${c.items.map((s) => `<li class="flex gap-2.5 items-start"><span class="mt-0.5 text-orange-200">${icon("check", "w-5 h-5")}</span><span class="font-semibold">${esc(s.name)}</span></li>`).join("")}
@@ -536,7 +536,7 @@ const SITE = {
       ${h2(`Serving ${esc(cityShort)}${areas.length > 1 ? " & nearby" : ""}`)}
       ${areas.length ? `
       <ul class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 font-display font-semibold text-xl sm:text-2xl text-ink">
-        ${areas.map((a, i) => `<li class="flex items-center gap-3">${esc(a)}${i < areas.length - 1 ? `<span class="w-2 h-2 rounded-full bg-clay" aria-hidden="true"></span>` : ""}</li>`).join("")}
+        ${areas.map((a, i) => `<li class="flex items-center gap-3">${esc(a)}${i < areas.length - 1 ? `<span class="text-clay" aria-hidden="true">·</span>` : ""}</li>`).join("")}
       </ul>` : ""}
       <p class="mt-6 text-slate-600">Not sure if we come to you? <a href="${tel}" class="font-extrabold text-brand underline underline-offset-4">Call ${esc(SITE.phone)}</a></p>
       ${has(SITE.mapEmbedUrl) ? `
@@ -651,15 +651,15 @@ const SITE = {
           <a href="${tel}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white text-ink font-extrabold px-4 py-3">${icon("phone", "w-5 h-5 text-brand")} ${esc(SITE.phone)}</a>
         </div>
         <div>
-          <h3 class="font-display font-semibold text-sm uppercase tracking-widest text-white">Services</h3>
+          <h3 class="font-display font-semibold text-white">Services</h3>
           <ul class="mt-4 grid gap-2">${services.map((s, i) => `<li><a href="#quote" data-service="${i}" class="hover:text-white">${esc(s.name)}</a></li>`).join("")}</ul>
         </div>
         <div>
-          <h3 class="font-display font-semibold text-sm uppercase tracking-widest text-white">Area</h3>
+          <h3 class="font-display font-semibold text-white">Area</h3>
           <ul class="mt-4 grid gap-2">${(areas.length ? areas : [SITE.city]).map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
         </div>
         <div>
-          <h3 class="font-display font-semibold text-sm uppercase tracking-widest text-white">Hours</h3>
+          <h3 class="font-display font-semibold text-white">Hours</h3>
           <ul class="mt-4 grid gap-2">${hours.length ? hours.map((h) => `<li>${esc(h.days)}<br><span class="text-white font-bold">${esc(h.time)}</span></li>`).join("") : "<li>Call for hours</li>"}</ul>
           ${has(SITE.email) ? `<p class="mt-4"><a href="mailto:${esc(SITE.email)}" class="hover:text-white break-all">${esc(SITE.email)}</a></p>` : ""}
         </div>

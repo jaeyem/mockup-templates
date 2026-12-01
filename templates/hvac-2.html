@@ -209,7 +209,7 @@ const SITE = {
     `<a href="${tel}" class="inline-flex items-center justify-center gap-2 rounded-lg bg-accent text-white font-bold hover:bg-accent-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-200 transition ${cls}">${icon("phone", "w-5 h-5")}${label}</a>`;
 
   const eyebrow = (t, cls = "text-accent") =>
-    `<p class="font-display text-sm font-bold uppercase tracking-[0.14em] ${cls}">${esc(t)}</p>`;
+    `<p class="font-display text-base font-bold ${cls}">${esc(t)}</p>`;
   const sectionHead = (eb, title, sub = "", { center = false, dark = false } = {}) => `
     <div class="${center ? "mx-auto text-center" : ""} max-w-2xl">
       ${eyebrow(eb, dark ? "text-orange-300" : "text-accent")}
@@ -293,7 +293,7 @@ const SITE = {
         <span class="w-10 h-10 lg:w-11 lg:h-11 shrink-0 rounded-lg bg-primary text-white flex items-center justify-center">${icon("fan", "w-6 h-6")}</span>
         <span class="min-w-0">
           <span class="block font-display text-lg lg:text-xl font-extrabold text-slate-900 leading-tight truncate">${esc(SITE.name)}</span>
-          <span class="hidden sm:block text-xs font-semibold uppercase tracking-wider text-slate-500">Heating &amp; Cooling</span>
+          <span class="hidden sm:block text-xs font-semibold text-slate-600">Heating &amp; cooling</span>
         </span>
       </a>
       <nav class="hidden xl:flex items-center gap-7 font-semibold text-slate-700" aria-label="Main">
@@ -303,7 +303,7 @@ const SITE = {
         <a href="${tel}" class="hidden md:flex items-center gap-3 group">
           <span class="w-10 h-10 rounded-full bg-accent-50 text-accent flex items-center justify-center">${icon("phone", "w-5 h-5")}</span>
           <span class="leading-tight">
-            <span class="block text-xs font-semibold uppercase tracking-wide text-slate-500">${is247 ? "24/7 – Call any time" : "Call us"}</span>
+            <span class="block text-xs font-semibold text-slate-600">${is247 ? "24/7 – Call any time" : "Call us"}</span>
             <span class="block font-display text-xl font-extrabold text-slate-900 group-hover:text-primary">${esc(SITE.phone)}</span>
           </span>
         </a>
@@ -374,11 +374,11 @@ const SITE = {
 
   /* ---------- 4. services (tabbed by group) ---------- */
   const serviceCard = (s, g) => `
-    <li class="group flex flex-col rounded-xl border border-slate-200 bg-white p-6 hover:border-primary hover:shadow-lg hover:-translate-y-0.5 transition">
+    <li class="flex flex-col rounded-xl border border-slate-200 bg-white p-6">
       <span class="w-12 h-12 rounded-lg ${g.tint} flex items-center justify-center">${icon(s.icon, "w-6 h-6")}</span>
       <h4 class="mt-5 font-display text-xl font-bold text-slate-900">${esc(s.name)}</h4>
       ${has(s.desc) ? `<p class="mt-2 text-slate-600 leading-relaxed">${esc(s.desc)}</p>` : ""}
-      <a href="#contact" data-service="${esc(s.name)}" class="mt-auto pt-5 inline-flex items-center gap-1.5 font-bold text-primary hover:gap-2.5 transition-all">Request this service ${icon("arrow", "w-4 h-4")}<span class="sr-only">: ${esc(s.name)}</span></a>
+      <a href="#contact" data-service="${esc(s.name)}" class="mt-auto pt-5 inline-flex items-center gap-1.5 font-bold text-primary hover:underline underline-offset-4">Request this service ${icon("arrow", "w-4 h-4")}<span class="sr-only">: ${esc(s.name)}</span></a>
     </li>`;
 
   const servicesSection = !GROUPS.length ? "" : `
@@ -420,7 +420,7 @@ const SITE = {
   const brands = !has(SITE.brands) ? "" : `
   <section aria-labelledby="brands-h" class="py-12 border-b border-slate-200">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 text-center">
-      <h2 id="brands-h" class="font-display text-sm font-bold uppercase tracking-[0.14em] text-slate-600">Brands we service</h2>
+      <h2 id="brands-h" class="font-display text-base font-bold text-slate-700">Brands we service</h2>
       <ul class="mt-6 flex flex-wrap justify-center gap-3">
         ${SITE.brands.map((b) => `<li class="rounded-lg border border-slate-200 bg-white px-6 py-3 font-display text-xl font-bold text-slate-700">${esc(b)}</li>`).join("")}
       </ul>
@@ -441,7 +441,7 @@ const SITE = {
         ${steps.map(([i, t, d], n) => `
           <li class="relative rounded-xl border border-slate-200 p-7 text-center">
             <span class="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 font-display text-sm font-bold text-white">Step ${n + 1}</span>
-            <span class="mx-auto mt-2 w-14 h-14 rounded-full bg-accent-50 text-accent flex items-center justify-center">${icon(i, "w-7 h-7")}</span>
+            <span class="mt-3 flex justify-center text-accent">${icon(i, "w-8 h-8")}</span>
             <h3 class="mt-5 font-display text-xl font-bold text-slate-900">${t}</h3>
             <p class="mt-2 text-slate-600">${d}</p>
           </li>`).join("")}
@@ -462,7 +462,7 @@ const SITE = {
             <span class="font-display text-6xl font-extrabold leading-none">${esc(SITE.rating.value)}</span>
             <div class="pb-1">${stars(SITE.rating.value)}${has(SITE.rating.count) ? `<p class="mt-1 text-sm text-slate-600">${esc(SITE.rating.count)} reviews</p>` : ""}</div>
           </div>
-          ${has(SITE.rating.url) ? `<a href="${esc(SITE.rating.url)}" target="_blank" rel="noopener" class="mt-5 inline-flex items-center gap-1.5 font-bold text-primary hover:gap-2.5 transition-all">Read all reviews ${icon("arrow", "w-4 h-4")}</a>` : ""}
+          ${has(SITE.rating.url) ? `<a href="${esc(SITE.rating.url)}" target="_blank" rel="noopener" class="mt-5 inline-flex items-center gap-1.5 font-bold text-primary hover:underline underline-offset-4">Read all reviews ${icon("arrow", "w-4 h-4")}</a>` : ""}
         </div>` : ""}
       </div>
       <div class="lg:col-span-8 grid gap-5 ${SITE.reviews.length > 1 ? "md:grid-cols-2" : ""}">
@@ -536,7 +536,7 @@ const SITE = {
   <section id="area" class="py-16 sm:py-24 bg-slate-50 border-y border-slate-200">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-14">
       <div>
-        ${sectionHead("Service area &amp; hours", `Serving ${esc(cityShort)} &amp; surrounding areas`)}
+        ${sectionHead("Service area & hours", `Serving ${esc(cityShort)} &amp; surrounding areas`)}
         ${has(SITE.serviceArea) ? `
         <ul class="mt-8 grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           ${SITE.serviceArea.map((a) => `<li class="flex items-center gap-2 rounded-lg bg-white border border-slate-200 px-3.5 py-2.5 font-semibold text-slate-800">${icon("pin", "w-4 h-4 text-accent shrink-0")}<span class="truncate">${esc(a)}</span></li>`).join("")}
@@ -586,11 +586,11 @@ const SITE = {
             <span><span class="block text-sm text-blue-100">${is247 ? "Call any time, 24/7" : "Call us"}</span><span class="block font-display text-2xl font-extrabold">${esc(SITE.phone)}</span></span>
           </a></li>
           ${has(SITE.email) ? `<li><a href="mailto:${esc(SITE.email)}" class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5 hover:border-primary">
-            <span class="w-12 h-12 rounded-full bg-primary-50 text-primary flex items-center justify-center">${icon("mail", "w-6 h-6")}</span>
+            <span class="w-8 flex justify-center text-primary">${icon("mail", "w-6 h-6")}</span>
             <span><span class="block text-sm text-slate-600">Email</span><span class="block font-bold text-slate-900 break-all">${esc(SITE.email)}</span></span>
           </a></li>` : ""}
           <li class="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-5">
-            <span class="w-12 h-12 rounded-full bg-primary-50 text-primary flex items-center justify-center">${icon("pin", "w-6 h-6")}</span>
+            <span class="w-8 flex justify-center text-primary">${icon("pin", "w-6 h-6")}</span>
             <span><span class="block text-sm text-slate-600">Based in</span><span class="block font-bold text-slate-900">${esc(SITE.city)}</span></span>
           </li>
         </ul>

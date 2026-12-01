@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cleaning Services</title>
+  <meta name="description" content="" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Play CDN: perfect for previews. For a live client site, compile Tailwind instead. -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"DM Sans"', 'system-ui', 'sans-serif'],
+            serif: ['Fraunces', 'Georgia', 'serif'],
+          },
+          colors: {
+            brand: {
+              DEFAULT: 'var(--brand)',
+              50: 'var(--brand-50)',
+              100: 'var(--brand-100)',
+              200: 'var(--brand-200)',
+              dark: 'var(--brand-dark)',
+              ink: 'var(--brand-ink)',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --brand: #2563EB;
+      --brand-50: color-mix(in srgb, var(--brand) 6%, white);
+      --brand-100: color-mix(in srgb, var(--brand) 12%, white);
+      --brand-200: color-mix(in srgb, var(--brand) 24%, white);
+      --brand-dark: color-mix(in srgb, var(--brand) 80%, black);
+      --brand-ink: color-mix(in srgb, var(--brand) 30%, #0b1220);
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+    body { -webkit-font-smoothing: antialiased; }
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-[#FCFCFA] text-slate-700 font-sans">
+
+<!--
+  ============================================================
+   EDIT THIS BLOCK ONLY. Everything on the page is built from it.
+   Same fields as cleaning-services.html, so details can be pasted into either design.
+   - Use only real details from the business. Don't invent reviews or claims.
+   - Leave a field as "" or [] to hide it (e.g. no reviews = no reviews section).
+   - images: paste a URL or a relative path like "images/hero.jpg".
+     Leave empty to show a labeled placeholder.
+  ============================================================
+-->
+<script>
+const SITE = {
+  name: "[BUSINESS NAME]",
+  tagline: "[ONE-LINE VALUE STATEMENT]",
+  city: "[CITY, STATE/PROVINCE]",
+  phone: "[PHONE]",              // e.g. "(604) 555-0123", turned into a tel: link automatically
+  email: "",                     // optional
+  brandColor: "#2563EB",         // from their logo/signage; needs to stay readable behind white text
+
+  services: [
+    // icon options: home, building, sparkle, truck, window, sofa, leaf, calendar
+    { name: "[SERVICE 1]", desc: "[Optional one-line description]", icon: "home" },
+    { name: "[SERVICE 2]", desc: "[Optional one-line description]", icon: "building" },
+    { name: "[SERVICE 3]", desc: "[Optional one-line description]", icon: "sparkle" },
+  ],
+
+  hours: [
+    { days: "[DAYS]", time: "[HOURS]" },   // e.g. { days: "Mon – Fri", time: "8:00 AM – 6:00 PM" }
+  ],
+
+  serviceArea: ["[AREA 1]", "[AREA 2]", "[AREA 3]"],
+
+  // Google rating summary. value like "4.9", count like "87", url = their Google reviews link
+  rating: { value: "[X.X]", count: "[N]", url: "" },
+
+  // Paste 2–3 REAL Google reviews, word for word.
+  reviews: [
+    { name: "[REVIEWER NAME]", stars: 5, text: "[PASTE REAL GOOGLE REVIEW]" },
+    { name: "[REVIEWER NAME]", stars: 5, text: "[PASTE REAL GOOGLE REVIEW]" },
+    { name: "[REVIEWER NAME]", stars: 5, text: "[PASTE REAL GOOGLE REVIEW]" },
+  ],
+
+  // Only verified facts, e.g. "Licensed & insured", "Family-owned", "15 years in business"
+  trustPoints: ["[TRUST POINT 1]", "[TRUST POINT 2]", "[TRUST POINT 3]", "[TRUST POINT 4]"],
+
+  images: {
+    hero: "",   // wide photo: spotless kitchen or living space
+    why: "",    // the team / owner at work
+  },
+
+  formEndpoint: "",   // optional: e.g. a Formspree URL. Empty = preview mode (nothing is sent)
+  studio: "[YOUR STUDIO NAME]",
+};
+</script>
+
+<div id="app"></div>
+
+<script>
+(function () {
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const has = (v) => (Array.isArray(v) ? v.length > 0 : String(v ?? "").trim() !== "");
+
+  const digits = String(SITE.phone).replace(/\D/g, "");
+  const tel = digits.length === 10 ? `tel:+1${digits}` : digits.length === 11 && digits[0] === "1" ? `tel:+${digits}` : `tel:${digits}`;
+  const cityShort = String(SITE.city).split(",")[0];
+
+  document.documentElement.style.setProperty("--brand", SITE.brandColor || "#2563EB");
+
+  const ICONS = {
+    home: "M3 10.5 12 3l9 7.5M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5",
+    building: "M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M3 21h18M8 7h4M8 11h4M8 15h4",
+    sparkle: "M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7-4.7-1.8 4.7-1.8L12 3zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8L19 15z",
+    truck: "M3 6h11v10H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+    window: "M4 4h16v16H4zM12 4v16M4 12h16",
+    sofa: "M4 11V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3M2 13a2 2 0 0 1 4 0v2h12v-2a2 2 0 0 1 4 0v5H2zM5 18v2M19 18v2",
+    leaf: "M5 19c0-8 6-14 15-14 0 9-6 15-14 15-.5 0-1 0-1-1zM5 19l7-7",
+    calendar: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+    check: "M5 12l4.5 4.5L19 7",
+    phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
+    pin: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+    clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+    mail: "M3 6h18v12H3zM3 7l9 6 9-6",
+    arrow: "M5 12h14M13 6l6 6-6 6",
+  };
+  const icon = (name, cls = "w-6 h-6") =>
+    `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.sparkle}"/></svg>`;
+
+  const STAR = "M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z";
+  const stars = (n, cls = "w-5 h-5", on = "text-amber-400", off = "text-slate-200") => {
+    const filled = Math.max(0, Math.min(5, Math.round(parseFloat(n) || 0)));
+    return `<span class="inline-flex gap-0.5" aria-label="${filled} out of 5 stars">${[1, 2, 3, 4, 5]
+      .map((i) => `<svg class="${cls} ${i <= filled ? on : off}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${STAR}"/></svg>`)
+      .join("")}</span>`;
+  };
+
+  const placeholder = (label, w, h) => {
+    const brand = getComputedStyle(document.documentElement).getPropertyValue("--brand").trim() || "#2563EB";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${brand}" stop-opacity=".08"/><stop offset="1" stop-color="${brand}" stop-opacity=".32"/></linearGradient>
+        <pattern id="p" width="28" height="28" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="${brand}" fill-opacity=".18"/></pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="#f6f7f9"/><rect width="100%" height="100%" fill="url(#g)"/><rect width="100%" height="100%" fill="url(#p)"/>
+      <text x="50%" y="50%" text-anchor="middle" dominant-baseline="middle" font-family="DM Sans,system-ui,sans-serif" font-size="${Math.round(w / 38)}" fill="#1e293b" opacity=".7">${esc(label)}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  };
+  const img = (src, alt, w, h, cls) =>
+    `<img src="${esc(has(src) ? src : placeholder("Photo: " + alt, w, h))}" alt="${esc(alt)}" width="${w}" height="${h}" class="${cls}" loading="lazy" decoding="async" />`;
+
+  const callBtn = (label, cls) =>
+    `<a href="${tel}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-brand text-white font-semibold hover:bg-brand-dark focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 transition ${cls}">${icon("phone", "w-5 h-5")}${label}</a>`;
+
+  const eyebrow = (t, cls = "text-brand") =>
+    `<p class="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em] ${cls}"><span class="h-px w-8 bg-current"></span>${esc(t)}</p>`;
+  const h2 = (t, cls = "text-slate-900") =>
+    `<h2 class="mt-4 font-serif text-3xl sm:text-[2.6rem] leading-tight font-medium tracking-tight ${cls}">${t}</h2>`;
+
+  /* ---------- sections ---------- */
+  const header = `
+  <header class="sticky top-0 z-50 bg-[#FCFCFA]/90 backdrop-blur border-b border-slate-200/70">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2 min-w-0">
+        <span class="w-8 h-8 shrink-0 rounded-lg bg-brand text-white flex items-center justify-center">${icon("sparkle", "w-4 h-4")}</span>
+        <span class="font-serif text-lg font-semibold text-slate-900 truncate">${esc(SITE.name)}</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm text-slate-600" aria-label="Main">
+        <a href="#services" class="hover:text-slate-900">Services</a>
+        ${has(SITE.reviews) ? `<a href="#reviews" class="hover:text-slate-900">Reviews</a>` : ""}
+        <a href="#area" class="hover:text-slate-900">Area &amp; Hours</a>
+        <a href="#quote" class="hover:text-slate-900">Quote</a>
+      </nav>
+      ${callBtn(`<span class="sm:hidden">Call Now</span><span class="hidden sm:inline">${esc(SITE.phone)}</span>`, "px-4 py-2.5 text-sm shrink-0")}
+    </div>
+  </header>`;
+
+  const hero = `
+  <section id="top" class="pt-12 sm:pt-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 text-center">
+      <p class="inline-flex items-center gap-2 text-sm text-slate-500">
+        ${icon("pin", "w-4 h-4 text-brand")}${esc(SITE.city)}
+        ${has(SITE.rating.value) ? `<span class="text-slate-300">•</span>${stars(SITE.rating.value, "w-3.5 h-3.5")}<span class="font-medium text-slate-700">${esc(SITE.rating.value)}</span>` : ""}
+      </p>
+      <h1 class="mt-5 mx-auto max-w-4xl font-serif text-[2.75rem] sm:text-6xl lg:text-7xl leading-[1.02] font-medium tracking-tight text-slate-900">${esc(SITE.name)}</h1>
+      <p class="mt-6 mx-auto max-w-2xl text-lg sm:text-xl text-slate-600">${esc(SITE.tagline)}</p>
+      <div class="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+        ${callBtn("Call Now", "px-9 py-4 text-lg shadow-lg shadow-brand/20")}
+        <a href="#quote" class="inline-flex items-center justify-center gap-2 rounded-xl px-7 py-4 text-lg font-semibold text-slate-800 hover:text-brand transition">Request a free quote ${icon("arrow", "w-5 h-5")}</a>
+      </div>
+    </div>
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 mt-12 sm:mt-16">
+      <div class="relative">
+        ${img(SITE.images.hero, `Spotless, sunlit kitchen cleaned by ${SITE.name}`, 1600, 800, "w-full h-auto rounded-[2rem] object-cover aspect-[4/3] sm:aspect-[2/1]")}
+        ${has(SITE.trustPoints) ? `
+        <ul class="sm:absolute sm:left-6 sm:right-6 sm:-bottom-8 mt-4 sm:mt-0 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-0 sm:divide-x divide-slate-100 rounded-2xl bg-white sm:shadow-xl sm:shadow-slate-900/5 border border-slate-100">
+          ${SITE.trustPoints.slice(0, 3).map((t) => `<li class="flex items-center justify-center gap-2 px-4 py-4 text-sm font-semibold text-slate-800">${icon("check", "w-4 h-4 text-brand")}${esc(t)}</li>`).join("")}
+        </ul>` : ""}
+      </div>
+    </div>
+  </section>`;
+
+  const services = `
+  <section id="services" class="pt-24 sm:pt-32 pb-20 sm:pb-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="grid lg:grid-cols-3 gap-10 lg:gap-16">
+        <div class="lg:sticky lg:top-28 self-start">
+          ${eyebrow("Our services")}
+          ${h2("Cleaning, done properly.")}
+          <p class="mt-4 text-slate-600">Serving homes and businesses in ${esc(cityShort)}. Not sure what you need? We're happy to talk it through.</p>
+          <a href="${tel}" class="mt-6 inline-flex items-center gap-2 font-semibold text-brand hover:gap-3 transition-all">Call ${esc(SITE.phone)} ${icon("arrow", "w-4 h-4")}</a>
+        </div>
+        <ol class="lg:col-span-2 grid sm:grid-cols-2 gap-4">
+          ${SITE.services.map((s, i) => `
+            <li class="group rounded-2xl bg-white border border-slate-200/80 p-6 sm:p-7 hover:border-brand-200 hover:bg-brand-50 transition">
+              <div class="flex items-center justify-between">
+                <span class="w-11 h-11 rounded-full bg-brand-100 text-brand flex items-center justify-center">${icon(s.icon, "w-5 h-5")}</span>
+                <span class="font-serif text-sm text-slate-400">${String(i + 1).padStart(2, "0")}</span>
+              </div>
+              <h3 class="mt-6 text-lg font-semibold text-slate-900">${esc(s.name)}</h3>
+              ${has(s.desc) ? `<p class="mt-1.5 text-slate-600 text-[15px] leading-relaxed">${esc(s.desc)}</p>` : ""}
+            </li>`).join("")}
+        </ol>
+      </div>
+    </div>
+  </section>`;
+
+  const reviews = !has(SITE.reviews) ? "" : `
+  <section id="reviews" class="py-20 sm:py-28 bg-brand-ink text-white">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+        <div>
+          ${eyebrow("Reviews", "text-white/60")}
+          ${h2("Kind words from neighbours.", "text-white")}
+        </div>
+        ${has(SITE.rating.value) ? `
+        <div class="flex items-center gap-4">
+          <span class="font-serif text-5xl font-medium">${esc(SITE.rating.value)}</span>
+          <div>
+            ${stars(SITE.rating.value, "w-5 h-5", "text-amber-400", "text-white/20")}
+            <p class="mt-1 text-sm text-white/60">${has(SITE.rating.count) ? `${esc(SITE.rating.count)} reviews on Google` : "Google rating"}</p>
+          </div>
+        </div>` : ""}
+      </div>
+    </div>
+    <div class="mt-10 mx-auto max-w-6xl md:px-6">
+      <div class="no-scrollbar flex md:grid md:grid-cols-${Math.min(SITE.reviews.length, 3)} gap-4 overflow-x-auto snap-x snap-mandatory px-4 md:px-0 pb-2">
+        ${SITE.reviews.map((r) => `
+          <figure class="snap-start shrink-0 w-[85%] sm:w-[60%] md:w-auto rounded-2xl bg-white/[0.06] border border-white/10 p-7 flex flex-col">
+            <svg class="w-8 h-8 text-white/25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 6C6.5 7.3 4.5 10 4.5 13.5V18h6v-6H7.6c.2-2 1.4-3.6 3.1-4.4L9.5 6zm10 0c-3 1.3-5 4-5 7.5V18h6v-6h-2.9c.2-2 1.4-3.6 3.1-4.4L19.5 6z"/></svg>
+            <blockquote class="mt-4 text-white/90 leading-relaxed flex-1">${esc(r.text)}</blockquote>
+            <figcaption class="mt-6 pt-5 border-t border-white/10 flex items-center justify-between gap-3">
+              <span class="font-semibold text-sm">${esc(r.name)}</span>
+              ${stars(r.stars, "w-3.5 h-3.5", "text-amber-400", "text-white/20")}
+            </figcaption>
+          </figure>`).join("")}
+      </div>
+      ${has(SITE.rating.url) ? `<p class="mt-8 px-4 md:px-0"><a href="${esc(SITE.rating.url)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 font-semibold text-white hover:gap-3 transition-all">See all reviews on Google ${icon("arrow", "w-4 h-4")}</a></p>` : ""}
+    </div>
+  </section>`;
+
+  const why = !has(SITE.trustPoints) ? "" : `
+  <section id="why" class="py-20 sm:py-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+      <div>
+        ${eyebrow("Why choose us")}
+        ${h2(`Why ${esc(cityShort)} calls ${esc(SITE.name)}`)}
+        <div class="mt-10 grid sm:grid-cols-2 gap-x-8 gap-y-8">
+          ${SITE.trustPoints.map((t, i) => `
+            <div class="border-t-2 border-brand pt-4">
+              <span class="font-serif text-sm text-brand">${String(i + 1).padStart(2, "0")}</span>
+              <p class="mt-1 text-lg font-semibold text-slate-900">${esc(t)}</p>
+            </div>`).join("")}
+        </div>
+      </div>
+      <div>
+        ${img(SITE.images.why, `The ${SITE.name} team cleaning a client's home`, 1000, 1200, "w-full h-auto rounded-[2rem] object-cover aspect-[4/3] lg:aspect-[5/6]")}
+      </div>
+    </div>
+  </section>`;
+
+  const area = `
+  <section id="area" class="pb-20 sm:pb-28">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="rounded-[2rem] bg-brand-50 border border-brand-100 p-6 sm:p-10 lg:p-14 grid lg:grid-cols-2 gap-10 lg:gap-16">
+        <div>
+          ${eyebrow("Service area")}
+          <h3 class="mt-4 font-serif text-2xl sm:text-3xl font-medium text-slate-900">Proudly serving ${esc(cityShort)} &amp; surrounding areas</h3>
+          <ul class="mt-6 flex flex-wrap gap-2">
+            ${SITE.serviceArea.map((a) => `<li class="inline-flex items-center gap-1.5 rounded-lg bg-white border border-brand-100 px-3.5 py-2 text-sm font-medium text-slate-800">${icon("pin", "w-3.5 h-3.5 text-brand")}${esc(a)}</li>`).join("")}
+          </ul>
+        </div>
+        <div>
+          ${eyebrow("Hours")}
+          <dl class="mt-5 rounded-2xl bg-white border border-brand-100 divide-y divide-slate-100">
+            ${SITE.hours.map((h) => `
+              <div class="flex justify-between gap-4 px-5 py-4">
+                <dt class="text-slate-600">${esc(h.days)}</dt>
+                <dd class="font-semibold text-slate-900 text-right">${esc(h.time)}</dd>
+              </div>`).join("")}
+          </dl>
+          <p class="mt-4 flex items-center gap-2 text-sm text-slate-600">${icon("clock", "w-4 h-4 text-brand")}Outside these hours? Leave a message and we'll call you back.</p>
+        </div>
+      </div>
+    </div>
+  </section>`;
+
+  const field = "mt-2 block w-full rounded-xl border-0 bg-slate-50 px-4 py-3.5 text-slate-900 ring-1 ring-inset ring-slate-200 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand";
+  const contact = `
+  <section id="quote" class="py-20 sm:py-28 bg-brand">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+      <div class="text-white">
+        ${eyebrow("Free quote", "text-white/70")}
+        ${h2("Let's get your place sparkling.", "text-white")}
+        <p class="mt-4 text-lg text-white/80 max-w-md">Send a few details and we'll get back to you with a quote. Or skip the form and call.</p>
+        <a href="${tel}" class="mt-8 inline-flex items-center gap-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 px-6 py-4 transition">
+          <span class="w-11 h-11 rounded-full bg-white text-brand flex items-center justify-center">${icon("phone", "w-5 h-5")}</span>
+          <span>
+            <span class="block text-sm text-white/70">Call us</span>
+            <span class="block font-serif text-2xl font-medium">${esc(SITE.phone)}</span>
+          </span>
+        </a>
+        ${has(SITE.email) ? `<p class="mt-5"><a href="mailto:${esc(SITE.email)}" class="inline-flex items-center gap-2 text-white/85 hover:text-white">${icon("mail", "w-5 h-5")}${esc(SITE.email)}</a></p>` : ""}
+      </div>
+      <form id="quote-form" class="rounded-[1.75rem] bg-white p-6 sm:p-9 shadow-2xl shadow-black/10 grid gap-5 sm:grid-cols-2" ${has(SITE.formEndpoint) ? `action="${esc(SITE.formEndpoint)}" method="POST"` : ""}>
+        <label class="block text-sm font-medium text-slate-700">Name
+          <input name="name" required autocomplete="name" class="${field}" placeholder="Your name" />
+        </label>
+        <label class="block text-sm font-medium text-slate-700">Phone
+          <input name="phone" type="tel" required autocomplete="tel" class="${field}" placeholder="(555) 555-5555" />
+        </label>
+        <label class="block text-sm font-medium text-slate-700 sm:col-span-2">Email <span class="text-slate-400 font-normal">(optional)</span>
+          <input name="email" type="email" autocomplete="email" class="${field}" placeholder="you@example.com" />
+        </label>
+        <fieldset class="sm:col-span-2">
+          <legend class="text-sm font-medium text-slate-700">Service needed</legend>
+          <div class="mt-2 flex flex-wrap gap-2">
+            ${[...SITE.services.map((s) => s.name), "Something else"].map((n, i) => `
+              <label class="cursor-pointer">
+                <input type="radio" name="service" value="${esc(n)}" class="peer sr-only" ${i === 0 ? "checked" : ""} />
+                <span class="inline-block rounded-lg px-3.5 py-2 text-sm ring-1 ring-inset ring-slate-200 text-slate-700 peer-checked:bg-brand peer-checked:text-white peer-checked:ring-brand peer-focus-visible:ring-2 peer-focus-visible:ring-brand transition">${esc(n)}</span>
+              </label>`).join("")}
+          </div>
+        </fieldset>
+        <label class="block text-sm font-medium text-slate-700 sm:col-span-2">Details
+          <textarea name="message" rows="4" class="${field}" placeholder="Home or office size, preferred date, anything we should know"></textarea>
+        </label>
+        <div class="sm:col-span-2">
+          <button type="submit" class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-8 py-4 text-lg font-semibold text-white hover:bg-slate-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 transition">Request My Free Quote ${icon("arrow", "w-5 h-5")}</button>
+          <p id="form-note" class="mt-3 text-center text-sm text-slate-500" role="status"></p>
+        </div>
+      </form>
+    </div>
+  </section>`;
+
+  const footer = `
+  <footer class="bg-[#FCFCFA]">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 py-12 grid gap-8 md:grid-cols-3 md:items-center">
+      <div>
+        <p class="font-serif text-xl font-semibold text-slate-900">${esc(SITE.name)}</p>
+        <p class="mt-1 text-sm text-slate-500">Cleaning services in ${esc(SITE.city)}</p>
+      </div>
+      <nav class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600 md:justify-center" aria-label="Footer">
+        <a href="#services" class="hover:text-slate-900">Services</a>
+        ${has(SITE.reviews) ? `<a href="#reviews" class="hover:text-slate-900">Reviews</a>` : ""}
+        <a href="#area" class="hover:text-slate-900">Area &amp; Hours</a>
+        <a href="#quote" class="hover:text-slate-900">Quote</a>
+      </nav>
+      <div class="md:text-right">
+        <a href="${tel}" class="inline-flex items-center gap-2 font-serif text-2xl font-medium text-slate-900 hover:text-brand">${icon("phone", "w-5 h-5 text-brand")}${esc(SITE.phone)}</a>
+      </div>
+    </div>
+    <div class="border-t border-slate-200">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:justify-between gap-2 text-xs text-slate-500">
+        <p>© ${new Date().getFullYear()} ${esc(SITE.name)}. All rights reserved.</p>
+        <p>Website preview by ${esc(SITE.studio)}</p>
+      </div>
+    </div>
+  </footer>`;
+
+  document.getElementById("app").innerHTML =
+    header + `<main>${hero}${services}${reviews}${why}${area}${contact}</main>` + footer;
+
+  /* ---------- meta / SEO ---------- */
+  document.title = `${SITE.name} | Cleaning Services in ${SITE.city}`;
+  document.querySelector('meta[name="description"]').content = `${SITE.name}: ${SITE.tagline} Serving ${SITE.city}. Call ${SITE.phone}.`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "HouseCleaningService",
+    name: SITE.name,
+    telephone: SITE.phone,
+    address: { "@type": "PostalAddress", addressLocality: SITE.city },
+    areaServed: SITE.serviceArea,
+  };
+  if (has(SITE.email)) ld.email = SITE.email;
+  const ldTag = document.createElement("script");
+  ldTag.type = "application/ld+json";
+  ldTag.textContent = JSON.stringify(ld);
+  document.head.appendChild(ldTag);
+
+  /* ---------- form (preview mode) ---------- */
+  if (!has(SITE.formEndpoint)) {
+    document.getElementById("quote-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("form-note").textContent =
+        "This is a website preview, so the form isn't connected yet. Please call us for a quote.";
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#2E4A3F" />
+  <title>Landscaping & Lawn Care</title>
+  <meta name="description" content="" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Play CDN: fine for previews. For a live client site, compile Tailwind instead. -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Unbounded', 'system-ui', 'sans-serif'],
+            sans: ['"Nunito Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: { DEFAULT: 'var(--primary)', deep: 'var(--primary-deep)', tint: 'var(--primary-tint)', mist: 'var(--primary-mist)' },
+            clay: { DEFAULT: 'var(--accent)', deep: 'var(--accent-deep)', tint: 'var(--accent-tint)' },
+            sand: '#F4EFE6',
+            ink: '#1B2420',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --primary: #2E4A3F;  /* dark: carries white text */
+      --accent: #B4532A;   /* terracotta: also carries white text, keep it dark enough */
+      --primary-deep: color-mix(in srgb, var(--primary) 75%, black);
+      --primary-tint: color-mix(in srgb, var(--primary) 10%, white);
+      --primary-mist: color-mix(in srgb, var(--primary) 18%, #F4EFE6);
+      --accent-deep: color-mix(in srgb, var(--accent) 82%, black);
+      --accent-tint: color-mix(in srgb, var(--accent) 12%, white);
+    }
+    html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { -webkit-font-smoothing: antialiased; }
+    .no-scrollbar { scrollbar-width: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .faq-icon { transform: rotate(180deg); }
+    .nav-link[aria-current="true"] { background: var(--primary-tint); color: var(--primary); }
+  </style>
+</head>
+<body class="bg-sand text-slate-700 font-sans text-[16.5px] pb-24 lg:pb-0">
+
+<!--
+  ============================================================
+   BUSINESS DETAILS: edit this block only. The whole page is built from it.
+   Same fields as landscaping.html, so details can be pasted into either design.
+   Rules:
+   - Use only what's on their Google listing / website. Don't invent anything.
+   - Blank ("" or []) or "UNKNOWN" = that element is left off the page.
+   - YES/NO/UNKNOWN fields: only "YES" shows anything.
+   - Main button text comes from what they actually offer:
+       freeEstimates YES -> "Get a Free Quote"
+       otherwise         -> "Request a Quote"
+   - images: paste a URL or relative path ("images/hero.jpg"); empty = labeled placeholder.
+  ============================================================
+-->
+<script>
+const SITE = {
+  name: "[BUSINESS NAME]",
+  tagline: "[ONE-LINE VALUE STATEMENT]",
+  city: "[CITY, STATE/PROVINCE]",
+  phone: "[PHONE]",
+  email: "",
+  licenseNumber: "",
+
+  freeEstimates: "UNKNOWN",   // "YES" | "NO" | "UNKNOWN"
+  snowRemoval: "UNKNOWN",     // YES -> snow removal shown in the Winter column
+  insured: "UNKNOWN",         // YES -> "Insured" (only if their listing/site says so)
+  financing: "UNKNOWN",
+  commercial: "UNKNOWN",      // YES -> copy says "homes and businesses"
+
+  // How often they visit. Only options they actually offer, e.g. ["Weekly", "Every 2 weeks", "One-time"]
+  visitOptions: [],
+
+  // group:   "lawn" | "garden" | "hardscape" | "seasonal"
+  // seasons: any of "spring", "summer", "fall", "winter" — match THEIR listing; [] = "Year-round / anytime"
+  // icon:    mower, leaf, flower, tree, bricks, drop, snow, scissors, sprout, fence
+  services: [
+    { name: "[LAWN SERVICE 1]", desc: "", group: "lawn", icon: "mower", seasons: ["spring", "summer", "fall"] },
+    { name: "[LAWN SERVICE 2]", desc: "", group: "lawn", icon: "sprout", seasons: ["spring", "fall"] },
+    { name: "[GARDEN SERVICE 1]", desc: "", group: "garden", icon: "flower", seasons: ["spring", "summer"] },
+    { name: "[GARDEN SERVICE 2]", desc: "", group: "garden", icon: "scissors", seasons: ["summer"] },
+    { name: "[HARDSCAPE SERVICE 1]", desc: "", group: "hardscape", icon: "bricks", seasons: [] },
+    { name: "[SEASONAL SERVICE 1]", desc: "", group: "seasonal", icon: "leaf", seasons: ["fall"] },
+  ],
+
+  hours: [
+    { days: "[DAYS]", time: "[HOURS]" },
+  ],
+
+  serviceArea: ["[AREA 1]", "[AREA 2]", "[AREA 3]", "[AREA 4]", "[AREA 5]"],
+  mapEmbedUrl: "",
+
+  rating: { value: "[X.X]", count: "[N]", url: "" },
+
+  reviews: [
+    { name: "[FIRST NAME]", stars: 5, text: "[PASTE REAL GOOGLE REVIEW]" },
+    { name: "[FIRST NAME]", stars: 5, text: "[PASTE REAL GOOGLE REVIEW]" },
+    { name: "[FIRST NAME]", stars: 5, text: "[PASTE REAL GOOGLE REVIEW]" },
+  ],
+
+  trustPoints: ["[TRUST POINT 1]", "[TRUST POINT 2]", "[TRUST POINT 3]"],
+
+  faqs: [
+    // { q: "...", a: "..." }  (only from THEIR site/listing)
+  ],
+
+  // Use ONLY the business's real job photos. showGallery: false hides the section.
+  showGallery: true,
+  gallery: [
+    { src: "", alt: "Freshly mowed lawn with clean edges along a driveway", caption: "" },
+    { src: "", alt: "Planted garden bed with fresh mulch beside a house", caption: "" },
+    { src: "", alt: "Stone patio in a backyard", caption: "" },
+    { src: "", alt: "Trimmed hedges along a front walkway", caption: "" },
+    { src: "", alt: "Backyard lawn with garden borders", caption: "" },
+  ],
+
+  showProcess: true,
+
+  // Both colors carry white text in this design, so keep both dark enough (AA contrast).
+  colors: { primary: "#2E4A3F", accent: "#B4532A" },
+
+  images: {
+    hero: "",   // Neat front lawn and garden beds in front of a house
+    about: "",  // Crew member mowing or planting in a yard
+  },
+
+  studio: "[YOUR STUDIO NAME]",
+};
+</script>
+
+<div id="app"></div>
+
+<script>
+(function () {
+  /* ---------- helpers ---------- */
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const has = (v) => Array.isArray(v) ? v.length > 0 : (String(v ?? "").trim() !== "" && !/^unknown$/i.test(String(v).trim()));
+  const yes = (v) => /^\s*yes/i.test(String(v ?? ""));
+
+  const digits = String(SITE.phone).replace(/\D/g, "");
+  const tel = digits.length === 10 ? `tel:+1${digits}` : digits.length === 11 && digits[0] === "1" ? `tel:+${digits}` : `tel:${digits}`;
+  const cityShort = String(SITE.city).split(",")[0];
+  const freeEst = yes(SITE.freeEstimates);
+  const snow = yes(SITE.snowRemoval);
+  const insured = yes(SITE.insured);
+  const hasFinancing = yes(SITE.financing);
+  const who = yes(SITE.commercial) ? "homes and businesses" : "homes";
+  const ctaLabel = freeEst ? "Get a Free Quote" : "Request a Quote";
+  const ctaShort = freeEst ? "Free Quote" : "Quote";
+  const hasRating = has(SITE.rating && SITE.rating.value);
+  const services = (SITE.services || []).filter((s) => has(s.name));
+  const areas = (SITE.serviceArea || []).filter(has);
+  const hours = (SITE.hours || []).filter((h) => has(h.days) || has(h.time));
+  const reviews = (SITE.reviews || []).filter((r) => has(r.text));
+  const trust = (SITE.trustPoints || []).filter(has).slice(0, 3);
+  const faqs = (SITE.faqs || []).filter((f) => has(f.q) && has(f.a));
+  const visits = (SITE.visitOptions || []).filter(has);
+  const gallery = SITE.showGallery ? (SITE.gallery || []).slice(0, 5) : [];
+
+  const primary = (SITE.colors && SITE.colors.primary) || "#2E4A3F";
+  document.documentElement.style.setProperty("--primary", primary);
+  document.documentElement.style.setProperty("--accent", (SITE.colors && SITE.colors.accent) || "#B4532A");
+  document.querySelector('meta[name="theme-color"]').content = primary;
+  document.title = `${SITE.name} | ${SITE.city}`;
+  if (has(SITE.tagline)) document.querySelector('meta[name="description"]').content = SITE.tagline;
+
+  const ICONS = {
+    mower: "M3 16h12l2.5-6H12L10 5H6M14 10V7M6.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM15.5 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17.5 10 21 4",
+    leaf: "M5 19C5 11 10 5 20 5c0 10-6 15-14 15M5 19l8-8",
+    flower: "M12 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2.5V5M12 11v10M9 8H6.5M17.5 8H15M12 17c-1.5-2-4-2.6-6-2.2M12 16c1.5-2 4-2.6 6-2.2",
+    tree: "M12 22v-6M12 16a6 6 0 0 0 4.6-9.9A5 5 0 0 0 7.4 6.1 6 6 0 0 0 12 16zM9 22h6",
+    bricks: "M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M12 9.7v4.6M6 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19",
+    drop: "M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z",
+    snow: "M12 2v20M3.4 7l17.2 10M20.6 7 3.4 17M9 3.5l3 2 3-2M9 20.5l3-2 3 2",
+    scissors: "M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.2 7.4 20 17M8.2 16.6 20 7",
+    sprout: "M12 21v-9M12 12C12 8 9 6 5 6c0 4 3 6 7 6zM12 10c0-3 2-5 6-5 0 3-2 5-6 5M7 21h10",
+    fence: "M5 21V6l2-2.5L9 6v15M15 21V6l2-2.5L19 6v15M3 10h18M3 16h18",
+    sun: "M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1.5v2M12 20.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1.5 12h2M20.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4",
+    repeat: "M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5",
+    shield: "M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3zM9 12l2 2 4-4",
+    card: "M3 6h18v12H3zM3 10h18M7 15h3",
+    file: "M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6",
+    check: "M5 12l4.5 4.5L19 7",
+    phone: "M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z",
+    pin: "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+    clock: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2",
+    mail: "M3 6h18v12H3zM3 7l9 6 9-6",
+    arrow: "M5 12h14M13 6l6 6-6 6",
+    down: "M6 9l6 6 6-6",
+    star: "M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z",
+    menu: "M4 7h16M4 12h16M4 17h16",
+    close: "M6 6l12 12M18 6 6 18",
+    chat: "M4 5h16v11H9l-5 4z",
+    left: "M15 6l-6 6 6 6",
+    right: "M9 6l6 6-6 6",
+  };
+  const icon = (name, cls = "w-6 h-6") =>
+    `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name] || ICONS.leaf}"/></svg>`;
+
+  const stars = (n, cls = "w-4 h-4", off = "text-slate-300") => {
+    const filled = Math.max(0, Math.min(5, Math.round(parseFloat(n) || 0)));
+    return `<span class="inline-flex gap-0.5" role="img" aria-label="${filled} out of 5 stars">${[1, 2, 3, 4, 5]
+      .map((i) => `<svg class="${cls} ${i <= filled ? "text-amber-400" : off}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${ICONS.star}"/></svg>`).join("")}</span>`;
+  };
+  const GOOGLE_G = `<svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.4l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 14c-.2-.6-.3-1.3-.3-2s.1-1.4.3-2V7.4H3.1a10 10 0 0 0 0 9.2L6.4 14z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.4L6.4 10c.8-2.3 3-4.1 5.6-4.1z"/></svg>`;
+
+  const placeholder = (label, w, h) => {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
+      <rect width="100%" height="100%" fill="#DCE3DA"/>
+      <path d="M0 ${h * 0.66} Q${w * 0.3} ${h * 0.5} ${w * 0.6} ${h * 0.64} T${w} ${h * 0.58} V${h} H0Z" fill="${primary}" opacity=".18"/>
+      <path d="M0 ${h * 0.8} Q${w * 0.35} ${h * 0.68} ${w * 0.7} ${h * 0.78} T${w} ${h * 0.74} V${h} H0Z" fill="${primary}" opacity=".3"/>
+      <text x="50%" y="38%" text-anchor="middle" dominant-baseline="middle" font-family="Nunito Sans,system-ui,sans-serif" font-size="${Math.max(13, Math.round(w / 32))}" fill="#1B2420" opacity=".6">${esc(label)}</text>
+    </svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  };
+  const img = (src, alt, w, h, cls) =>
+    `<img src="${esc(has(src) ? src : placeholder("Photo: " + alt, w, h))}" alt="${esc(alt)}" width="${w}" height="${h}" class="${cls}" loading="lazy" decoding="async" />`;
+
+  // topographic contour lines (decorative)
+  const topo = (stroke = "#fff", opacity = 0.09) => {
+    const ring = (cx, cy, r, k) => {
+      let d = "";
+      for (let a = 0; a <= 64; a++) {
+        const t = (a / 64) * Math.PI * 2;
+        const rr = r * (1 + 0.13 * Math.sin(3 * t + k) + 0.06 * Math.sin(5 * t + k * 2));
+        d += `${a ? "L" : "M"}${(cx + rr * Math.cos(t)).toFixed(1)} ${(cy + rr * Math.sin(t) * 0.8).toFixed(1)}`;
+      }
+      return `<path d="${d}Z"/>`;
+    };
+    let p = "";
+    for (let i = 1; i <= 9; i++) p += ring(560, 120, i * 46, i * 0.6);
+    for (let i = 1; i <= 6; i++) p += ring(80, 520, i * 40, i * 0.9);
+    return `<svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 700 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="${stroke}" stroke-opacity="${opacity}" stroke-width="1.4">${p}</g></svg>`;
+  };
+
+  const kicker = (text, dark = false) =>
+    `<p class="text-xs font-display font-semibold uppercase tracking-[0.2em] ${dark ? "text-white/70" : "text-clay"}">${text}</p>`;
+  const h2 = (text, dark = false) =>
+    `<h2 class="mt-3 font-display font-semibold text-[1.75rem] sm:text-[2.6rem] leading-[1.12] tracking-tight ${dark ? "text-white" : "text-ink"}">${text}</h2>`;
+  const btnPrimary = "inline-flex items-center justify-center gap-2 rounded-xl bg-clay text-white font-extrabold px-6 py-3.5 hover:bg-clay-deep focus:outline-none focus-visible:ring-4 focus-visible:ring-orange-200";
+
+  const GROUPS = [
+    { key: "lawn", title: "Lawn care", icon: "mower" },
+    { key: "garden", title: "Gardens & beds", icon: "flower" },
+    { key: "hardscape", title: "Hardscaping", icon: "bricks" },
+    { key: "seasonal", title: "Seasonal", icon: "leaf" },
+  ].map((g) => ({ ...g, items: services.map((s, i) => ({ ...s, i })).filter((s) => (s.group || "lawn") === g.key) })).filter((g) => g.items.length);
+
+  const SEASONS = [
+    { key: "spring", label: "Spring", icon: "flower" },
+    { key: "summer", label: "Summer", icon: "sun" },
+    { key: "fall", label: "Fall", icon: "leaf" },
+    { key: "winter", label: "Winter", icon: "snow" },
+  ];
+  const seasonCols = SEASONS.map((s) => ({ ...s, items: services.filter((x) => (x.seasons || []).includes(s.key)) }));
+  const anytime = services.filter((x) => !(x.seasons || []).some((k) => SEASONS.some((s) => s.key === k)));
+  const showBoard = seasonCols.some((c) => c.items.length);
+  if (snow) {
+    const w = seasonCols.find((c) => c.key === "winter");
+    if (!w.items.some((x) => /snow/i.test(x.name))) w.extra = "Snow removal";
+  }
+  const boardCols = [...seasonCols.filter((c) => c.items.length || c.extra), anytime.length && { key: "any", label: "Anytime", icon: "repeat", items: anytime }].filter(Boolean);
+
+  const NAV = [
+    ["services", "Services"],
+    showBoard && ["seasons", "By season"],
+    gallery.length && ["work", "Our work"],
+    reviews.length && ["reviews", "Reviews"],
+    ["area", "Area"],
+    faqs.length && ["faq", "FAQ"],
+  ].filter(Boolean);
+
+  /* ---------- preview banner ---------- */
+  const banner = `
+  <div class="bg-clay text-white text-center text-xs sm:text-sm px-4 py-2">
+    Preview website made for <strong class="font-extrabold">${esc(SITE.name)}</strong> – not yet live
+  </div>`;
+
+  /* ---------- header ---------- */
+  const header = `
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 lg:h-[4.5rem] flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-2.5 min-w-0">
+        <span class="w-9 h-9 rounded-full bg-brand text-white flex items-center justify-center shrink-0">${icon("leaf", "w-5 h-5")}</span>
+        <span class="font-display font-semibold text-[15px] sm:text-lg text-ink truncate">${esc(SITE.name)}</span>
+      </a>
+      <nav class="hidden lg:flex items-center gap-1 text-[15px] font-bold text-slate-600" aria-label="Main">
+        ${NAV.map(([id, label]) => `<a href="#${id}" class="nav-link px-3.5 py-2 rounded-lg hover:text-brand">${label}</a>`).join("")}
+      </nav>
+      <div class="flex items-center gap-2">
+        <a href="${tel}" class="hidden lg:inline-flex items-center gap-2 rounded-xl border-2 border-brand text-brand font-extrabold px-4 py-2.5 hover:bg-brand-tint">${icon("phone", "w-5 h-5")}${esc(SITE.phone)}</a>
+        <a href="#quote" class="hidden lg:inline-flex ${btnPrimary} !py-3">${ctaLabel}</a>
+        <a href="${tel}" class="lg:hidden inline-flex items-center gap-1.5 rounded-xl bg-brand text-white font-extrabold text-sm px-3.5 py-2.5" aria-label="Call ${esc(SITE.name)} at ${esc(SITE.phone)}">${icon("phone", "w-4 h-4")} Call</a>
+        <button id="menuBtn" type="button" class="lg:hidden w-11 h-11 rounded-xl bg-sand flex items-center justify-center text-ink" aria-expanded="false" aria-controls="mobileMenu" aria-label="Open menu">${icon("menu", "w-5 h-5")}</button>
+      </div>
+    </div>
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 bg-white">
+      <nav class="px-4 py-3 grid grid-cols-2 gap-2" aria-label="Mobile">
+        ${NAV.map(([id, label]) => `<a href="#${id}" class="mobile-link rounded-xl bg-sand px-4 py-3 font-bold text-ink">${label}</a>`).join("")}
+        <a href="#quote" class="mobile-link col-span-2 rounded-xl bg-clay text-white px-4 py-3 font-extrabold text-center">${ctaLabel}</a>
+      </nav>
+    </div>
+  </header>`;
+
+  /* ---------- hero: split panel + photo ---------- */
+  const hero = `
+  <section id="top" class="bg-brand">
+    <div class="grid lg:grid-cols-2 lg:min-h-[640px]">
+      <div class="relative overflow-hidden order-2 lg:order-1">
+        ${topo()}
+        <div class="relative px-4 sm:px-10 lg:pl-[max(1.5rem,calc((100vw_-_80rem)/2_+_1.5rem))] lg:pr-14 py-12 lg:py-20 flex flex-col justify-center h-full text-white">
+          ${kicker(`${esc(cityShort)}${areas.length > 1 ? " & area" : ""} · lawn & landscape`, true)}
+          <h1 class="mt-5 font-display font-semibold text-[2.1rem] sm:text-5xl xl:text-[3.6rem] leading-[1.08] tracking-tight">
+            ${has(SITE.tagline) ? esc(SITE.tagline) : `Yards worth coming home to in ${esc(cityShort)}`}
+          </h1>
+          <p class="mt-5 text-lg text-white/85 max-w-lg">${esc(SITE.name)} takes care of lawns, gardens and outdoor spaces for ${who} in ${esc(cityShort)}${areas.length > 1 ? " and nearby" : ""}.</p>
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a href="${tel}" class="inline-flex items-center justify-center gap-2 rounded-xl bg-white text-ink font-extrabold text-lg px-6 py-4 hover:bg-sand focus:outline-none focus-visible:ring-4 focus-visible:ring-white/50">${icon("phone", "w-5 h-5 text-brand")} Call Now</a>
+            <a href="#quote" class="${btnPrimary} text-lg !py-4">${ctaLabel} ${icon("arrow", "w-5 h-5")}</a>
+          </div>
+          ${hasRating ? `
+          <a ${has(SITE.rating.url) ? `href="${esc(SITE.rating.url)}" target="_blank" rel="noopener"` : `href="#reviews"`} class="mt-8 inline-flex items-center gap-3 self-start rounded-xl bg-white/10 border border-white/20 px-4 py-3 hover:bg-white/15">
+            <span class="w-9 h-9 rounded-lg bg-white flex items-center justify-center">${GOOGLE_G}</span>
+            <span class="leading-tight">
+              <span class="flex items-center gap-2"><strong class="text-lg">${esc(SITE.rating.value)}</strong>${stars(SITE.rating.value, "w-4 h-4", "text-white/30")}</span>
+              <span class="text-sm text-white/75">${has(SITE.rating.count) ? `${esc(SITE.rating.count)} Google reviews` : "Google rating"}</span>
+            </span>
+          </a>` : ""}
+        </div>
+      </div>
+      <div class="relative order-1 lg:order-2 min-h-[260px] sm:min-h-[380px]">
+        ${img(SITE.images && SITE.images.hero, "Neat front lawn and garden beds in front of a house", 1200, 1000, "absolute inset-0 w-full h-full object-cover lg:rounded-bl-[5rem]")}
+      </div>
+    </div>
+  </section>`;
+
+  /* ---------- highlight strip ---------- */
+  const facts = [
+    freeEst && ["file", "Free quotes", "Ask for yours"],
+    insured && ["shield", "Insured", "Ask for details"],
+    snow && ["snow", "Snow removal", "In winter"],
+    hasFinancing && ["card", "Financing", "Available"],
+    has(SITE.licenseNumber) && ["check", "Licensed", `Lic. #${esc(SITE.licenseNumber)}`],
+    hours.length && ["clock", esc(hours[0].days), esc(hours[0].time)],
+  ].filter(Boolean).slice(0, 4);
+
+  const strip = facts.length ? `
+  <section aria-label="Highlights" class="bg-white border-b border-slate-200">
+    <ul class="max-w-7xl mx-auto grid grid-cols-2 lg:grid-cols-${facts.length} gap-px bg-slate-200">
+      ${facts.map(([ic, t, s]) => `
+      <li class="bg-white flex items-center gap-3 px-4 sm:px-6 py-5">
+        <span class="w-11 h-11 rounded-xl bg-clay-tint text-clay flex items-center justify-center shrink-0">${icon(ic, "w-6 h-6")}</span>
+        <span class="leading-tight min-w-0"><span class="block font-extrabold text-ink">${t}</span><span class="block text-sm text-slate-500 truncate">${s}</span></span>
+      </li>`).join("")}
+    </ul>
+  </section>` : "";
+
+  /* ---------- services: grouped rows ---------- */
+  const servicesSection = `
+  <section id="services" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-[0.75fr_1.25fr] gap-10 lg:gap-16">
+    <div class="lg:sticky lg:top-28 self-start">
+      ${kicker("Services")}
+      ${h2("What we take care of")}
+      <p class="mt-4 text-lg text-slate-600">Tap a service to ask about it. We'll fill it into the quote form for you.</p>
+      ${GROUPS.length > 1 ? `
+      <ul class="mt-8 hidden lg:grid gap-2">
+        ${GROUPS.map((g) => `<li><a href="#grp-${g.key}" class="flex items-center justify-between rounded-xl bg-white px-4 py-3 font-bold text-ink hover:text-brand border border-slate-200"><span class="flex items-center gap-3">${icon(g.icon, "w-5 h-5 text-brand")}${g.title}</span><span class="text-sm text-slate-500">${g.items.length}</span></a></li>`).join("")}
+      </ul>` : ""}
+    </div>
+    <div class="grid gap-10">
+      ${GROUPS.map((g) => `
+      <div id="grp-${g.key}">
+        <h3 class="flex items-center gap-3 font-display font-semibold text-lg text-ink pb-3 border-b-2 border-ink">
+          <span class="w-9 h-9 rounded-lg bg-brand text-white flex items-center justify-center">${icon(g.icon, "w-5 h-5")}</span>${g.title}
+        </h3>
+        <ul>
+          ${g.items.map((s) => `
+          <li class="border-b border-slate-300">
+            <a href="#quote" data-service="${s.i}" class="group flex items-center gap-4 py-5 hover:bg-white -mx-3 px-3 rounded-xl">
+              <span class="w-12 h-12 rounded-full bg-brand-mist text-brand flex items-center justify-center shrink-0">${icon(s.icon, "w-6 h-6")}</span>
+              <span class="flex-1 min-w-0">
+                <span class="block text-lg font-extrabold text-ink group-hover:text-brand">${esc(s.name)}</span>
+                ${has(s.desc) ? `<span class="block mt-0.5 text-slate-600">${esc(s.desc)}</span>` : ""}
+              </span>
+              <span class="hidden sm:inline text-sm font-bold text-clay">Ask about this</span>
+              <span class="w-10 h-10 rounded-full border-2 border-slate-300 group-hover:border-clay group-hover:bg-clay group-hover:text-white flex items-center justify-center shrink-0 transition-colors">${icon("arrow", "w-4 h-4")}</span>
+            </a>
+          </li>`).join("")}
+        </ul>
+      </div>`).join("")}
+    </div>
+  </section>`;
+
+  /* ---------- season board ---------- */
+  const seasonSection = showBoard ? `
+  <section id="seasons" class="bg-ink text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24">
+      <div class="max-w-2xl">
+        ${kicker("Season by season", true)}
+        ${h2(`Your yard through the year`, true)}
+        <p class="mt-4 text-lg text-white/75">What we offer in each season. ${boardCols.length > 1 ? `<span class="lg:hidden">Swipe to see more.</span>` : ""}</p>
+      </div>
+      <div class="mt-10 flex lg:grid lg:grid-cols-${boardCols.length} gap-4 overflow-x-auto lg:overflow-visible snap-x snap-mandatory no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-2" tabindex="0" aria-label="Services by season">
+        ${boardCols.map((c, idx) => `
+        <div class="snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-auto rounded-2xl ${idx % 2 ? "bg-brand" : "bg-brand-deep"} p-6 flex flex-col">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-semibold text-xl">${c.label}</h3>
+            <span class="w-11 h-11 rounded-full bg-white/10 text-white flex items-center justify-center">${icon(c.icon, "w-6 h-6")}</span>
+          </div>
+          <ul class="mt-6 grid gap-3">
+            ${c.items.map((s) => `<li class="flex gap-2.5 items-start"><span class="mt-0.5 text-orange-200">${icon("check", "w-5 h-5")}</span><span class="font-semibold">${esc(s.name)}</span></li>`).join("")}
+            ${c.extra ? `<li class="flex gap-2.5 items-start"><span class="mt-0.5 text-orange-200">${icon("check", "w-5 h-5")}</span><span class="font-semibold">${c.extra}</span></li>` : ""}
+          </ul>
+        </div>`).join("")}
+      </div>
+    </div>
+  </section>` : "";
+
+  /* ---------- gallery: bento ---------- */
+  const bento = ["col-span-2 row-span-2", "", "", "", ""];
+  const workSection = gallery.length ? `
+  <section id="work" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24">
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+      <div>${kicker("Our work")}${h2("Recent yards")}</div>
+    </div>
+    <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 auto-rows-[150px] sm:auto-rows-[210px] gap-3 sm:gap-4">
+      ${gallery.map((g, i) => `
+      <figure class="relative overflow-hidden rounded-2xl ${bento[i] || ""} ${i === 4 ? "col-span-2 lg:col-span-1" : ""}">
+        ${img(g.src, g.alt || "Landscaping project", i === 0 ? 900 : 600, i === 0 ? 900 : 450, "absolute inset-0 w-full h-full object-cover")}
+        ${has(g.caption) ? `<figcaption class="absolute left-3 bottom-3 rounded-lg bg-white px-3 py-1.5 text-sm font-bold text-ink">${esc(g.caption)}</figcaption>` : ""}
+      </figure>`).join("")}
+    </div>
+  </section>` : "";
+
+  /* ---------- why us ---------- */
+  const aboutSection = trust.length ? `
+  <section id="about" class="bg-brand-mist">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-[1fr_1.1fr] gap-12 items-center">
+      <div class="relative">
+        <div class="rounded-[2rem] rounded-tr-[6rem] overflow-hidden">
+          ${img(SITE.images && SITE.images.about, "Crew member working in a client's yard", 900, 800, "w-full h-full object-cover aspect-[9/8]")}
+        </div>
+      </div>
+      <div>
+        ${kicker("Why us")}
+        ${h2(`Why choose ${esc(SITE.name)}`)}
+        <ol class="mt-8 divide-y divide-slate-300 border-y border-slate-300">
+          ${trust.map((t, i) => `
+          <li class="flex gap-6 items-baseline py-6">
+            <span class="font-display font-bold text-4xl text-clay tabular-nums" aria-hidden="true">0${i + 1}</span>
+            <p class="text-lg font-bold text-ink">${esc(t)}</p>
+          </li>`).join("")}
+        </ol>
+      </div>
+    </div>
+  </section>` : "";
+
+  /* ---------- reviews: horizontal scroller ---------- */
+  const reviewsSection = reviews.length ? `
+  <section id="reviews" class="py-16 lg:py-24 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[0.7fr_1.3fr] gap-10 items-start">
+      <div>
+        ${kicker("Reviews")}
+        ${h2("From people we've worked for")}
+        ${hasRating ? `
+        <div class="mt-8 rounded-2xl bg-white border border-slate-200 p-6">
+          <div class="flex items-center gap-3">${GOOGLE_G}<span class="font-bold text-slate-600">Google rating</span></div>
+          <p class="mt-3 flex items-end gap-3"><span class="font-display font-bold text-6xl text-ink leading-none">${esc(SITE.rating.value)}</span>${stars(SITE.rating.value, "w-5 h-5")}</p>
+          ${has(SITE.rating.count) ? `<p class="mt-2 text-slate-600">Based on ${esc(SITE.rating.count)} reviews</p>` : ""}
+          ${has(SITE.rating.url) ? `<a href="${esc(SITE.rating.url)}" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-1.5 font-extrabold text-brand underline underline-offset-4">Read them on Google ${icon("arrow", "w-4 h-4")}</a>` : ""}
+        </div>` : ""}
+        ${reviews.length > 1 ? `
+        <div class="mt-6 hidden lg:flex gap-2">
+          <button type="button" data-rev="-1" class="w-12 h-12 rounded-full border-2 border-ink text-ink flex items-center justify-center hover:bg-ink hover:text-white" aria-label="Previous review">${icon("left", "w-5 h-5")}</button>
+          <button type="button" data-rev="1" class="w-12 h-12 rounded-full border-2 border-ink text-ink flex items-center justify-center hover:bg-ink hover:text-white" aria-label="Next review">${icon("right", "w-5 h-5")}</button>
+        </div>` : ""}
+      </div>
+      <div id="revTrack" class="flex gap-4 overflow-x-auto snap-x snap-mandatory no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 pb-2" tabindex="0" aria-label="Customer reviews">
+        ${reviews.map((r) => `
+        <figure class="snap-start shrink-0 w-[85%] sm:w-[60%] lg:w-[48%] rounded-2xl bg-white border border-slate-200 p-6 sm:p-7 flex flex-col">
+          <div class="flex items-center justify-between">${stars(r.stars || 5)}<span class="text-clay">${icon("chat", "w-6 h-6")}</span></div>
+          <blockquote class="mt-4 flex-1 text-lg text-slate-700 leading-relaxed">“${esc(r.text)}”</blockquote>
+          <figcaption class="mt-6 pt-5 flex items-center gap-3 border-t border-slate-100">
+            <span class="w-10 h-10 rounded-full bg-brand text-white font-extrabold flex items-center justify-center" aria-hidden="true">${esc(String(r.name || "?").trim().charAt(0).toUpperCase())}</span>
+            <span class="leading-tight"><span class="block font-extrabold text-ink">${esc(r.name)}</span><span class="block text-sm text-slate-500">Google review</span></span>
+          </figcaption>
+        </figure>`).join("")}
+      </div>
+    </div>
+  </section>` : "";
+
+  /* ---------- process ---------- */
+  const steps = [
+    ["phone", "Reach out", "Call us or send the form with what you need done."],
+    ["file", freeEst ? "Free quote" : "Get a quote", "We'll go over the details with you and send a quote."],
+    ["sprout", "Work gets done", "We book a time that works for you and take care of the yard."],
+  ];
+  const processSection = SITE.showProcess ? `
+  <section class="bg-white border-y border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-20">
+      ${kicker("How it works")}
+      ${h2("Three steps, no fuss")}
+      <ol class="mt-10 grid md:grid-cols-3 gap-4">
+        ${steps.map(([ic, t, d], i) => `
+        <li class="relative rounded-2xl bg-sand p-6 sm:p-7 overflow-hidden">
+          <span class="absolute -right-2 -top-6 font-display font-bold text-[7rem] leading-none text-white select-none" aria-hidden="true">${i + 1}</span>
+          <span class="relative w-12 h-12 rounded-xl bg-brand text-white flex items-center justify-center">${icon(ic, "w-6 h-6")}</span>
+          <h3 class="relative mt-5 font-display font-semibold text-lg text-ink">${t}</h3>
+          <p class="relative mt-2 text-slate-600">${d}</p>
+        </li>`).join("")}
+      </ol>
+    </div>
+  </section>` : "";
+
+  /* ---------- area & hours ---------- */
+  const areaSection = `
+  <section id="area" class="max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-2 gap-10 lg:gap-16">
+    <div>
+      ${kicker("Service area")}
+      ${h2(`Serving ${esc(cityShort)}${areas.length > 1 ? " & nearby" : ""}`)}
+      ${areas.length ? `
+      <ul class="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 font-display font-semibold text-xl sm:text-2xl text-ink">
+        ${areas.map((a, i) => `<li class="flex items-center gap-3">${esc(a)}${i < areas.length - 1 ? `<span class="w-2 h-2 rounded-full bg-clay" aria-hidden="true"></span>` : ""}</li>`).join("")}
+      </ul>` : ""}
+      <p class="mt-6 text-slate-600">Not sure if we come to you? <a href="${tel}" class="font-extrabold text-brand underline underline-offset-4">Call ${esc(SITE.phone)}</a></p>
+      ${has(SITE.mapEmbedUrl) ? `
+      <div class="mt-8 rounded-2xl overflow-hidden border border-slate-200 aspect-[16/10]">
+        <iframe src="${esc(SITE.mapEmbedUrl)}" title="Map of the ${esc(SITE.name)} service area" class="w-full h-full" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>` : ""}
+    </div>
+    <div class="relative rounded-[2rem] bg-brand text-white p-7 sm:p-10 overflow-hidden self-start">
+      ${topo("#fff", 0.07)}
+      <div class="relative">
+        <h3 class="flex items-center gap-3 font-display font-semibold text-xl">${icon("clock", "w-6 h-6")} Hours</h3>
+        ${hours.length ? `
+        <table class="mt-6 w-full">
+          <caption class="sr-only">Opening hours</caption>
+          <tbody class="divide-y divide-white/15">
+            ${hours.map((h) => `<tr><th scope="row" class="py-3.5 text-left font-semibold text-white/80">${esc(h.days)}</th><td class="py-3.5 text-right font-extrabold">${esc(h.time)}</td></tr>`).join("")}
+          </tbody>
+        </table>` : `<p class="mt-4 text-white/80">Call for hours.</p>`}
+        <a href="${tel}" class="mt-8 flex items-center justify-center gap-2 rounded-xl bg-white text-ink font-extrabold px-5 py-4 hover:bg-sand">${icon("phone", "w-5 h-5 text-brand")} ${esc(SITE.phone)}</a>
+      </div>
+    </div>
+  </section>`;
+
+  /* ---------- FAQ ---------- */
+  const faqSection = faqs.length ? `
+  <section id="faq" class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 lg:pb-24 grid lg:grid-cols-[0.75fr_1.25fr] gap-10">
+    <div>${kicker("FAQ")}${h2("Good to know")}</div>
+    <div class="border-t-2 border-ink">
+      ${faqs.map((f) => `
+      <details class="border-b border-slate-300">
+        <summary class="flex items-center justify-between gap-4 cursor-pointer py-5 font-extrabold text-ink text-lg">
+          ${esc(f.q)}
+          <span class="faq-icon text-clay shrink-0 transition-transform">${icon("down", "w-6 h-6")}</span>
+        </summary>
+        <p class="pb-5 text-slate-600">${esc(f.a)}</p>
+      </details>`).join("")}
+    </div>
+  </section>` : "";
+
+  /* ---------- quote ---------- */
+  const inputCls = "mt-1.5 w-full rounded-xl border-2 border-slate-200 bg-white px-4 py-3 text-ink placeholder:text-slate-400 focus:outline-none focus:border-brand focus:ring-4 focus:ring-emerald-100";
+  const quoteSection = `
+  <section id="quote" class="relative bg-clay overflow-hidden">
+    ${topo("#fff", 0.1)}
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-16 lg:py-24 grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
+      <div class="text-white">
+        ${kicker(freeEst ? "Free quote" : "Get a quote", true)}
+        ${h2("Tell us about your yard", true)}
+        <p class="mt-4 text-lg text-white/90 max-w-md">Send a few details and we'll get back to you. Or skip the form and call.</p>
+        <a href="${tel}" class="mt-8 inline-flex items-center gap-4 rounded-2xl bg-white text-ink px-5 py-4 hover:bg-sand">
+          <span class="w-12 h-12 rounded-xl bg-brand text-white flex items-center justify-center">${icon("phone", "w-6 h-6")}</span>
+          <span class="leading-tight"><span class="block text-sm font-bold text-slate-500">Call us</span><span class="block font-display font-semibold text-xl">${esc(SITE.phone)}</span></span>
+        </a>
+        ${has(SITE.email) ? `<p class="mt-5"><a href="mailto:${esc(SITE.email)}" class="inline-flex items-center gap-2 font-bold underline underline-offset-4 break-all">${icon("mail", "w-5 h-5")}${esc(SITE.email)}</a></p>` : ""}
+      </div>
+
+      <form id="quoteForm" class="rounded-[1.75rem] bg-white p-6 sm:p-9 shadow-2xl" novalidate>
+        <h3 class="font-display font-semibold text-2xl text-ink">${ctaLabel}</h3>
+        <p class="mt-1 text-slate-600">Fields marked <span class="text-red-700 font-bold">*</span> are required.</p>
+        <div class="mt-6 grid sm:grid-cols-2 gap-4">
+          <div>
+            <label for="f-name" class="font-bold text-ink">Name <span class="text-red-700">*</span></label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required class="${inputCls}" />
+          </div>
+          <div>
+            <label for="f-phone" class="font-bold text-ink">Phone <span class="text-red-700">*</span></label>
+            <input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required class="${inputCls}" />
+          </div>
+        </div>
+        <div class="mt-4 grid ${visits.length ? "sm:grid-cols-2" : ""} gap-4">
+          <div>
+            <label for="f-service" class="font-bold text-ink">Service</label>
+            <select id="f-service" name="service" class="${inputCls}">
+              <option value="">Choose a service</option>
+              ${services.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("")}
+              <option value="other">Other / not sure</option>
+            </select>
+          </div>
+          ${visits.length ? `
+          <div>
+            <label for="f-freq" class="font-bold text-ink">How often?</label>
+            <select id="f-freq" name="frequency" class="${inputCls}">
+              <option value="">Choose one</option>
+              ${visits.map((v) => `<option>${esc(v)}</option>`).join("")}
+            </select>
+          </div>` : ""}
+        </div>
+        <div class="mt-4">
+          <label for="f-msg" class="font-bold text-ink">Message</label>
+          <textarea id="f-msg" name="message" rows="4" class="${inputCls}" placeholder="Your street or area, yard size, anything we should know"></textarea>
+        </div>
+        <p id="formError" class="hidden mt-4 rounded-xl bg-red-50 border border-red-200 text-red-800 px-4 py-3 font-bold" role="alert"></p>
+        <button type="submit" class="mt-6 w-full ${btnPrimary} text-lg !py-4">Send request ${icon("arrow", "w-5 h-5")}</button>
+        <p id="formStatus" class="hidden mt-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 font-bold text-center" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>`;
+
+  /* ---------- footer ---------- */
+  const footer = `
+  <footer class="relative bg-ink text-slate-300 overflow-hidden">
+    ${topo("#fff", 0.05)}
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-8">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] gap-10">
+        <div>
+          <p class="flex items-center gap-2.5">
+            <span class="w-9 h-9 rounded-full bg-white text-brand flex items-center justify-center">${icon("leaf", "w-5 h-5")}</span>
+            <span class="font-display font-semibold text-lg text-white">${esc(SITE.name)}</span>
+          </p>
+          ${has(SITE.tagline) ? `<p class="mt-4 text-slate-400 max-w-xs">${esc(SITE.tagline)}</p>` : ""}
+          ${has(SITE.licenseNumber) ? `<p class="mt-3 text-sm text-slate-400">Lic. #${esc(SITE.licenseNumber)}</p>` : ""}
+          <a href="${tel}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-white text-ink font-extrabold px-4 py-3">${icon("phone", "w-5 h-5 text-brand")} ${esc(SITE.phone)}</a>
+        </div>
+        <div>
+          <h3 class="font-display font-semibold text-sm uppercase tracking-widest text-white">Services</h3>
+          <ul class="mt-4 grid gap-2">${services.map((s, i) => `<li><a href="#quote" data-service="${i}" class="hover:text-white">${esc(s.name)}</a></li>`).join("")}</ul>
+        </div>
+        <div>
+          <h3 class="font-display font-semibold text-sm uppercase tracking-widest text-white">Area</h3>
+          <ul class="mt-4 grid gap-2">${(areas.length ? areas : [SITE.city]).map((a) => `<li>${esc(a)}</li>`).join("")}</ul>
+        </div>
+        <div>
+          <h3 class="font-display font-semibold text-sm uppercase tracking-widest text-white">Hours</h3>
+          <ul class="mt-4 grid gap-2">${hours.length ? hours.map((h) => `<li>${esc(h.days)}<br><span class="text-white font-bold">${esc(h.time)}</span></li>`).join("") : "<li>Call for hours</li>"}</ul>
+          ${has(SITE.email) ? `<p class="mt-4"><a href="mailto:${esc(SITE.email)}" class="hover:text-white break-all">${esc(SITE.email)}</a></p>` : ""}
+        </div>
+      </div>
+      <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-2 sm:justify-between text-sm text-slate-400">
+        <p>© <span id="year"></span> ${esc(SITE.name)}</p>
+        <p>Website preview by ${esc(SITE.studio)}</p>
+      </div>
+    </div>
+  </footer>`;
+
+  /* ---------- mobile floating dock ---------- */
+  const dock = `
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pointer-events-none">
+    <div class="pointer-events-auto flex items-center gap-2 rounded-2xl bg-ink p-2 shadow-2xl">
+      <a href="${tel}" class="flex-1 flex items-center justify-center gap-2 rounded-xl bg-white text-ink font-extrabold py-3.5" aria-label="Call ${esc(SITE.name)} at ${esc(SITE.phone)}">${icon("phone", "w-5 h-5 text-brand")} Call Now</a>
+      <a href="#quote" class="flex-1 flex items-center justify-center gap-2 rounded-xl bg-clay text-white font-extrabold py-3.5">${icon("file", "w-5 h-5")} ${ctaShort}</a>
+    </div>
+  </div>`;
+
+  document.getElementById("app").innerHTML =
+    banner + header + "<main>" + hero + strip + servicesSection + seasonSection + workSection + aboutSection + reviewsSection + processSection + areaSection + faqSection + quoteSection + "</main>" + footer + dock;
+
+  /* ---------- behaviour ---------- */
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  // mobile menu
+  const menuBtn = document.getElementById("menuBtn");
+  const mobileMenu = document.getElementById("mobileMenu");
+  const setMenu = (open) => {
+    mobileMenu.classList.toggle("hidden", !open);
+    menuBtn.setAttribute("aria-expanded", String(open));
+    menuBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    menuBtn.innerHTML = icon(open ? "close" : "menu", "w-5 h-5");
+  };
+  menuBtn.addEventListener("click", () => setMenu(menuBtn.getAttribute("aria-expanded") !== "true"));
+  mobileMenu.querySelectorAll(".mobile-link").forEach((a) => a.addEventListener("click", () => setMenu(false)));
+
+  // service links pre-select the form's service
+  const select = document.getElementById("f-service");
+  document.querySelectorAll("[data-service]").forEach((a) => a.addEventListener("click", () => { select.value = a.dataset.service; }));
+
+  // review arrows (desktop)
+  const track = document.getElementById("revTrack");
+  document.querySelectorAll("[data-rev]").forEach((b) => b.addEventListener("click", () => {
+    const card = track.querySelector("figure");
+    const step = card ? card.getBoundingClientRect().width + 16 : 320;
+    track.scrollBy({ left: step * Number(b.dataset.rev), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }));
+
+  // demo-only form: nothing is sent
+  const form = document.getElementById("quoteForm");
+  const err = document.getElementById("formError");
+  const status = document.getElementById("formStatus");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const nameEl = form.elements.name, phoneEl = form.elements.phone;
+    const missing = [];
+    [nameEl, phoneEl].forEach((el) => el.removeAttribute("aria-invalid"));
+    if (!nameEl.value.trim()) { missing.push("name"); nameEl.setAttribute("aria-invalid", "true"); }
+    if (!phoneEl.value.trim()) { missing.push("phone"); phoneEl.setAttribute("aria-invalid", "true"); }
+    if (missing.length) {
+      err.textContent = `Please add your ${missing.join(" and ")}.`;
+      err.classList.remove("hidden");
+      status.classList.add("hidden");
+      (missing[0] === "name" ? nameEl : phoneEl).focus();
+      return;
+    }
+    err.classList.add("hidden");
+    status.textContent = "Demo form – not connected yet";
+    status.classList.remove("hidden");
+  });
+
+  // highlight the current section in the desktop nav
+  const links = [...document.querySelectorAll(".nav-link")];
+  if ("IntersectionObserver" in window && links.length) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        links.forEach((l) => l.setAttribute("aria-current", String(l.getAttribute("href") === "#" + en.target.id)));
+      });
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    NAV.forEach(([id]) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  }
+})();
+</script>
+</body>
+</html>

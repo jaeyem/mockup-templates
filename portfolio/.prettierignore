@@ -1,0 +1,6 @@
+.next
+node_modules
+.pglite
+lib/db/migrations
+public
+package-lock.json

@@ -1,23 +1,26 @@
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
-import { MobileQuoteBar } from "@/components/site/mobile-quote-bar";
+import { MobileCta } from "@/components/site/mobile-cta";
+import { getSettings } from "@/lib/db/queries";
 
-export default function SiteLayout({ children }: LayoutProps<"/">) {
+export default async function SiteLayout({ children }: LayoutProps<"/">) {
+  const settings = await getSettings();
   return (
     <SmoothScroll>
       <a
+        id="top"
         href="#main"
-        className="sr-only z-50 rounded-control bg-signal px-4 py-2 font-semibold text-navy focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+        className="sr-only z-50 rounded-full bg-accent px-5 py-2.5 font-medium text-on-accent focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
       >
         Skip to content
       </a>
-      <Header />
+      <Header availability={settings.availabilityOn ? settings.availabilityText : null} email={settings.contactEmail} />
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer />
-      <MobileQuoteBar />
+      <Footer email={settings.contactEmail} socials={settings.socials} />
+      <MobileCta />
     </SmoothScroll>
   );
 }

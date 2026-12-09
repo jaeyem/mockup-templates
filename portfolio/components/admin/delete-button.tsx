@@ -14,7 +14,7 @@ export function DeleteButton({ label, action }: { label: string; action: () => P
       <button
         type="button"
         onClick={() => setConfirming(true)}
-        className="rounded-control px-3 py-2 text-base font-semibold text-danger hover:bg-paper"
+        className="rounded-field px-3 py-2 text-base font-semibold text-danger hover:bg-raised"
       >
         {label}
       </button>
@@ -32,14 +32,14 @@ export function DeleteButton({ label, action }: { label: string; action: () => P
             if (!result.ok) setError(result.message);
           })
         }
-        className="rounded-control bg-danger px-3 py-2 text-base font-semibold text-paper transition-transform active:scale-95 disabled:opacity-60"
+        className="rounded-field bg-danger px-3 py-2 text-base font-semibold text-canvas transition-transform active:scale-95 disabled:opacity-60"
       >
         {pending ? "Deleting…" : "Yes, delete"}
       </button>
       <button
         type="button"
         onClick={() => setConfirming(false)}
-        className="rounded-control px-3 py-2 text-base font-semibold"
+        className="rounded-field px-3 py-2 text-base font-semibold"
       >
         Keep it
       </button>

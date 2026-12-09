@@ -1,16 +1,39 @@
 import "server-only";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
+import { site } from "@/lib/site";
 import { getDb, hasDatabase } from "./client";
-import { projects, services, testimonials, type Project, type Service, type Testimonial } from "./schema";
-import { seedProjects, seedServices } from "./seed-data";
+import {
+  faqs,
+  pricingPackages,
+  projects,
+  services,
+  siteSettings,
+  templates,
+  testimonials,
+  type Faq,
+  type PricingPackage,
+  type Project,
+  type Service,
+  type SiteSettings,
+  type Template,
+  type Testimonial,
+} from "./schema";
+import { defaultSettings, seedFaqs, seedPricing, seedProjects, seedServices, seedTemplates } from "./seed-data";
 
 export const tags = {
   projects: "projects",
   project: (slug: string) => `project:${slug}`,
+  templates: "templates",
+  template: (slug: string) => `template:${slug}`,
   services: "services",
+  pricing: "pricing",
+  faqs: "faqs",
+  settings: "settings",
   testimonials: "testimonials",
 } as const;
+
+/* Demo mode: without DATABASE_URL, public pages show the seed content so the site can be previewed. */
 
 const demoDate = new Date("2026-01-01T00:00:00Z");
 
@@ -21,7 +44,9 @@ const demoProjects: Project[] = seedProjects.map((p, i) => ({
   summary: p.summary,
   content: p.content ?? "",
   category: p.category,
+  resultStat: p.resultStat ?? null,
   techStack: p.techStack ?? [],
+  platform: p.platform ?? null,
   coverImage: p.coverImage ?? null,
   gallery: p.gallery ?? [],
   liveUrl: p.liveUrl ?? null,
@@ -32,17 +57,53 @@ const demoProjects: Project[] = seedProjects.map((p, i) => ({
   updatedAt: demoDate,
 }));
 
+const demoTemplates: Template[] = seedTemplates.map((t, i) => ({
+  id: i + 1,
+  slug: t.slug,
+  name: t.name,
+  businessType: t.businessType,
+  description: t.description,
+  features: t.features ?? [],
+  startingPrice: t.startingPrice,
+  previewImage: t.previewImage,
+  livePreviewUrl: t.livePreviewUrl,
+  sortOrder: t.sortOrder ?? 0,
+  isPublished: t.isPublished ?? true,
+  createdAt: demoDate,
+  updatedAt: demoDate,
+}));
+
 const demoServices: Service[] = seedServices.map((s, i) => ({
   id: i + 1,
   name: s.name,
   description: s.description,
-  features: s.features ?? [],
-  startingPrice: s.startingPrice ?? null,
-  timeline: s.timeline,
+  image: s.image ?? null,
   sortOrder: s.sortOrder ?? 0,
 }));
 
-/** Published projects in display order. */
+const demoPricing: PricingPackage[] = seedPricing.map((p, i) => ({
+  id: i + 1,
+  name: p.name,
+  summary: p.summary ?? "",
+  priceUsd: p.priceUsd,
+  pricePhp: p.pricePhp ?? null,
+  isFromPrice: p.isFromPrice ?? false,
+  billing: p.billing ?? "one_time",
+  features: p.features ?? [],
+  isHighlighted: p.isHighlighted ?? false,
+  ctaLabel: p.ctaLabel ?? "Start a project",
+  sortOrder: p.sortOrder ?? 0,
+}));
+
+const demoFaqs: Faq[] = seedFaqs.map((f, i) => ({
+  id: i + 1,
+  question: f.question,
+  answer: f.answer,
+  sortOrder: f.sortOrder ?? 0,
+}));
+
+/* Projects */
+
 export async function getPublishedProjects(): Promise<Project[]> {
   "use cache";
   cacheTag(tags.projects);
@@ -83,6 +144,52 @@ export async function getPublishedProject(slug: string): Promise<Project | null>
   return rows[0] ?? null;
 }
 
+export type TechCount = { name: string; count: number };
+
+/** How many published projects use each platform or technology, most used first. Real counts only. */
+export async function getTechCounts(): Promise<TechCount[]> {
+  const list = await getPublishedProjects();
+  const counts = new Map<string, number>();
+  for (const p of list) {
+    const names = new Set([p.platform, ...p.techStack].filter((v): v is string => Boolean(v)));
+    for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+}
+
+/* Templates */
+
+export async function getPublishedTemplates(): Promise<Template[]> {
+  "use cache";
+  cacheTag(tags.templates);
+  cacheLife("days");
+  if (!hasDatabase()) return demoTemplates;
+  return (await getDb())
+    .select()
+    .from(templates)
+    .where(eq(templates.isPublished, true))
+    .orderBy(asc(templates.sortOrder), asc(templates.id));
+}
+
+export async function getPublishedTemplate(slug: string): Promise<Template | null> {
+  "use cache";
+  cacheTag(tags.templates, tags.template(slug));
+  cacheLife("days");
+  if (!hasDatabase()) return demoTemplates.find((t) => t.slug === slug) ?? null;
+  const rows = await (
+    await getDb()
+  )
+    .select()
+    .from(templates)
+    .where(and(eq(templates.slug, slug), eq(templates.isPublished, true)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+/* Services, pricing, FAQ, settings */
+
 export async function getServices(): Promise<Service[]> {
   "use cache";
   cacheTag(tags.services);
@@ -91,12 +198,46 @@ export async function getServices(): Promise<Service[]> {
   return (await getDb()).select().from(services).orderBy(asc(services.sortOrder), asc(services.id));
 }
 
-export type PublicTestimonial = Pick<Testimonial, "id" | "clientName" | "businessName" | "quote"> & {
+export async function getPricing(): Promise<PricingPackage[]> {
+  "use cache";
+  cacheTag(tags.pricing);
+  cacheLife("days");
+  if (!hasDatabase()) return demoPricing;
+  return (await getDb())
+    .select()
+    .from(pricingPackages)
+    .orderBy(asc(pricingPackages.sortOrder), asc(pricingPackages.id));
+}
+
+export async function getFaqs(): Promise<Faq[]> {
+  "use cache";
+  cacheTag(tags.faqs);
+  cacheLife("days");
+  if (!hasDatabase()) return demoFaqs;
+  return (await getDb()).select().from(faqs).orderBy(asc(faqs.sortOrder), asc(faqs.id));
+}
+
+/** The settings row, falling back to defaults. The contact email falls back to NEXT_PUBLIC_CONTACT_EMAIL. */
+export async function getSettings(): Promise<SiteSettings> {
+  "use cache";
+  cacheTag(tags.settings);
+  cacheLife("days");
+  let row: SiteSettings | undefined;
+  if (hasDatabase()) {
+    [row] = await (await getDb()).select().from(siteSettings).where(eq(siteSettings.id, 1)).limit(1);
+  }
+  const settings = row ?? defaultSettings;
+  return { ...settings, contactEmail: settings.contactEmail || site.fallbackEmail };
+}
+
+/* Testimonials */
+
+export type PublicTestimonial = Pick<Testimonial, "id" | "clientName" | "businessName" | "quote" | "avatar"> & {
   projectSlug: string | null;
   projectTitle: string | null;
 };
 
-/** Visible testimonials only. Returns [] until real ones are added, which hides the section. */
+/** Visible testimonials only. Returns [] until real ones are added, which hides the section and the trust row. */
 export async function getVisibleTestimonials(): Promise<PublicTestimonial[]> {
   "use cache";
   cacheTag(tags.testimonials);
@@ -108,6 +249,7 @@ export async function getVisibleTestimonials(): Promise<PublicTestimonial[]> {
       clientName: testimonials.clientName,
       businessName: testimonials.businessName,
       quote: testimonials.quote,
+      avatar: testimonials.avatar,
       projectSlug: projects.slug,
       projectTitle: projects.title,
     })

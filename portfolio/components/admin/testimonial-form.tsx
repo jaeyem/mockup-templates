@@ -2,12 +2,13 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
 import { saveTestimonial } from "@/lib/actions/testimonials";
 import type { Testimonial } from "@/lib/db/schema";
 import { testimonialSchema } from "@/lib/validation";
 import { FormFooter } from "./form-footer";
+import { ImageInput } from "./image-input";
 import { adminInput, FieldShell, fieldAria } from "./ui";
 
 const formSchema = testimonialSchema.extend({ projectId: z.string() });
@@ -24,6 +25,7 @@ export function TestimonialForm({
   const [serverError, setServerError] = useState<string | null>(null);
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors },
@@ -33,6 +35,7 @@ export function TestimonialForm({
       clientName: testimonial?.clientName ?? "",
       businessName: testimonial?.businessName ?? "",
       quote: testimonial?.quote ?? "",
+      avatar: testimonial?.avatar ?? "",
       projectId: testimonial?.projectId?.toString() ?? "",
       isVisible: testimonial?.isVisible ?? false,
     },
@@ -54,7 +57,7 @@ export function TestimonialForm({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="max-w-2xl space-y-6">
-      <p className="rounded-control border-l-4 border-signal bg-paper px-4 py-3 text-base">
+      <p className="rounded-field border-l-4 border-accent bg-surface px-4 py-3 text-base">
         Only add words a client actually said or wrote, with their permission to publish them.
       </p>
       <div className="grid gap-6 sm:grid-cols-2">
@@ -81,6 +84,21 @@ export function TestimonialForm({
           className={adminInput}
         />
       </FieldShell>
+      <Controller
+        control={control}
+        name="avatar"
+        render={({ field, fieldState }) => (
+          <ImageInput
+            label="Client photo (optional)"
+            value={field.value}
+            onChange={field.onChange}
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+      <p className="-mt-3 text-sm text-muted">
+        Visible testimonials with a photo also appear as the small row of faces in the home page hero.
+      </p>
       <FieldShell
         id="projectId"
         label="Related project"
@@ -101,7 +119,7 @@ export function TestimonialForm({
         </select>
       </FieldShell>
       <label className="flex items-center gap-2 text-base">
-        <input type="checkbox" {...register("isVisible")} className="size-4 accent-ink" /> Show on the website
+        <input type="checkbox" {...register("isVisible")} className="size-4 accent-accent" /> Show on the website
       </label>
       <FormFooter
         pending={pending}

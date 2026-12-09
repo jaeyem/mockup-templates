@@ -30,13 +30,17 @@ export function FilterChips({
             type="button"
             aria-pressed={selected}
             onClick={() => onChange(value)}
-            className={`relative rounded-full border-2 px-4 py-2 text-base font-semibold transition-transform active:scale-95 ${selected ? "border-ink text-paper" : "border-steel-light text-ink hover:border-ink"}`}
+            className={`relative rounded-full border px-4 py-2 text-base transition-[transform,border-color,color] duration-150 active:scale-95 ${selected ? "border-transparent text-on-accent" : "border-line text-fg hover:border-line-strong"}`}
           >
             {selected && (
-              <motion.span layoutId={pillId} className="absolute inset-0 rounded-full bg-ink" transition={transition} />
+              <motion.span
+                layoutId={pillId}
+                className="absolute inset-0 rounded-full bg-accent"
+                transition={transition}
+              />
             )}
             <span className="relative">
-              {value} <span className={selected ? "text-steel-light" : "text-slate"}>{count}</span>
+              {value} <span className={`nums ${selected ? "text-on-accent" : "text-muted"}`}>{count}</span>
             </span>
           </button>
         );

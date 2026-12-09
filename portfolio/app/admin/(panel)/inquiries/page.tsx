@@ -26,7 +26,7 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/admin/
     <>
       <AdminPageHeader title="Inquiries">Everything sent through the quote form, newest first.</AdminPageHeader>
       {params.deleted && (
-        <p role="status" className="mb-6 rounded-control border-l-4 border-slate bg-paper px-4 py-3 text-base">
+        <p role="status" className="mb-6 rounded-field border-l-4 border-muted bg-surface px-4 py-3 text-base">
           Inquiry deleted.
         </p>
       )}
@@ -37,7 +37,7 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/admin/
             key={f}
             href={f === "all" ? "/admin/inquiries" : `/admin/inquiries?status=${f}`}
             aria-current={status === f ? "page" : undefined}
-            className="rounded-full border-2 border-steel px-3 py-1 text-base font-semibold hover:border-ink aria-[current=page]:border-ink aria-[current=page]:bg-ink aria-[current=page]:text-paper"
+            className="rounded-full border border-line-strong px-3.5 py-1.5 text-base transition-colors duration-150 hover:border-fg aria-[current=page]:border-fg aria-[current=page]:bg-fg aria-[current=page]:text-canvas"
           >
             {f === "all" ? "All" : statusLabels[f]}
           </Link>
@@ -54,33 +54,33 @@ export default async function InquiriesPage({ searchParams }: PageProps<"/admin/
           }
         />
       ) : (
-        <ul className="divide-y divide-steel-light border-y border-steel-light">
+        <ul className="divide-y divide-line border-y border-line">
           {rows.map((q) => (
             <li key={q.id}>
               <Link
                 href={`/admin/inquiries/${q.id}`}
-                className="grid gap-1 py-4 hover:bg-paper sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6 sm:px-2"
+                className="grid gap-1 py-4 hover:bg-raised sm:grid-cols-[1fr_auto] sm:items-center sm:gap-6 sm:px-2"
               >
                 <span>
-                  <span className={`block ${q.isRead ? "" : "font-bold"}`}>
+                  <span className={`block ${q.isRead ? "" : "font-semibold"}`}>
                     {!q.isRead && (
                       <>
-                        <span
-                          aria-hidden
-                          className="mr-2 inline-block size-2.5 rounded-full bg-signal-deep align-middle"
-                        />
+                        <span aria-hidden className="mr-2 inline-block size-2.5 rounded-full bg-accent align-middle" />
                         <span className="sr-only">Unread: </span>
                       </>
                     )}
-                    {q.businessName} <span className="font-normal text-slate">from {q.name}</span>
+                    {q.businessName ?? q.name}
+                    {q.businessName && <span className="font-normal text-muted"> from {q.name}</span>}
                   </span>
-                  <span className="block text-sm text-slate">
-                    {q.needs.join(", ")}. Budget: {q.budgetRange}
+                  <span className="mt-0.5 line-clamp-1 block text-sm text-muted">
+                    {[q.templateName && `Template: ${q.templateName}`, q.packageName, q.message]
+                      .filter(Boolean)
+                      .join(". ")}
                   </span>
                 </span>
                 <span className="flex items-center gap-3">
                   <StatusBadge status={q.status} />
-                  <span className="text-sm text-slate">
+                  <span className="text-sm text-muted">
                     <LocalTime iso={q.createdAt.toISOString()} />
                   </span>
                 </span>

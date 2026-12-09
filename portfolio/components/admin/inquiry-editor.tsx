@@ -55,7 +55,7 @@ export function InquiryEditor({
                 onChange={() => setValue((v) => ({ ...v, status: s }))}
                 className="peer sr-only"
               />
-              <span className="block rounded-full border-2 border-steel px-3 py-1 text-base font-semibold transition-transform peer-checked:border-ink peer-checked:bg-ink peer-checked:text-paper peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink active:scale-95">
+              <span className="block rounded-full border-2 border-line-strong px-3 py-1 text-base font-semibold transition-transform peer-checked:border-fg peer-checked:bg-fg peer-checked:text-canvas peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent active:scale-95">
                 {statusLabels[s]}
               </span>
             </label>
@@ -66,7 +66,7 @@ export function InquiryEditor({
         <label htmlFor="notes" className="block text-base font-semibold">
           Notes
         </label>
-        <p id="notes-hint" className="text-sm text-slate">
+        <p id="notes-hint" className="text-sm text-muted">
           Only you can see these.
         </p>
         <textarea
@@ -84,7 +84,7 @@ export function InquiryEditor({
         </Button>
         <button
           type="button"
-          className="text-base font-semibold text-slate hover:text-ink"
+          className="text-base font-semibold text-muted hover:text-fg"
           onClick={() =>
             start(async () => {
               const result = await updateInquiry({ id, ...value, isRead: false });
@@ -94,7 +94,7 @@ export function InquiryEditor({
         >
           Mark as unread
         </button>
-        <p role="status" className={`text-base font-semibold ${message?.ok ? "text-awning" : "text-danger"}`}>
+        <p role="status" className={`text-base font-semibold ${message?.ok ? "text-success" : "text-danger"}`}>
           {message?.text}
         </p>
       </div>

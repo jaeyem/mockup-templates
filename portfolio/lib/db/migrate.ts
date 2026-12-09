@@ -3,8 +3,9 @@
  * so a Vercel deploy creates or updates the tables in the connected Neon database by itself.
  *
  * - Applies any migrations in lib/db/migrations that haven't run yet. Safe to run every time.
- * - Adds the placeholder projects and services only to a brand-new database (one that has never
- *   been migrated). Content you've deleted from the admin never comes back on a later deploy.
+ * - Adds placeholder content to each table this run creates: every table on a brand-new database,
+ *   or only the new tables when an update adds some. Content you've deleted from the admin never
+ *   comes back on a later deploy.
  * - With no DATABASE_URL (demo mode) it does nothing.
  *
  *   npm run db:migrate
@@ -12,19 +13,22 @@
 import { config } from "dotenv";
 import { sql } from "drizzle-orm";
 import { connect, type Database } from "./connect";
-import { seedDatabase } from "./seeding";
+import { seedDatabase, seededTables, type SeededTable } from "./seeding";
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
 
 const migrationsFolder = "./lib/db/migrations";
 
-/** True if this database has never had a migration applied. */
-async function isFresh(db: Database): Promise<boolean> {
-  const result = await db.execute<{ t: string | null }>(
-    sql`select to_regclass('drizzle.__drizzle_migrations')::text as t`,
-  );
-  return result.rows[0]?.t == null;
+/** The content tables that exist right now. */
+async function existingTables(db: Database): Promise<Set<SeededTable>> {
+  const found = new Set<SeededTable>();
+  for (const table of seededTables) {
+    const name = `public.${table}`;
+    const result = await db.execute<{ t: string | null }>(sql`select to_regclass(${name})::text as t`);
+    if (result.rows[0]?.t != null) found.add(table);
+  }
+  return found;
 }
 
 async function applyMigrations(url: string, db: Database) {
@@ -46,13 +50,15 @@ async function main() {
   }
 
   const db = await connect(url);
-  const fresh = await isFresh(db);
+  const before = await existingTables(db);
   await applyMigrations(url, db);
-  console.log(`db:migrate: ${fresh ? "created the tables in a new database" : "database is up to date"}.`);
+  const created = seededTables.filter((t) => !before.has(t));
 
-  if (fresh) {
-    console.log("db:migrate: new database, adding placeholder content.");
-    await seedDatabase(db, (m) => console.log(`db:migrate: ${m}`));
+  if (created.length === 0) {
+    console.log("db:migrate: database is up to date.");
+  } else {
+    console.log(`db:migrate: created ${created.join(", ")}. Adding placeholder content to them.`);
+    await seedDatabase(db, (m) => console.log(`db:migrate: ${m}`), created);
   }
   process.exit(0);
 }

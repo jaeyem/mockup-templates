@@ -1,7 +1,7 @@
 /**
- * Adds the placeholder projects and services by hand. Safe to run more than once.
+ * Adds the placeholder content by hand. Safe to run more than once.
  * You rarely need this: `npm run db:migrate` (which runs before every dev start and build)
- * already seeds a brand-new database.
+ * already seeds every table it creates.
  *
  *   npm run db:seed
  */

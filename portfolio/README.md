@@ -1,41 +1,50 @@
-# StudioVertix: website and quote site
+# StudioVertix: studio site and template showcase
 
-The site for StudioVertix, a web studio that builds websites for local businesses that don't have one yet. Its job is
-to turn a visit into a quote request. Visitors browse ready-made designs and past work, see prices and the process,
-and send a short form. You manage everything from `/admin`.
+The site for StudioVertix, a web studio that builds websites and web apps for growing businesses. It shows selected
+work and the ready-made templates, states prices and the process up front, and turns a visit into a short message.
+Content is managed from `/admin`.
 
-The design rationale (palette, type, layout, motion) is in [DESIGN.md](DESIGN.md).
+The design plan (concept, palette with contrast ratios, type, layout wireframes, motion tokens) and the self-critique
+are in [DESIGN.md](DESIGN.md).
 
 ## Stack
 
-| Concern   | Choice                                                                                              |
-| --------- | --------------------------------------------------------------------------------------------------- |
-| Framework | Next.js 16 (App Router, Cache Components, TypeScript strict)                                        |
-| Styling   | Tailwind CSS 4, design tokens as CSS variables in `app/globals.css`                                 |
-| Motion    | Motion for component animation, Lenis for smooth scroll, React `<ViewTransition>` for route changes |
-| Data      | Neon Postgres via `@neondatabase/serverless`, Drizzle ORM and drizzle-kit                           |
-| Forms     | React Hook Form and Zod (shared schemas), Server Actions                                            |
-| Email     | Resend (notification to you, auto-reply to the client)                                              |
-| Images    | `next/image`, Vercel Blob for uploads                                                               |
-| Auth      | Auth.js v5 with Google, restricted to `ADMIN_EMAIL`                                                 |
-| Analytics | Vercel Analytics and Speed Insights (loaded only on Vercel)                                         |
+| Concern   | Choice                                                                                                |
+| --------- | ----------------------------------------------------------------------------------------------------- |
+| Framework | Next.js 16 (App Router, Cache Components, TypeScript strict)                                          |
+| Styling   | Tailwind CSS 4 with design tokens in `app/globals.css`; Radix primitives (accordion, dialog) restyled |
+| Motion    | Motion for component animation, Lenis for smooth scroll, React `<ViewTransition>` for route changes   |
+| Data      | Neon Postgres via `@neondatabase/serverless`, Drizzle ORM and drizzle-kit                             |
+| Forms     | React Hook Form and Zod (one schema shared by form and server action), Server Actions                 |
+| Email     | Resend (notification to the studio, confirmation to the sender)                                       |
+| Images    | `next/image`, Vercel Blob for admin uploads                                                           |
+| Auth      | Auth.js v5 with Google, restricted to `ADMIN_EMAIL`                                                   |
+| Security  | Honeypot, minimum fill time, Postgres-backed rate limit (3 per 15 minutes per hashed IP)              |
+| Analytics | Vercel Analytics and Speed Insights (loaded only on Vercel)                                           |
+| Icons     | Lucide                                                                                                |
 
 ## Before you launch: replace the placeholders
 
-Everything below is placeholder content. It's labeled as such on the site.
+Placeholder content is labeled as such on the site. Everything here is editable in `/admin` unless a file is named.
 
-- [ ] **Projects**: the four seeded case studies (AgLugan, family gift exchange, 3D aeronautics portfolio,
-      VertixHub). Replace the text, screenshots, tech list and live links in `/admin/projects`. The "Results" sections
-      contain no numbers on purpose: add real ones.
-- [ ] **Template descriptions**: `lib/templates.ts`. Check they match how you'd describe each design.
-- [ ] **Services and prices**: `/admin/services`. Seed prices are guesses in USD. To change currency, edit
-      `currency` in `lib/site.ts`.
-- [ ] **About page**: the studio's story and a photo, in `app/(site)/about/page.tsx` (search for `PLACEHOLDER`).
-- [ ] **Promises in the copy**: check that you're happy to stand behind "usually within one business day" (contact
-      page and auto-reply email), "about 1 week" for a ready-made design, and the process steps in
-      `components/site/process-steps.tsx`.
-- [ ] **Social links**: Facebook, Instagram and LinkedIn in `site.social` in `lib/site.ts`. Empty ones are hidden.
-- [ ] **Testimonials**: none are seeded, and the home page section stays hidden until you add a real one.
+- [ ] **Projects** (`/admin/projects`): the four seeded case studies (AgLugan, family gift exchange, aeronautical 3D
+      portfolio, VertixHub). Replace the text, screenshots and links. Each has a **Result** field shown in orange on
+      its case card: the seeds use non-numeric placeholders on purpose. Only put a number there if you measured it.
+- [ ] **Prices** (`/admin/pricing`): Starter $300, Business $650, Custom web app from $1,200, Care plan $25/month.
+      The peso amounts are optional; fill them in or leave them empty. The payment terms line is `paymentTerms` in
+      `lib/site.ts`.
+- [ ] **FAQ** (`/admin/faqs`): eight seeded answers. Check every promise in them (timelines, revisions, hosting).
+- [ ] **Template descriptions and features** (`/admin/templates`).
+- [ ] **Services** (`/admin/services`): names, descriptions and images.
+- [ ] **About**: the studio's story and photo, in `app/(site)/about/page.tsx` and `components/home/about-teaser.tsx`
+      (search for `PLACEHOLDER`).
+- [ ] **Settings** (`/admin/settings`): availability badge, public email, social links. Empty links are hidden.
+- [ ] **Privacy and Terms**: `app/(site)/privacy/page.tsx` and `app/(site)/terms/page.tsx` are starting points, not
+      legal advice. Have them checked.
+- [ ] **Testimonials** (`/admin/testimonials`): none are seeded. The section, and the avatar row in the hero, stay
+      hidden until you add a real one with the client's permission.
+- [ ] **Promises in the copy**: "reply within one working day" (contact page, confirmation email) and "two weeks,
+      first call to launch" (process section, `components/home/process.tsx`).
 
 ## Local setup
 
@@ -46,170 +55,183 @@ npm install
 cp .env.example .env.local
 ```
 
-You have two choices for a local database.
+Two choices for a local database:
 
-**Option A: no account needed (embedded Postgres).** In `.env.local` set:
+**Option A: no account needed (embedded Postgres).** In `.env.local` set `DATABASE_URL=pglite:./.pglite`. This runs a
+real Postgres in-process ([PGlite](https://pglite.dev)), stored in `./.pglite`. It's for local development only and is
+never deployed. It can be opened by one process at a time, so stop `npm run dev` before `npm run build`.
 
-```
-DATABASE_URL=pglite:./.pglite
-```
-
-This runs a real Postgres in-process ([PGlite](https://pglite.dev)), stored in `./.pglite`. It's for local
-development only and is never deployed.
-
-**Option B: Neon.** Use a Neon connection string (see the next section). Use a separate Neon branch, not the
-production database.
-
-Then start the site:
+**Option B: Neon.** Use a Neon connection string from a separate branch, not production (see below).
 
 ```bash
 npm run dev
 ```
 
-Before starting, this creates the tables and, in a brand-new database, adds the placeholder content. Open
+Before starting, this copies the template files and brings the database up to date (see **Migrations**). Open
 http://localhost:3000.
 
-**Without any `DATABASE_URL`** the public pages still render using the placeholder content, so you can preview the
-design. The contact form and admin explain that no database is connected.
+**Without any `DATABASE_URL`** the public pages still render with the placeholder content, so the design can be
+previewed. The contact form and admin say that no database is connected.
 
-### Useful scripts
+### Scripts
 
-| Command                       | What it does                                                                           |
-| ----------------------------- | -------------------------------------------------------------------------------------- |
-| `npm run dev`                 | Development server (copies the designs and updates the database first)                 |
-| `npm run sync-templates`      | Copy the designs from `templates/` without starting anything                           |
-| `npm run build` / `npm start` | Production build and server                                                            |
-| `npm run typecheck`           | `tsc --noEmit`                                                                         |
-| `npm run lint`                | ESLint (Next.js rules and no `any`)                                                    |
-| `npm run format`              | Prettier, with class sorting                                                           |
-| `npm run db:generate`         | Create a new migration after editing `lib/db/schema.ts`                                |
-| `npm run db:migrate`          | Apply new migrations; seed a brand-new database. Runs before every dev start and build |
-| `npm run db:seed`             | Add the placeholder projects and services by hand. Safe to re-run: it never overwrites |
-| `npm run db:studio`           | Browse the database in Drizzle Studio                                                  |
-
-## Ready-made designs (templates)
-
-The designs live in the repository's `templates/` folder, next to this project. They aren't copied by hand:
-
-- `scripts/sync-templates.mjs` runs before every `npm run dev` and `npm run build`. It copies `../templates/*.html`
-  into `public/previews/` (ignored by git), where the site serves them at `/previews/<name>.html`.
-- `lib/templates.ts` lists the designs shown on `/templates`, with the trade and a one-line description. The sync
-  fails the build if a design listed there has no HTML file, and warns about files that aren't listed yet.
-- Thumbnails are 1280×800 screenshots in `public/template-thumbs/<name>.jpg`.
-
-To add a design: put `your-design.html` in `templates/`, save a 1280×800 screenshot of its first screen as
-`public/template-thumbs/your-design.jpg`, and add an entry to `lib/templates.ts`. Edits to an existing design's HTML
-show up on the next dev run or deploy.
-
-Each design has a preview page (`/templates/<name>`) with desktop and phone views. Its "Use this design" button opens
-the quote form with that design already chosen.
+| Command                       | What it does                                                             |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `npm run dev`                 | Development server (syncs templates and migrates first)                  |
+| `npm run build` / `npm start` | Production build and server (also syncs and migrates first)              |
+| `npm run sync-templates`      | Copy `../templates/*.html` into `public/previews/`                       |
+| `npm run typecheck`           | `tsc --noEmit`                                                           |
+| `npm run lint`                | ESLint                                                                   |
+| `npm run format`              | Prettier, with Tailwind class sorting                                    |
+| `npm run db:generate`         | Create a migration after editing `lib/db/schema.ts`                      |
+| `npm run db:migrate`          | Apply pending migrations and seed any table they create                  |
+| `npm run db:seed`             | Add the placeholder content by hand. Safe to re-run: it never overwrites |
+| `npm run db:studio`           | Browse the database in Drizzle Studio                                    |
 
 ## Database (Neon)
 
-The production database is the Neon database connected to the Vercel project. You don't need to create tables by
-hand: **every build runs `npm run db:migrate` first** (see `lib/db/migrate.ts`). It:
+The production database is the Neon database connected to the Vercel project; the integration sets `DATABASE_URL`.
+If you gave the integration a custom prefix (so the variable is called, say, `STORAGE_URL`), add a `DATABASE_URL`
+variable with the same value.
 
-- applies any migrations in `lib/db/migrations` that haven't run yet, and does nothing if there are none;
-- adds the placeholder projects and services only if the database has never been migrated before, so anything you
-  delete in the admin stays deleted;
-- reads the connection string from `DATABASE_URL`, which the Neon integration sets in Vercel. If you gave the
-  integration a custom prefix, the variable is called something else, such as `STORAGE_URL`. In that case, add a
-  `DATABASE_URL` variable with the same value.
+To work against Neon locally, create a branch in the Neon console, copy its pooled connection string from **Connect**
+and put it in `.env.local`.
 
-To work against Neon locally instead of the embedded database, create a branch in the Neon console (branches are free
-copies), copy its pooled connection string from **Connect**, and put it in `.env.local` as `DATABASE_URL`.
+### Tables
+
+| Table              | Holds                                                                                        |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `projects`         | Case studies: summary, Markdown content, category, platform, tech stack, result, images      |
+| `templates`        | Showcase templates: business type, description, features, price, screenshot, preview address |
+| `services`         | Name, description, image, order                                                              |
+| `pricing_packages` | USD and optional PHP price, "from" flag, one-time or monthly, features, highlight            |
+| `testimonials`     | Real client quotes only, with optional photo and project link                                |
+| `faqs`             | Question, answer, order                                                                      |
+| `site_settings`    | One row: availability badge on/off and text, public email, social links                      |
+| `inquiries`        | Contact form messages, with optional package and template, status, notes, read flag          |
+
+### Migrations
+
+**Every build runs `npm run db:migrate` first** (`lib/db/migrate.ts`). It:
+
+1. notes which content tables already exist;
+2. applies the migrations in `lib/db/migrations` that haven't run yet (nothing, if none are pending);
+3. adds placeholder content **only to tables that step 2 created**.
+
+So a brand-new database gets all the placeholder content; an existing database that gains a new table (as when this
+redesign added `templates`, `pricing_packages`, `faqs` and `site_settings`) gets content for that table only; and
+anything you've edited or deleted in existing tables is never touched. Migration `0002` also fills the new
+`platform`, `result_stat` and service `image` columns for the four placeholder projects and the original services,
+only where those are still empty.
+
+After a schema change: edit `lib/db/schema.ts`, run `npm run db:generate`, and commit the new file in
+`lib/db/migrations/`. The next deploy applies it.
+
+## Templates
+
+The template HTML lives in the repository's `templates/` folder, next to this project.
+
+- `scripts/sync-templates.mjs` runs before every dev start and build. It copies `../templates/*.html` into
+  `public/previews/` (ignored by git), served at `/previews/<slug>.html`. It fails the build if a seeded template has
+  no HTML file or no screenshot, and warns about HTML files that aren't seeded.
+- The list shown on the site comes from the `templates` table (`/admin/templates`). The first eight by sort order
+  appear in the home page carousel.
+- Each template has a full-page screenshot in `public/template-shots/<slug>.jpg`, 1280 px wide, which the carousel
+  scrolls inside a browser frame. To regenerate one, open the HTML at 1280×800, take a full-page screenshot and save
+  it as a JPEG (quality around 80).
+
+To add a template: put `your-slug.html` in `templates/`, add `public/template-shots/your-slug.jpg` (or upload the
+screenshot in the admin instead), then create it in `/admin/templates` with the preview address
+`/previews/your-slug.html`.
+
+"Use this template" opens `/contact?template=<slug>`, and the pricing buttons open `/contact?package=<id>`. The form
+arrives with that choice filled in, and the inquiry records it.
 
 ## Admin sign-in (Google)
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com) → **APIs & Services** → **OAuth consent screen**.
-   Set it up as **External**, and add your own Google address as a test user. You can leave it in testing mode,
-   since only you sign in.
-2. **Credentials** → **Create credentials** → **OAuth client ID** → **Web application**. Add these redirect URIs:
+1. [Google Cloud Console](https://console.cloud.google.com) → **APIs & Services** → **OAuth consent screen**: set it
+   up as **External** and add your Google address as a test user. Testing mode is fine, since only you sign in.
+2. **Credentials** → **Create credentials** → **OAuth client ID** → **Web application**, with these redirect URIs:
    - `http://localhost:3000/api/auth/callback/google`
    - `https://YOUR-DOMAIN/api/auth/callback/google`
-3. Copy the client ID and secret into `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
-4. Generate `AUTH_SECRET` with `npx auth secret` (or `openssl rand -base64 32`).
-5. Set `ADMIN_EMAIL` to the Google address you'll sign in with.
+3. Put the client ID and secret in `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
+4. Generate `AUTH_SECRET` with `npx auth secret`.
+5. Set `ADMIN_EMAIL` to the Google address you sign in with.
 
-Any other Google account is refused at sign-in. Access is checked three times: by `proxy.ts` before an `/admin`
-page loads, inside every admin page, and inside every admin server action.
+Any other account is refused. Access is checked by `proxy.ts`, inside every admin page and inside every admin action.
 
 ## Email (Resend)
 
-1. Create an account at [resend.com](https://resend.com) and an API key. Put it in `RESEND_API_KEY`.
-2. Under **Domains**, add your domain and the DNS records Resend gives you.
+1. Create an API key at [resend.com](https://resend.com) and put it in `RESEND_API_KEY`.
+2. Under **Domains**, add your domain and its DNS records.
 3. Set `RESEND_FROM_EMAIL`, for example `StudioVertix <hello@yourdomain.com>`.
 
-Until a domain is verified, Resend only delivers to your own account, so you'll get notifications but clients won't
-get the auto-reply. Inquiries are always saved to the database first: an email failure never loses a lead.
+Until a domain is verified, Resend only delivers to your own account: you get notifications, but senders don't get
+the confirmation. Inquiries are saved before any email is sent, so an email failure never loses a message.
 
 ## Deploy to Vercel
 
-The site lives in the `portfolio/` folder of a larger repository, so Vercel has to be told to build from that folder.
+The site lives in the `portfolio/` folder of a larger repository.
 
 1. Push the repository to GitHub.
-2. In [Vercel](https://vercel.com/new), import the repository. Before deploying, next to **Root Directory** choose
-   **Edit**, select `portfolio` and continue. Vercel then detects Next.js and uses this folder's `package.json`. For an
-   existing project, the same setting is under **Settings → Build and Deployment → Root Directory**.
-   The repository root's `vercel.json` belongs to the static templates and is ignored by this project. Leave
-   **Include files outside the root directory in the Build Step** turned on (it is by default): the build copies the
-   designs from the repository's `templates/` folder.
-3. **Storage**: connect the **Neon** database (already done if it shows under **Storage**; it sets `DATABASE_URL`), and
-   add a **Blob** store (this sets `BLOB_READ_WRITE_TOKEN`).
-4. **Environment variables**: add `NEXT_PUBLIC_SITE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
-   `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and, optionally, `NEXT_PUBLIC_CONTACT_EMAIL`.
-5. **Deploy**. The build log shows `db:migrate: created the tables in a new database` on the first deploy and
-   `database is up to date` after that. Then add your domain under **Settings → Domains**, update `NEXT_PUBLIC_SITE_URL`, add the production
-   redirect URI in Google Cloud, and redeploy.
-6. **Analytics**: enable **Analytics** and **Speed Insights** in the Vercel project. The components are already in the
-   layout.
-
-After schema changes later: edit `lib/db/schema.ts`, run `npm run db:generate` and commit the new file in
-`lib/db/migrations/`. The next deploy applies it.
+2. Import it in [Vercel](https://vercel.com/new). Set **Root Directory** to `portfolio` (for an existing project:
+   **Settings → Build and Deployment → Root Directory**). Leave **Include files outside the root directory in the
+   Build Step** on: the build copies `../templates`. The repository root's `vercel.json` belongs to the static
+   templates and is ignored here.
+3. **Storage**: connect the Neon database (sets `DATABASE_URL`) and add a Blob store (sets `BLOB_READ_WRITE_TOKEN`).
+4. **Environment variables**: `NEXT_PUBLIC_SITE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
+   `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and optionally `NEXT_PUBLIC_CONTACT_EMAIL`.
+5. **Deploy.** The build log shows what `db:migrate` did: `database is up to date`, or which tables it created and
+   seeded. Then add your domain, update `NEXT_PUBLIC_SITE_URL`, add the production redirect URI in Google Cloud, and
+   redeploy.
+6. Enable **Analytics** and **Speed Insights** in the project. The components are already in the layout.
 
 ## How it's built
 
 ```
 app/
-  (site)/            public pages: home, templates, templates/[slug], work, work/[slug], services, about, contact
-  admin/(panel)/     dashboard, inquiries, projects, services, testimonials (signed in)
-  admin/sign-in/     sign-in page
-  api/auth/          Auth.js routes
-  sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg
+  (site)/              home, work, work/[slug], templates, templates/[slug], pricing, services, about, contact,
+                       privacy, terms
+  admin/(panel)/       overview, inquiries, projects, templates, services, pricing, testimonials, faqs, settings
+  sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg, apple-icon.tsx
 components/
-  site/              public UI (hero shutter, before/after, price board, contact form…)
-  admin/             admin forms and UI
-  motion/            smooth scroll, page transitions, reduced-motion hook
-  ui/                buttons
+  home/                one file per home page section (hero, marquee, template carousel, pricing, process…)
+  work/                case cards, project cover (shared-element transition), reveal image
+  site/                header, mobile menu, footer, contact form, template and project tiles
+  admin/               admin forms and UI
+  motion/              smooth scroll, page transition, reduced-motion hook
+  ui/                  button, tag, accordion
 lib/
-  db/                schema, client, cached public queries, admin queries, seed, migrations
-  actions/           server actions (contact, projects, services, testimonials, inquiries, upload)
-  validation.ts      Zod schemas shared by forms and actions
-  site.ts            name, currency, form options
-  templates.ts       the ready-made designs shown on /templates
-scripts/
-  sync-templates.mjs copies ../templates into public/previews before dev and build
-auth.ts, proxy.ts    Auth.js config and the /admin guard
+  db/                  schema, client, cached public queries, admin queries, seed data, migrations
+  actions/             server actions, one file per content type, plus contact and upload
+  validation.ts        Zod schemas shared by forms and actions
+  motion.ts            motion tokens (durations, easing, spring)
+  og.tsx               the shared share-image card
+  site.ts              name, role line, form options, price formatting
+scripts/sync-templates.mjs
 ```
 
-- **Caching.** Public data is read through `"use cache"` functions tagged `projects`, `services` and
-  `testimonials`. Admin saves call `updateTag`, so the public site updates within a second or so, with no rebuild.
-- **Spam and abuse.** The contact form has a hidden honeypot field and drops submissions made faster than a person
-  could type. Each IP (stored only as a salted hash) is limited to 3 inquiries per 15 minutes, counted in Postgres,
-  so the limit holds across serverless instances.
-- **Case studies** are Markdown. Raw HTML in them is ignored, so saved content can't inject scripts.
-- **Motion** animates only `transform` and `opacity`, and respects `prefers-reduced-motion`. With reduced motion,
-  the hero opens immediately, the before/after becomes two static screens side by side, Lenis is off and route
-  transitions are disabled.
+- **Caching.** Public reads are `"use cache"` functions tagged per content type (`projects`, `templates`, `pricing`,
+  `faqs`, `settings`…). Admin saves call `updateTag`, so the public site updates without a rebuild.
+- **Template carousel** (`components/home/template-carousel.tsx`). On large screens with motion allowed, the section
+  pins and scroll position picks the slide; it settles on the nearest slide when scrolling stops and releases after
+  the last. The rail buttons and arrow keys move between slides, and "Skip templates" jumps past it. Below `lg` it's
+  a vertical scroll-snap stack with no pinning; with reduced motion it's a plain list. The mode is chosen by CSS media
+  queries, so server and client render the same markup.
+- **Motion** animates only `transform` and `opacity`, using the tokens in `lib/motion.ts` (150, 300 and 600 ms; one
+  ease-out curve; one spring). The FAQ accordion is the one exception: it animates height, because there's no
+  transform-only way to push the rest of the list down as an answer opens.
+- **Case studies** are Markdown. Raw HTML in them is ignored.
+- **SEO.** Per-page metadata and canonicals, generated share images (home, case studies, templates), a sitemap built
+  from the database, and JSON-LD: `ProfessionalService` with an `Offer` per package, and `FAQPage` where the FAQ is
+  shown.
 
-### Changes from the original brief
+### Deviations from the brief
 
-- **Route transitions use React's `<ViewTransition>`, not Motion's `AnimatePresence` and `layoutId`.** In Next.js 16
-  with Cache Components, the previous page is kept mounted (hidden) instead of unmounted, so `AnimatePresence` exit
-  animations and cross-route `layoutId` don't fire reliably. `<ViewTransition>` is the framework's supported way to
-  do the same things: the page fade, and the shared morph from a project card's image to the case-study hero. Motion
-  is still used for everything inside pages.
-- **`middleware.ts` is now `proxy.ts`.** Next.js 16 renamed it.
-- **The `inquiries` table has two extra columns**: `is_read` (for the inbox's read/unread) and `ip_hash` (for rate
-  limiting).
-- **Case-study content is Markdown, not MDX.** It's safer to store in a database and edit in the admin.
+- **Route transitions and the card-to-case-study morph use React's `<ViewTransition>`, not Motion's `layoutId`.**
+  With Cache Components, App Router keeps the previous page mounted (hidden), so cross-route `layoutId` and
+  `AnimatePresence` exits don't fire reliably. Motion is still used inside pages.
+- **`middleware.ts` is `proxy.ts`**, as renamed in Next.js 16.
+- **Case-study content is Markdown, not MDX**, because it's stored in the database and edited in the admin.
+- **shadcn/ui**: the components are Radix primitives styled directly with the site's tokens (`components/ui/`),
+  rather than generated through the shadcn CLI, so only the three that are used exist.

@@ -2,22 +2,28 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
 import { PageTransition } from "@/components/motion/page-transition";
-import { TemplateCard } from "@/components/site/template-card";
 import { TemplatePreview } from "@/components/site/template-preview";
+import { TemplateTile } from "@/components/site/template-tile";
 import { ButtonLink } from "@/components/ui/button";
-import { getTemplate, previewUrl, siteTemplates, templateName } from "@/lib/templates";
+import { getPublishedTemplate, getPublishedTemplates } from "@/lib/db/queries";
+import { formatPrice } from "@/lib/site";
 
-export function generateStaticParams() {
-  return siteTemplates.map((t) => ({ slug: t.slug }));
+const EMPTY_SLUG = "__none__";
+
+export async function generateStaticParams() {
+  const templates = await getPublishedTemplates();
+  if (templates.length === 0) return [{ slug: EMPTY_SLUG }];
+  return templates.map((t) => ({ slug: t.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/templates/[slug]">): Promise<Metadata> {
   const { slug } = await params;
-  const template = getTemplate(slug);
-  if (!template) return { title: "Design not found" };
+  const template = await getPublishedTemplate(slug);
+  if (!template) return { title: "Template not found" };
   return {
-    title: `${templateName(template)}: website template`,
+    title: `${template.name}: ${template.businessType.toLowerCase()} website template`,
     description: template.description,
     alternates: { canonical: `/templates/${template.slug}` },
   };
@@ -33,82 +39,105 @@ export default function TemplatePage({ params }: PageProps<"/templates/[slug]">)
   );
 }
 
+/** Shaped like the real page: back link, title and price, then the preview frame. At least a screen tall. */
 function TemplateSkeleton() {
   return (
-    <div className="container-page pt-8 pb-16 md:pt-12" aria-busy="true" aria-label="Loading design">
-      <div className="h-6 w-28 rounded bg-steel-light" />
-      <div className="mt-8 h-16 w-2/3 rounded bg-steel-light" />
-      <div className="mt-4 h-6 w-1/2 rounded bg-steel-light" />
-      <div className="mt-10 h-[min(78dvh,52rem)] rounded-screen bg-steel-light" />
+    <div className="container-page min-h-svh pt-10 pb-16 md:pt-14" aria-busy="true" aria-label="Loading template">
+      <div className="h-5 w-28 rounded-full bg-surface" />
+      <div className="mt-10 h-5 w-24 rounded-full bg-surface" />
+      <div className="mt-4 h-20 w-2/3 rounded-field bg-surface" />
+      <div className="mt-12 h-[min(78dvh,52rem)] rounded-card bg-surface" />
     </div>
   );
 }
 
 async function TemplateDetail({ params }: { params: PageProps<"/templates/[slug]">["params"] }) {
   const { slug } = await params;
-  const template = getTemplate(slug);
+  if (slug === EMPTY_SLUG) notFound();
+  const [template, all] = await Promise.all([getPublishedTemplate(slug), getPublishedTemplates()]);
   if (!template) notFound();
 
-  const name = templateName(template);
-  const others = siteTemplates.filter((t) => t.trade === template.trade && t.slug !== template.slug);
-
-  const tradeLabel = template.trade === "HVAC" ? template.trade : template.trade.toLowerCase();
+  const sameType = all.filter((t) => t.businessType === template.businessType && t.id !== template.id);
+  const others = (sameType.length ? sameType : all.filter((t) => t.id !== template.id)).slice(0, 3);
 
   return (
     <>
-      <section className="container-page pt-8 pb-16 md:pt-12 md:pb-24">
-        <Link href="/templates" className="text-base font-semibold text-slate hover:text-ink">
-          <span aria-hidden>‹ </span>All designs
+      <section className="container-page pt-10 pb-[var(--section)] md:pt-14">
+        <Link
+          href="/templates"
+          className="inline-flex items-center gap-2 py-1 text-base text-muted transition-colors hover:text-fg"
+        >
+          <ArrowLeft aria-hidden strokeWidth={2} className="size-4" />
+          All templates
         </Link>
-        <div className="mt-6 grid gap-6 md:grid-cols-12 md:items-end">
-          <div className="md:col-span-8">
-            <h1 className="type-display text-[clamp(2.75rem,7vw,5rem)]">{name}</h1>
-            <p className="measure mt-4 text-lg text-slate">{template.description}</p>
+
+        <div className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-end">
+          <div className="lg:col-span-7">
+            <p className="text-muted">{template.businessType}</p>
+            <h1 className="type-display mt-3 text-[clamp(3rem,1.6rem+6vw,7rem)]">{template.name}</h1>
+            <p className="measure mt-6 text-lg text-muted md:text-xl">{template.description}</p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 md:col-span-4 md:justify-end">
-            <ButtonLink href={`/contact?template=${template.slug}`} size="lg">
-              Use this design
-            </ButtonLink>
-            <a
-              href={previewUrl(template.slug)}
-              target="_blank"
-              rel="noopener"
-              className="text-base font-semibold underline decoration-2 underline-offset-4"
-            >
-              Open full screen<span className="sr-only"> (opens in a new tab)</span>
-            </a>
+          <div className="lg:col-span-5 lg:justify-self-end">
+            <p className="text-lg">
+              <span className="text-muted">From </span>
+              <span className="nums text-3xl font-medium">{formatPrice(template.startingPrice)}</span>
+            </p>
+            <p className="mt-1 text-base text-muted">Filled in with your details and put live in about two weeks.</p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <ButtonLink href={`/contact?template=${template.slug}`} size="lg">
+                Use this template
+              </ButtonLink>
+              <ButtonLink href={template.livePreviewUrl} target="_blank" rel="noopener" variant="secondary" size="lg">
+                Open full screen
+                <ArrowUpRight aria-hidden strokeWidth={2} className="size-4" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </ButtonLink>
+            </div>
           </div>
         </div>
 
-        <div className="mt-10">
-          <TemplatePreview src={previewUrl(template.slug)} title={`Live preview of the ${name} template`} />
+        <div className="mt-14">
+          <TemplatePreview src={template.livePreviewUrl} title={`Live preview of the ${template.name} template`} />
         </div>
-        <p className="mt-4 text-base text-slate">
+        <p className="mt-4 text-base text-muted">
           A working preview. Buttons and forms don&apos;t send anything, and text in brackets is where your details go.
         </p>
+
+        {template.features.length > 0 && (
+          <div className="mt-16 grid gap-8 border-t border-line pt-10 lg:grid-cols-12">
+            <h2 className="type-heading text-3xl lg:col-span-4">What&apos;s in it</h2>
+            <ul className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:col-span-8">
+              {template.features.map((f) => (
+                <li key={f} className="flex gap-3">
+                  <Check aria-hidden strokeWidth={2} className="mt-1.5 size-4 shrink-0 text-accent" />
+                  {f}
+                </li>
+              ))}
+              <li className="flex gap-3">
+                <Check aria-hidden strokeWidth={2} className="mt-1.5 size-4 shrink-0 text-accent" />
+                Your logo, colors, photos and wording
+              </li>
+              <li className="flex gap-3">
+                <Check aria-hidden strokeWidth={2} className="mt-1.5 size-4 shrink-0 text-accent" />
+                Your own domain, connected for you
+              </li>
+            </ul>
+          </div>
+        )}
       </section>
 
       {others.length > 0 && (
-        <section aria-labelledby="others-heading" className="bg-concrete">
-          <div className="container-page grid gap-10 py-16 md:grid-cols-12 md:py-24">
-            <div className="md:col-span-5">
-              <h2 id="others-heading" className="type-display text-4xl md:text-5xl">
-                The other {tradeLabel} design
-              </h2>
-              <p className="mt-4 text-base text-slate">
-                Same trade, a different look. Compare them, or{" "}
-                <Link href="/templates" className="font-semibold text-ink underline underline-offset-4">
-                  browse every design
-                </Link>
-                .
-              </p>
-            </div>
-            <div className="md:col-span-7">
-              {others.map((t) => (
-                <TemplateCard key={t.slug} template={t} sizes="(min-width: 768px) 55vw, 100vw" />
-              ))}
-            </div>
-          </div>
+        <section aria-labelledby="others-heading" className="container-page pb-[var(--section)]">
+          <h2 id="others-heading" className="type-heading text-4xl">
+            {sameType.length ? `More for ${template.businessType.toLowerCase()}` : "More templates"}
+          </h2>
+          <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {others.map((t) => (
+              <li key={t.id}>
+                <TemplateTile template={t} headingLevel={3} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </>

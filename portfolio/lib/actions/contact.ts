@@ -1,11 +1,12 @@
 "use server";
 
+import { eq } from "drizzle-orm";
 import { after } from "next/server";
 import { getDb, hasDatabase } from "@/lib/db/client";
-import { inquiries } from "@/lib/db/schema";
+import { getSettings } from "@/lib/db/queries";
+import { inquiries, pricingPackages, templates } from "@/lib/db/schema";
 import { sendInquiryAutoReply, sendInquiryNotification } from "@/lib/email";
 import { getIpHash, isRateLimited } from "@/lib/rate-limit";
-import { site } from "@/lib/site";
 import { inquirySchema, type InquiryInput } from "@/lib/validation";
 
 export type ContactResult =
@@ -13,7 +14,10 @@ export type ContactResult =
 
 const MIN_FILL_MS = 3000;
 
-const fallbackContact = site.publicEmail ? ` You can also email us at ${site.publicEmail}.` : "";
+async function fallbackContact(): Promise<string> {
+  const { contactEmail } = await getSettings();
+  return contactEmail ? ` You can also email us at ${contactEmail}.` : "";
+}
 
 export async function submitInquiry(input: InquiryInput): Promise<ContactResult> {
   const parsed = inquirySchema.safeParse(input);
@@ -33,7 +37,7 @@ export async function submitInquiry(input: InquiryInput): Promise<ContactResult>
   if (!hasDatabase()) {
     return {
       ok: false,
-      message: `The contact form isn't connected to a database yet, so your message wasn't saved.${fallbackContact}`,
+      message: `The contact form isn't connected to a database yet, so your message wasn't saved.${await fallbackContact()}`,
     };
   }
 
@@ -41,25 +45,44 @@ export async function submitInquiry(input: InquiryInput): Promise<ContactResult>
   if (await isRateLimited(ipHash)) {
     return {
       ok: false,
-      message: `You've sent several messages in the last few minutes. Wait 15 minutes and try again.${fallbackContact}`,
+      message: `You've sent several messages in the last few minutes. Wait 15 minutes and try again.${await fallbackContact()}`,
     };
   }
 
+  const db = await getDb();
   let saved;
+  let packageName: string | null = null;
+  let templateName: string | null = null;
   try {
-    [saved] = await (
-      await getDb()
-    )
+    // A package or template may have been deleted since the page loaded: keep the message, drop the link.
+    const [pkg] = data.packageId
+      ? await db
+          .select({ id: pricingPackages.id, name: pricingPackages.name })
+          .from(pricingPackages)
+          .where(eq(pricingPackages.id, data.packageId))
+      : [];
+    const [tpl] = data.templateId
+      ? await db
+          .select({ id: templates.id, name: templates.name })
+          .from(templates)
+          .where(eq(templates.id, data.templateId))
+      : [];
+    packageName = pkg?.name ?? null;
+    templateName = tpl?.name ?? null;
+
+    [saved] = await db
       .insert(inquiries)
       .values({
         name: data.name,
-        businessName: data.businessName,
         email: data.email,
+        businessName: data.businessName || null,
         phone: data.phone || null,
-        businessType: data.businessType,
-        needs: data.needs,
-        budgetRange: data.budgetRange,
-        timeline: data.timeline,
+        businessType: data.businessType || null,
+        packageId: pkg?.id ?? null,
+        templateId: tpl?.id ?? null,
+        needs: [],
+        budgetRange: data.budgetRange || null,
+        timeline: data.timeline || null,
         message: data.message,
         ipHash,
       })
@@ -68,13 +91,14 @@ export async function submitInquiry(input: InquiryInput): Promise<ContactResult>
     console.error("Saving inquiry failed:", error);
     return {
       ok: false,
-      message: `Your message couldn't be saved because of a problem on our side. Try again in a minute.${fallbackContact}`,
+      message: `Your message couldn't be saved because of a problem on our side. Try again in a minute.${await fallbackContact()}`,
     };
   }
 
   // The inquiry is saved, so email problems never fail the submission. Send after responding.
+  const context = { packageName, templateName };
   after(async () => {
-    await Promise.allSettled([sendInquiryNotification(saved), sendInquiryAutoReply(saved)]);
+    await Promise.allSettled([sendInquiryNotification(saved, context), sendInquiryAutoReply(saved)]);
   });
 
   return { ok: true };

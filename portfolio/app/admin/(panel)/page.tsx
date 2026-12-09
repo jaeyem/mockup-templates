@@ -29,40 +29,38 @@ export default async function AdminOverview() {
           <li key={t.label}>
             <Link
               href={t.href}
-              className="block rounded-control border-2 border-steel-light bg-paper p-4 hover:border-ink"
+              className="block rounded-card border border-line bg-surface p-5 transition-colors duration-150 hover:border-line-strong"
             >
-              <span className="type-display block text-4xl">{t.value}</span>
-              <span className="mt-1 block text-base text-slate">{t.label}</span>
+              <span className="nums block text-4xl font-semibold">{t.value}</span>
+              <span className="mt-1 block text-base text-muted">{t.label}</span>
             </Link>
           </li>
         ))}
       </ul>
 
-      <h2 className="type-heading mt-12 text-3xl">Latest inquiries</h2>
+      <h2 className="mt-12 text-2xl font-medium">Latest inquiries</h2>
       <div className="mt-4">
         {recent.length === 0 ? (
           <EmptyState
             title="No inquiries yet"
-            text="When someone sends the quote form, it shows up here and in your email."
+            text="When someone sends the contact form, it shows up here and in your email."
           />
         ) : (
-          <ul className="divide-y divide-steel-light border-y border-steel-light">
+          <ul className="divide-y divide-line border-y border-line">
             {recent.slice(0, 5).map((q) => (
               <li key={q.id}>
                 <Link
                   href={`/admin/inquiries/${q.id}`}
-                  className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 hover:bg-paper"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 hover:bg-raised"
                 >
-                  <span
-                    aria-hidden
-                    className={`size-2.5 rounded-full ${q.isRead ? "bg-transparent" : "bg-signal-deep"}`}
-                  />
+                  <span aria-hidden className={`size-2.5 rounded-full ${q.isRead ? "bg-transparent" : "bg-accent"}`} />
                   {!q.isRead && <span className="sr-only">Unread:</span>}
                   <span className={`flex-1 ${q.isRead ? "" : "font-semibold"}`}>
-                    {q.businessName} <span className="font-normal text-slate">from {q.name}</span>
+                    {q.businessName ?? q.name}
+                    {q.businessName && <span className="font-normal text-muted"> from {q.name}</span>}
                   </span>
                   <StatusBadge status={q.status} />
-                  <span className="text-sm text-slate">
+                  <span className="text-sm text-muted">
                     <LocalTime iso={q.createdAt.toISOString()} withTime={false} />
                   </span>
                 </Link>

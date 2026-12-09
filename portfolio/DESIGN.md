@@ -1,187 +1,247 @@
-# Design plan: StudioVertix
+# Design plan: StudioVertix, after hours
+
+A complete redesign. The fleet-livery look (blue van panel, slanted lettering, light page) is retired.
 
 ## Subject, audience, job
 
-- **Subject:** StudioVertix, a small web studio that gets local businesses their first website. Most of them are
-  trades and home services: plumbers, roofers, electricians, HVAC, cleaners, landscapers, mechanics. Clients either
-  start from one of 14 ready-made designs (the `templates/` folder) or have a site built around how they work.
-- **Audience:** owner-operators. Not technical, usually reading on a phone between jobs, wary of agencies.
-- **Job:** get them to pick a design or ask for a quote.
+- **Subject:** StudioVertix, a small web studio that gets businesses with no website online: cafés, salons, clinics,
+  shops, trades and local brands. Clients start from a ready-made template or get something built for them.
+- **Audience:** owner-operators. Not technical, usually on a phone, deciding on trust, clarity and price.
+- **Job:** in five seconds, say what we do, who it's for and that it's affordable. Then get one short message.
 
-## The idea: fleet livery
+## What we took from the reference, and what we didn't
 
-A trade business already advertises on the side of its van: one strong color panel, a stripe, and heavy slanted
-lettering you can read from across the street. StudioVertix's site is lettered like a van. The vertex in the name is
-the point where the livery stripe bends upward. It's the logo, and it's the one decorative device on the site (the
-hero stripe).
+The brief points at ashishtewari.in. Studied at 1440px and 390px:
 
-The hero keeps the roll-up shutter from the first version, now a garage door over a plumber's site: the door rolls
-up and the status flips from "Not online" to "Live". It's still the one orchestrated moment.
+| Taken (the craft)                                                                    | Not taken (the identity)                                                                     |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| Very large, tightly tracked headings, with body text kept small and calm             | The illustrated portrait hero, the giant first name, the orange hero panel                   |
+| Pill buttons, quiet pill tags with a count next to them                              | The warm off-white page. The brief asks for near-black, so the whole tone is ours            |
+| Case cards: text column on the left, one big image on the right, a "01 / 07" counter | Monospace labels and code-style `<h1>` decorations: a developer tell our audience won't read |
+| A services list of big words beside an image panel                                   | The patterned border strips and the giant footer wordmark                                    |
+| Generous spacing, few elements per screen, a closing panel with a big headline       | Any of its copy, imagery or layout specifics                                                 |
 
-### Why the revamp
-
-The first version read as pastel: a blue-grey page tint, pale pink, lavender and sky-blue project covers, and a cream
-bakery in the hero. Everything here is either full strength or neutral. There are no tints.
+**Our own idea: "after hours".** A shop with its lights on after dark is the moment a business is easy to find. The
+page is the street at night (near-black), the work is the lit windows (big, bright screenshots), and orange is the
+"open" sign: the availability badge, the buttons and the closing panel, which is the one fully lit surface on the
+page. Everything else stays dark and quiet so those three things carry.
 
 ## Color
 
-| Name          | Hex       | Role                                                                 |
-| ------------- | --------- | -------------------------------------------------------------------- |
-| Fleet blue    | `#1D3FD8` | The van panel: hero field and logo. White text on it is 7.6:1        |
-| Hi-vis orange | `#FF5B14` | Actions only (buttons) and the hero stripe. Navy text on it is 5.9:1 |
-| Night navy    | `#0A1230` | Text, dark bands, footer, screen frames. 18.4:1 on white             |
-| White         | `#FFFFFF` | Page                                                                 |
-| Concrete      | `#ECEEF1` | Alternate sections, borders. A neutral grey with no blue in it       |
-| Steel         | `#4B5262` | Secondary text. 7.8:1 on white, 6.7:1 on concrete                    |
-| Go green      | `#0A7A44` | "Live" and success only                                              |
+Dark only. The brief makes light mode optional; one carefully tuned theme beats two half-tuned ones.
 
-Orange is never used for text on white (3.1:1). Focus rings are navy on light backgrounds and white on blue and navy.
+| Token          | Hex       | Role                                         | Contrast                                           |
+| -------------- | --------- | -------------------------------------------- | -------------------------------------------------- |
+| `canvas`       | `#0A0A0B` | Page                                         |                                                    |
+| `surface`      | `#141416` | Cards, media frames, form fields             |                                                    |
+| `raised`       | `#1C1C1F` | Hover, menus, pressed tags                   |                                                    |
+| `line`         | `#26262A` | Borders and dividers                         |                                                    |
+| `line-strong`  | `#626269` | Borders of inputs and other controls         | 3.0:1 on surface, 3.3:1 on canvas (WCAG 1.4.11)    |
+| `fg`           | `#EDEDED` | Text                                         | 16.9:1 on canvas, 15.7:1 on surface                |
+| `muted`        | `#8F8F95` | Secondary text                               | 6.2:1 on canvas, 5.7:1 on surface, 5.3:1 on raised |
+| `accent`       | `#FF6B2C` | The "open" sign: CTAs, active, closing panel | Canvas text on it 7.0:1. As text on canvas 7.0:1   |
+| `accent-hover` | `#FF8552` | Hover on accent                              |                                                    |
+| `on-accent`    | `#0A0A0B` | Text on orange                               |                                                    |
+| `success`      | `#3DD68C` | The pulsing "available" dot, success states  | 10.6:1 on canvas                                   |
+| `danger`       | `#FF7A7A` | Errors                                       | 7.8:1 on canvas                                    |
 
-### Night shift (dark theme)
-
-The van after dark, tuned rather than inverted. It follows the device setting until the visitor uses the toggle in the
-header, which remembers the choice. A small script in `app/layout.tsx` sets the theme before first paint, so there is
-no flash.
-
-| Name           | Hex       | Role                                                                                |
-| -------------- | --------- | ----------------------------------------------------------------------------------- |
-| Night page     | `#090E1F` | Page. Deep navy, not black                                                          |
-| Night concrete | `#121A33` | Alternate sections                                                                  |
-| Band navy      | `#151D42` | Footer, final CTA, admin sidebar: a step above the page so they still read as bands |
-| Cool white     | `#ECEFF7` | Text. 17:1 on the page                                                              |
-| Night steel    | `#AAB2C5` | Secondary text. 8:1 on night concrete                                               |
-| Fleet blue     | `#1B38C8` | Hero panel, pulled down a step so it doesn't glare                                  |
-| Go green       | `#3ECB85` | "Live" and success, lifted for the dark page                                        |
-
-Orange stays the same, and text on orange stays navy in both themes. Blue and navy bands and the mock client screens
-(the phones in the before/after, template previews) keep their light-theme colors: a client's website looks the same
-whatever theme you browse ours in.
+Change from the brief: muted grey moved from `#8A8A8F` to `#8F8F95` so it clears 4.5:1 on the raised surface too.
+Orange stays at the suggested hue; near-black text on it passes AA at every size. The brief's border grey (`#26262A`) stays
+for dividers, but form fields and other controls get a lighter `#626269` border so they reach the 3:1 that WCAG asks
+of control boundaries.
 
 ## Type
 
-One family: **Archivo** (variable width), so the lettering can be pulled narrow like van vinyl.
+One family: **Instrument Sans** (variable: weight 400–700, width 75–100).
 
-| Role    | Setting                                  | Why                                                 |
-| ------- | ---------------------------------------- | --------------------------------------------------- |
-| Display | Italic, width 62, weight 900, leading .9 | Van lettering: slanted, heavy, readable at a glance |
-| Heading | Upright, width 80, weight 800            | Section and card titles                             |
-| Body    | Width 100, weight 400, 18px, leading 1.6 | Plain and calm under loud headlines                 |
+- **Why:** a clean, contemporary grotesk with the reference's editorial feel, plus a **width axis**. "StudioVertix"
+  is a long word, and at width 75 it can run huge across the hero without wrapping. Geist or Satoshi would need a
+  second, condensed face for that.
+- **Display:** width 75, weight 600, tracking −0.045em, leading 0.9.
+- **Headings:** width 88, weight 600, tracking −0.03em.
+- **Body:** width 100, weight 400, 17px on phones and 18px on desktop, leading 1.6, max 68ch.
+- **Numbers:** tabular figures for prices, counts and the carousel counter.
+- No all-caps labels, no monospace. Small labels are sentence case in `muted`.
 
-Scale: major third (1.25). Body lines stay under 68 characters.
+Scale (major third, 1.25, fluid with `clamp()`):
 
-## Layout
+| Step    | Size                                    |
+| ------- | --------------------------------------- |
+| sm      | 0.875rem                                |
+| base    | 1.0625rem → 1.125rem                    |
+| lg      | 1.25rem                                 |
+| xl      | clamp(1.4rem, 1.2rem + 0.6vw, 1.6rem)   |
+| 2xl     | clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem) |
+| 3xl     | clamp(2.2rem, 1.6rem + 2.4vw, 3.5rem)   |
+| 4xl     | clamp(2.75rem, 1.8rem + 4vw, 5.5rem)    |
+| display | clamp(4rem, 1rem + 13vw, 14rem)         |
+
+## Space, radius, layout
+
+- 4px base. Section rhythm from 96px on phones to 160px on desktop (`clamp(6rem, 4rem + 6vw, 10rem)`).
+- Content max 1280px, side margins `clamp(1.25rem, 4vw, 3rem)`. Text never wider than 68ch.
+- Radius hierarchy: **pill** for buttons, tags and the badge; **10px** for inputs; **16px** for cards and media
+  frames; **28px** for the closing panel.
+- Mostly left-aligned. Only the closing CTA is centered.
+- Numbers only where there's a sequence: the four process steps and the carousel counter.
+
+## Motion tokens
+
+| Token  | Value                            | Used for                                  |
+| ------ | -------------------------------- | ----------------------------------------- |
+| fast   | 150ms                            | Hover, press, focus                       |
+| base   | 300ms                            | Menus, accordion, slide text              |
+| slow   | 600ms                            | Hero entrance, slide image, image reveals |
+| ease   | `cubic-bezier(0.22, 1, 0.36, 1)` | Everything that isn't a spring            |
+| spring | stiffness 260, damping 30        | Filters, indicators, toggles              |
+
+Only `transform` and `opacity` animate. Reduced motion turns the carousel into a list, stops the marquee and the
+screenshot scrolling, and makes everything else an instant change.
+
+Two deliberate exceptions:
+
+- **The FAQ accordion animates height** (`base`, same ease). An opening answer has to push the questions below it
+  down, and no transform does that without the content overlapping or the list jumping. It runs only on a click, and
+  it's instant under reduced motion.
+- **The card-to-case-study morph uses React's `<ViewTransition>`, not Motion's `layoutId`.** App Router with Cache
+  Components keeps the previous page mounted but hidden, so a cross-route `layoutId` has nothing to animate from. The
+  browser's view transition snapshots both pages instead; it's also only transform and opacity underneath.
+
+## Home page
 
 ```
-┌ header (white) ─ [◤ StudioVertix]      Templates  Work  Services  About  [Get a quote] ┐
-├──────────────────────────── FLEET BLUE ────────────────────────────────────────────────┤
-│ YOUR BUSINESS,                    ┌ browser ─────────────────────┐                     │
-│ OPEN ONLINE.   (slanted)          │ garage door rolls up on       │                     │
-│ What we do, in two lines.         │ Reyes Plumbing → "Live"       │                     │
-│ [Get a free quote]  Browse designs└───────────────────────────────┘                     │
-│ ═════════ orange stripe climbs to a vertex behind the browser ═════════                 │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ What a customer sees (sticky phone, scroll swaps "no website" for "with a website")   │
-├── concrete ────────────────────────────────────────────────────────────────────────────┤
-│ Start from a ready-made design     [screen] [screen] [screen] [screen]                 │
-├────────────────────────────────────────────────────────────────────────────────────────┤
-│ Recent work (7/5 asymmetric grid) · Pricing price board · How it works 1→4             │
-├── navy ────────────────────────────────────────────────────────────────────────────────┤
-│ Let's get your business online.                                   [Get a free quote]   │
-└ footer (navy) ─────────────────────────────────────────────────────────────────────────┘
+Desktop (1280)
+┌ [◢ StudioVertix]  Work Templates Services Pricing About Contact  (● Available for projects) [Start a project] ┐
+│                                                                                                            │
+│ STUDIOVERTIX  (display, width 75, runs the full width)                                                     │
+│ Websites and web apps                                         ─────────────────────────────                │
+│ for growing businesses.                                       Fast to load, even on slow signal            │
+│ [View our work] [Get in touch]                                Made for phones first                        │
+│ (avatar stack: only with real testimonials)                   Built to bring customers to your door        │
+├ work strip: ◂ [shot] [shot] [shot] [shot] [shot] ▸  (slow marquee, pauses on hover)                        ┤
+│ A website is where most customers meet you first...  (big statement)                                      │
+│ (Next.js 4) (TypeScript 4) (PostgreSQL 2) ...  tags with live counts                                      │
+│ What we do │ Who it's for │ What you get                                                                   │
+├ TEMPLATE CAROUSEL (pinned, see below)                                                                      ┤
+│ Selected work                                              All projects                                    │
+│ ┌ 01 / 04  Web app ───────────┬──────────── big image ─────────┐                                           │
+│ │ AgLugan, one-line result     │                                │  (cards stack as you scroll)             │
+│ │ tags   stat   [View case study]                               │                                           │
+├ Services: big words (left) │ image panel that follows the hovered service (right)                         ┤
+│ Pricing: Starter (most popular) │ Business │ Custom web app, then the care plan as an add-on row          │
+│ Process: 1 Discover → 2 Design → 3 Build → 4 Launch, with timing                                          │
+│ About: photo │ short studio story                                                                         │
+│ FAQ: heading left │ accordion right                                                                       │
+│                   ┌──────── ORANGE PANEL ────────┐                                                        │
+│                   │  Let's get you open online.   │                                                        │
+│                   │  [Start a project]  email     │                                                        │
+│                   └───────────────────────────────┘                                                        │
+└ footer: wordmark, links, socials, email, ©, Privacy, Terms, Back to top                                    ┘
+
+Mobile (360)
+┌ [◢ StudioVertix]        [Menu] ┐   full-screen menu: big links, badge, Start a project
+│ STUDIO                         │
+│ VERTIX  (two lines)            │
+│ role line, CTAs stacked        │
+│ value points as a list         │
+│ marquee                        │
+│ statement + tags (wrap)        │
+│ 3 blocks stacked               │
+│ template stack (snap scroll)   │
+│ case cards: image on top       │
+│ ...                            │
+└ [ Start a project ]  sticky ───┘
 ```
 
-Content is left-aligned throughout. Corners are tight (4px controls, 8px screens): signage has hard edges.
+## Template carousel
 
-## Pages
+```
+Desktop: the section pins; each scroll step changes the slide. It snaps, so it never stops halfway.
+┌────────────────────────────────────────────────────────────────────────────┐
+│ Ready-made templates                                  Skip templates       │
+│                                                                    ● 01    │
+│ 03 / 08                         ┌ ● ● ●  browser frame ──────────────┐  ○ │
+│ Plumbing                        │                                    │  ○ │
+│ Template name                   │  full-page screenshot scrolls      │  ○ │
+│ One or two lines of description │  slowly from top to bottom         │  ○ │
+│ (Quote form) (Reviews) (Hours)  │                                    │  ○ │
+│ From $300                       │                                    │  ○ │
+│ [Live preview] [Use this template]                                   │  ○ │
+│                                 └────────────────────────────────────┘     │
+└────────────────────────────────────────────────────────────────────────────┘
+Outgoing slide: moves up, scales to 0.96 and fades. Incoming rises from below. Text first, then the image.
+Keys: ↑ and ↓ while the carousel has focus. Rail dots are buttons. Released after the last slide.
 
-- **Home, Work, case study, Services, About, Contact** as before, rebranded and restyled.
-- **Templates** (`/templates`): the 14 ready-made designs, filterable by trade. Each opens a preview page
-  (`/templates/[slug]`) with the live design in a desktop or phone frame and a "Use this design" button that starts a
-  quote with that design filled in.
+Mobile: no pinning. A swipe stack with scroll-snap-type: y mandatory, one template per screen.
+┌──────────────────────┐
+│ 03 / 08         Skip │
+│ ┌ browser frame ────┐│
+│ │ screenshot scrolls ││
+│ └───────────────────┘│
+│ Plumbing, name       │
+│ tags     From $300   │
+│ [Preview] [Use this] │
+└──────────────────────┘
+Reduced motion: a plain list of template cards.
+```
 
 ## Principles
 
-1. **Letter it like a van.** Big, slanted, readable in a second. Then get out of the way.
-2. **Orange means "press this".** Buttons and the one stripe. Nothing else is orange.
-3. **Show them their own world.** Search results for "plumber near me", a call button, real templates for their trade.
-   Technical words only appear in a case study's "Built with" list.
+1. **Lights on, street dark.** Screenshots and the orange "open" sign are the only bright things. If something else
+   is bright, it's wrong.
+2. **Say the price.** Prices appear on the home page, on every template and on the pricing page, in plain dollars.
+3. **One short message.** Every CTA leads to a short form: name, email, message. Everything else is optional.
 
 ## Review against generic defaults (what changed)
 
-| First instinct                                           | Why it's a default                                                | Revised to                                                                       |
-| -------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Navy and orange with a photo hero and a gradient overlay | It's how most contractor sites look, including half our templates | A flat blue van panel, slanted lettering and one stripe. No photos, no gradients |
-| Template gallery as rounded cards with shadows           | SaaS card kit                                                     | Screens in thin navy frames, captions underneath, no boxes or shadows            |
-| Pastel tints for variety between sections                | What made v1 feel soft                                            | White, concrete and navy only. Color comes from blue, orange and the work        |
-| "TEMPLATES", "PRICING" eyebrows over headings            | Template chrome                                                   | None. Headings say what the section is, in sentence case                         |
-| Numbered markers on templates and services               | Numbering without a sequence                                      | Numbers only on "How it works"                                                   |
-| "→" after links                                          | Template chrome                                                   | Labels say what happens; no arrows                                               |
-| Fade-up on every section                                 | Scattered motion                                                  | One load sequence, one scroll-linked before/after                                |
+| First instinct                                       | Why it's a default                      | Revised to                                                                  |
+| ---------------------------------------------------- | --------------------------------------- | --------------------------------------------------------------------------- |
+| Near-black with an acid accent and a mono label font | The commonest "dark dev portfolio" look | Warm orange, used as a sign rather than a highlight. No mono anywhere       |
+| A gradient glow behind the hero                      | Decoration with no meaning              | No gradients. The hero is type on black                                     |
+| Three identical feature cards with icons             | SaaS card kit                           | "What we do / who it's for / what you get" as three text columns with rules |
+| Four equal pricing cards                             | Every pricing page                      | Three package cards, with the care plan as a separate add-on row            |
+| Eyebrow labels over every heading                    | Template chrome                         | Headings in sentence case, no eyebrows                                      |
+| Fade-up on every section                             | Scattered motion                        | One hero entrance, the carousel, the marquee and image reveals on cases     |
 
-## Self-critique (after the build)
+## Self-critique
 
-Screenshots are in [docs/screenshots](docs/screenshots). The hero sequence is `hero-150ms.png` through
-`hero-2400ms.png`.
+Screen-by-screen captures of the home page at 1440 and 390 were laid side by side with the reference's
+(`docs/screenshots/home-desktop-all-screens.png`, `home-mobile-all-screens.png`).
 
-### Removed accessory
+**Where it holds up.** The template carousel is the strongest stretch: a real site scrolling inside a frame, one at a
+time, is the "lit window" idea doing its job, and it has no equivalent in the reference. The case cards, the pricing
+row with the add-on beneath it and the orange closing panel all read clearly at both sizes.
 
-**Drop shadows on the hero browser and the before/after phones.** They came over from the first version. On the flat
-blue panel they made the browser look like a floating card, which is the SaaS look this plan rejects, and they
-contradicted "screens in thin navy frames, no shadows". The frames now sit flat on the color, like vinyl on a van door.
+**Where it falls short of the reference.** The reference keeps something to look at in every screen: photographs,
+devices, people. Here, the work, about and services sections show placeholder screenshots and an empty portrait
+frame, so the middle of the page is flatter than it will be. That gap closes with real screenshots and a real photo,
+not with more design (see the placeholder checklist in the README).
 
-### What I changed after reviewing screenshots
+**Weakest section, fixed: the hero.** The plan called for a wordmark across the full width; the build had it at
+about 55%, with the right half of the first screen empty and the three promises in a boxed strip underneath (the
+card-kit look the plan rejected). The work marquee, the first lit window, only showed in the last 20 px of a 900 px
+screen. Changes:
 
-| Found                                                                                                                                              | Fix                                                                                           |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Display type at width 68 didn't read as condensed lettering, and the headline wrapped to four lines, pushing the button below the fold at 1280×800 | Width 62 (Archivo's narrowest) and a smaller maximum size: three lines, button above the fold |
-| The tablet hero (768px) squeezed the browser into half the width, cramping its text                                                                | The hero stacks until 1024px, and the stripe switches shape at the same breakpoint            |
-| The desktop template preview was only ~1,120px wide, so templates showed their tablet layout (hamburger menu)                                      | The preview renders at 1440px and scales down to fit, so it shows the real desktop layout     |
-| The prefilled quote message read "the Plumbing, design 2 design"                                                                                   | "I'd like to use Plumbing, design 2."                                                         |
-| The "Live" green on white was 4.4:1                                                                                                                | Darkened to 5.4:1                                                                             |
-| Orange focus rings would vanish on the blue panel (2.4:1)                                                                                          | Focus rings are white on blue and navy                                                        |
+- The wordmark is sized in container-query units (`25.8cqw`) so it spans exactly the content width from 768 px up,
+  and never wraps or overflows. Phones keep the two-line version.
+- The role line moved out of the `h1` into the left column, with the buttons under it. The three promises sit level
+  with it on the right, as a plain list between hairlines.
+- Vertical padding came down, so the marquee now enters the first screen (starting about 745 px down at 1440 × 900,
+  where it used to start at 880).
 
-### Lighthouse (mobile, production build, local)
+**One thing removed: the orange icons beside the three promises.** Principle 1 says only the screenshots and the
+orange "open" sign are bright. Three orange icons in the hero broke that, and as decoration they told the reader
+nothing the sentences didn't. Orange in the first screen is now only on things you can press.
 
-| Page                  | Performance | Accessibility | Best practices | SEO |
-| --------------------- | ----------- | ------------- | -------------- | --- |
-| `/`                   | 100         | 100           | 100            | 100 |
-| `/templates`          | 98          | 100           | 100            | 100 |
-| `/templates/plumbing` | 97          | 100           | 100            | 100 |
-| `/work`               | 98          | 100           | 100            | 100 |
-| `/work/aglugan`       | 100         | 100           | 100            | 100 |
-| `/services`           | 100         | 100           | 100            | 100 |
-| `/about`              | 100         | 100           | 100            | 100 |
-| `/contact`            | 100         | 100           | 100            | 100 |
+**Other fixes from the review pass:**
 
-### Checked against the original brief
-
-These were in the brief and missing from the first two versions. They're now in:
-
-| Brief asked for                                            | Now                                                                                  |
-| ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Dark mode with its own palette, toggleable, follows system | Night shift palette above; toggle in the header on every screen size                 |
-| Frosted-glass header on scroll                             | Solid at the top, frosted once you scroll. Only the opacity of a layer animates      |
-| Active-page indicator that animates between links          | One shared underline (`layoutId`) that slides to the new page                        |
-| Sticky "Get a quote" button on mobile                      | Appears after the hero, within thumb reach; hidden on the contact page               |
-| One icon set                                               | Lucide, stroke 2.25–2.5. The logo, stripe and hero illustration stay custom drawings |
-| Shared motion tokens                                       | `lib/motion.ts` (durations, ease-out, spring), matching the CSS easing variables     |
-| Branded scrollbar, Apple touch icon                        | Scrollbar in steel on concrete; `app/apple-icon.tsx`                                 |
-
-Where the build departs from the brief on purpose:
-
-- **Blueprint concept and personal branding:** replaced at your request by the StudioVertix fleet-livery identity.
-  The JSON-LD is `ProfessionalService` only, since there is no longer a person to describe.
-- **shadcn/ui (Radix):** not used. The site has no dialogs, dropdowns or custom selects; the menu, filters and form
-  use native elements, which are accessible without a component library. Add Radix if one of those comes along.
-- **Cloudflare Turnstile:** the brief allowed "Turnstile or a honeypot". The form uses a honeypot, a minimum fill
-  time and rate limiting, which avoids a third-party widget on the page.
-
-Dark-theme screenshots: `home-1280-dark.png`, `home-360-dark.png`, `services-1280-dark.png`, `contact-360-dark.png`,
-`template-preview-1280-dark.png`, `mobile-quote-bar-360-dark.png`, `header-frosted-1280-dark.png`. axe found no
-WCAG A/AA violations on any page in either theme at 360 and 1280px.
-
-### Still worth doing
-
-- **Fill one design with a real (or clearly fictional) business** for the thumbnails. Bracketed placeholders are
-  honest, but a filled-in example sells the design better.
-- **Real project screenshots.** The covers are bold now, but they're still placeholders.
+- After any admin save, case-study and template pages failed with a server error on their next request. The header,
+  mobile button and scroll reset read the page path outside Suspense, which a page regenerated on demand can't do.
+  Those reads now sit in their own Suspense boundaries, with the header falling back to "no active link".
+- The first visitor after a save saw the page skeleton, then the content, which pushed the closing panel down
+  (layout shift 0.2). Skeletons are now at least a screen tall, so nothing below them is in view when the content
+  arrives (shift 0).
+- On `/pricing` the package names were `h3` under an `h1`. They follow the section's level now.
+- The Starter package's seeded summary said "Most popular", which would contradict the badge as soon as another
+  package was highlighted. It now says who the package is for.
+- FAQ answers keep their paragraphs.

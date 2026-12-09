@@ -23,6 +23,8 @@ export async function saveProject(id: number | null, input: ProjectInput): Promi
     const values = {
       ...d,
       coverImage: d.coverImage || null,
+      resultStat: d.resultStat || null,
+      platform: d.platform || null,
       liveUrl: d.liveUrl || null,
     };
     const db = await getDb();

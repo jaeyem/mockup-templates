@@ -1,14 +1,49 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
-import { duration, instant, spring } from "@/lib/motion";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FilterChips } from "@/components/site/filter-chips";
-import { ProjectCard } from "@/components/site/project-card";
 import { ButtonLink } from "@/components/ui/button";
+import { Tag } from "@/components/ui/tag";
+import { ProjectCover } from "@/components/work/project-cover";
 import type { Project } from "@/lib/db/schema";
+import { duration, instant, spring } from "@/lib/motion";
 
 const ALL = "All";
+
+function ProjectTile({ project }: { project: Project }) {
+  return (
+    <article className="group relative">
+      <div className="overflow-hidden rounded-card border border-line">
+        <ProjectCover
+          project={project}
+          sizes="(min-width: 768px) 45vw, 100vw"
+          className="transition-transform duration-600 ease-out group-hover:scale-[1.02]"
+        />
+      </div>
+      <div className="mt-5 flex items-baseline justify-between gap-4">
+        <h2 className="type-heading text-2xl md:text-3xl">
+          <Link href={`/work/${project.slug}`} prefetch className="after:absolute after:inset-0 after:content-['']">
+            {project.title}
+          </Link>
+        </h2>
+        <p className="shrink-0 text-sm text-muted">{project.category}</p>
+      </div>
+      <p className="measure mt-2 text-base text-muted">{project.summary}</p>
+      {project.resultStat && <p className="mt-4 font-medium text-accent">{project.resultStat}</p>}
+      {project.techStack.length > 0 && (
+        <ul className="mt-4 flex flex-wrap gap-2" aria-label="Built with">
+          {project.techStack.map((t) => (
+            <li key={t}>
+              <Tag>{t}</Tag>
+            </li>
+          ))}
+        </ul>
+      )}
+    </article>
+  );
+}
 
 /** Filterable project grid. Changing the filter re-flows the grid with a layout animation. */
 export function WorkGrid({ projects }: { projects: Project[] }) {
@@ -19,13 +54,13 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
 
   if (projects.length === 0) {
     return (
-      <div className="rounded-screen border-2 border-dashed border-steel p-10">
+      <div className="rounded-card border border-dashed border-line-strong p-10">
         <p className="type-heading text-2xl">Projects are on their way.</p>
-        <p className="mt-2 text-slate">
+        <p className="mt-2 text-muted">
           In the meantime, tell us about your business and we&apos;ll show you similar work on a call.
         </p>
         <ButtonLink href="/contact" className="mt-6">
-          Get a free quote
+          Start a project
         </ButtonLink>
       </div>
     );
@@ -53,7 +88,7 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
         {active === ALL ? "" : ` in ${active}`}
       </p>
 
-      <motion.ul layout className="mt-10 grid gap-x-8 gap-y-14 md:grid-cols-2">
+      <motion.ul layout className="mt-10 grid gap-x-8 gap-y-16 md:grid-cols-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((project) => (
             <motion.li
@@ -64,7 +99,7 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
               exit={{ opacity: 0, scale: 0.97 }}
               transition={reduce ? instant : { duration: duration.base, layout: layoutTransition }}
             >
-              <ProjectCard project={project} headingLevel={2} />
+              <ProjectTile project={project} />
             </motion.li>
           ))}
         </AnimatePresence>

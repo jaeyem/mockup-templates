@@ -1,23 +1,33 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ButtonLink, TextLink } from "@/components/ui/button";
-import { site } from "@/lib/site";
+import { Logo } from "@/components/site/logo";
+import { ButtonLink } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Page not found" };
 
+/** The one page whose sign says closed. */
 export default function NotFound() {
   return (
-    <main id="main" className="container-page flex flex-1 flex-col justify-center py-24">
-      <Link href="/" className="type-heading text-xl">
-        {site.name}
-      </Link>
-      <h1 className="type-display mt-10 text-[clamp(3rem,9vw,5.5rem)]">This page isn&apos;t here.</h1>
-      <p className="measure mt-4 text-lg text-slate">
-        It may have moved, or the address has a typo. Try one of these instead.
-      </p>
-      <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <ButtonLink href="/">Go to the home page</ButtonLink>
-        <TextLink href="/templates">Browse the designs</TextLink>
+    <main id="main" className="container-page flex flex-1 flex-col py-8">
+      <Logo className="w-fit text-base" />
+      <div className="flex flex-1 flex-col justify-center py-20">
+        <p className="inline-flex w-fit items-center gap-2.5 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm">
+          <span aria-hidden className="size-2 rounded-full bg-line-strong" />
+          Closed: page not found
+        </p>
+        <h1 className="type-display mt-8 max-w-[12ch] text-[clamp(3.5rem,1.5rem+8vw,8.5rem)]">
+          Nothing&apos;s open at this address.
+        </h1>
+        <p className="measure mt-6 text-lg text-muted">
+          The page may have moved, or the address has a typo. The rest of the street is open.
+        </p>
+        <div className="mt-10 flex flex-wrap gap-3">
+          <ButtonLink href="/" size="lg">
+            Go to the home page
+          </ButtonLink>
+          <ButtonLink href="/templates" variant="secondary" size="lg">
+            Browse templates
+          </ButtonLink>
+        </div>
       </div>
     </main>
   );

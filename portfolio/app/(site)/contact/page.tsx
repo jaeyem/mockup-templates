@@ -1,72 +1,91 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageTransition } from "@/components/motion/page-transition";
-import { ContactForm } from "@/components/site/contact-form";
-import { site } from "@/lib/site";
-import { getTemplate, templateName } from "@/lib/templates";
+import { AvailabilityBadge } from "@/components/site/availability-badge";
+import { ContactForm, type ContactPrefill } from "@/components/site/contact-form";
+import { getPricing, getPublishedTemplate, getSettings } from "@/lib/db/queries";
 
 export const metadata: Metadata = {
-  title: "Get a free quote",
+  title: "Start a project",
   description:
-    "Tell us about your business and what you need. We'll reply with a clear price and timeline, free and with no obligation.",
+    "Tell us about your business in a few lines. We'll reply within one working day with a clear price and timeline.",
   alternates: { canonical: "/contact" },
 };
 
 const next = [
   "We read your message and look up your business.",
-  "We reply by email with a few questions, or a price and timeline if we have enough to go on.",
+  "We reply within one working day with a few questions, or a price and timeline if we have enough to go on.",
   "If it's a fit, we book a short call to agree the details. Nothing is built until you say yes.",
 ];
 
-/** Reads ?template= so "Use this design" arrives with the design filled in. */
-async function PrefilledForm({ searchParams }: { searchParams: PageProps<"/contact">["searchParams"] }) {
-  const { template: slug } = await searchParams;
-  const template = typeof slug === "string" ? getTemplate(slug) : undefined;
-  return <ContactForm template={template ? { slug: template.slug, name: templateName(template) } : undefined} />;
+/** Reads ?template= and ?package= so "Use this template" and the pricing cards arrive filled in. */
+async function PrefilledForm({
+  searchParams,
+  packages,
+}: {
+  searchParams: PageProps<"/contact">["searchParams"];
+  packages: { id: number; name: string }[];
+}) {
+  const params = await searchParams;
+  const prefill: ContactPrefill = {};
+  if (typeof params.template === "string") {
+    const t = await getPublishedTemplate(params.template);
+    if (t) prefill.template = { id: t.id, slug: t.slug, name: t.name };
+  }
+  if (typeof params.package === "string") {
+    const id = Number(params.package);
+    if (packages.some((p) => p.id === id)) prefill.packageId = id;
+  }
+  return <ContactForm packages={packages} prefill={prefill} />;
 }
 
-export default function ContactPage({ searchParams }: PageProps<"/contact">) {
+export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
+  const [pricing, settings] = await Promise.all([getPricing(), getSettings()]);
+  const packages = pricing.map((p) => ({ id: p.id, name: p.name }));
   return (
     <PageTransition>
-      <section className="container-page grid gap-12 pt-12 pb-20 md:grid-cols-12 md:pt-20 md:pb-28">
-        <div className="md:col-span-7">
-          <h1 className="type-display text-[clamp(3rem,8vw,5.5rem)]">Get a free quote</h1>
-          <p className="measure mt-4 text-lg text-slate md:text-xl">
-            A few questions about your business. It takes about two minutes.
+      <section className="container-page grid gap-14 pt-[clamp(3rem,7vw,6rem)] pb-[var(--section)] lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <h1 className="type-display text-[clamp(3.5rem,1.5rem+8vw,8.5rem)]">Start a project</h1>
+          <p className="measure mt-6 text-lg text-muted md:text-xl">
+            One short message is enough. Tell us what your business does and what you need, and we&apos;ll take it from
+            there.
           </p>
-          <div className="mt-10">
-            <Suspense fallback={<ContactForm />}>
-              <PrefilledForm searchParams={searchParams} />
+          <div className="mt-12">
+            <Suspense fallback={<ContactForm packages={packages} />}>
+              <PrefilledForm searchParams={searchParams} packages={packages} />
             </Suspense>
           </div>
         </div>
 
-        <aside className="md:col-span-4 md:col-start-9" aria-labelledby="next-heading">
-          <div className="border-t-2 border-ink pt-6 md:sticky md:top-28">
-            <h2 id="next-heading" className="type-heading text-2xl">
-              What happens next
-            </h2>
-            <ol className="mt-5 space-y-5">
-              {next.map((step, i) => (
-                <li key={step} className="flex gap-4 text-base">
-                  <span
-                    aria-hidden
-                    className="type-display grid size-8 shrink-0 place-items-center rounded-full bg-ink text-lg text-paper"
-                  >
-                    {i + 1}
-                  </span>
-                  <span className="pt-1">{step}</span>
-                </li>
-              ))}
-            </ol>
-            {site.publicEmail && (
-              <p className="mt-8 text-base text-slate">
-                Prefer email? Write to{" "}
-                <a href={`mailto:${site.publicEmail}`} className="font-semibold text-ink underline underline-offset-4">
-                  {site.publicEmail}
+        <aside className="lg:col-span-4 lg:col-start-9" aria-labelledby="next-heading">
+          <div className="space-y-10 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+            {settings.availabilityOn && <AvailabilityBadge text={settings.availabilityText} />}
+            <div className="border-t border-line pt-6">
+              <h2 id="next-heading" className="text-xl font-medium">
+                What happens next
+              </h2>
+              <ol className="mt-6 space-y-5">
+                {next.map((step, i) => (
+                  <li key={step} className="flex gap-4 text-base">
+                    <span aria-hidden className="nums w-6 shrink-0 pt-0.5 text-sm text-muted">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span>{step}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            {settings.contactEmail && (
+              <div className="border-t border-line pt-6">
+                <h2 className="text-xl font-medium">Prefer email?</h2>
+                <a
+                  href={`mailto:${settings.contactEmail}`}
+                  className="mt-3 inline-block text-lg underline decoration-line-strong underline-offset-[6px] hover:decoration-accent"
+                >
+                  Write to us at {settings.contactEmail}
                 </a>
-                .
-              </p>
+              </div>
             )}
           </div>
         </aside>

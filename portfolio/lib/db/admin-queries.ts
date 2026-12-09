@@ -1,7 +1,17 @@
 import "server-only";
 import { asc, count, desc, eq } from "drizzle-orm";
 import { getDb } from "./client";
-import { inquiries, projects, services, testimonials, type InquiryStatus } from "./schema";
+import {
+  faqs,
+  inquiries,
+  pricingPackages,
+  projects,
+  services,
+  siteSettings,
+  templates,
+  testimonials,
+  type InquiryStatus,
+} from "./schema";
 
 /** Uncached reads for the admin dashboard. Callers must check admin access first. */
 
@@ -51,20 +61,36 @@ export async function listInquiries(status?: InquiryStatus) {
       name: inquiries.name,
       businessName: inquiries.businessName,
       email: inquiries.email,
-      needs: inquiries.needs,
-      budgetRange: inquiries.budgetRange,
+      message: inquiries.message,
       status: inquiries.status,
       isRead: inquiries.isRead,
       createdAt: inquiries.createdAt,
+      packageName: pricingPackages.name,
+      templateName: templates.name,
     })
     .from(inquiries)
+    .leftJoin(pricingPackages, eq(inquiries.packageId, pricingPackages.id))
+    .leftJoin(templates, eq(inquiries.templateId, templates.id))
     .$dynamic();
   if (status) query.where(eq(inquiries.status, status));
   return query.orderBy(desc(inquiries.createdAt)).limit(200);
 }
 
 export async function getInquiryById(id: number) {
-  const [row] = await (await getDb()).select().from(inquiries).where(eq(inquiries.id, id)).limit(1);
+  const [row] = await (
+    await getDb()
+  )
+    .select({
+      inquiry: inquiries,
+      packageName: pricingPackages.name,
+      templateName: templates.name,
+      templateSlug: templates.slug,
+    })
+    .from(inquiries)
+    .leftJoin(pricingPackages, eq(inquiries.packageId, pricingPackages.id))
+    .leftJoin(templates, eq(inquiries.templateId, templates.id))
+    .where(eq(inquiries.id, id))
+    .limit(1);
   return row ?? null;
 }
 
@@ -77,4 +103,40 @@ export async function getDashboardCounts() {
   ]);
   const status = Object.fromEntries(byStatus.map((r) => [r.status, r.n])) as Partial<Record<InquiryStatus, number>>;
   return { projects: p?.n ?? 0, unread: unread?.n ?? 0, status };
+}
+
+export async function listTemplates() {
+  return (await getDb()).select().from(templates).orderBy(asc(templates.sortOrder), asc(templates.id));
+}
+
+export async function getTemplateById(id: number) {
+  const [row] = await (await getDb()).select().from(templates).where(eq(templates.id, id)).limit(1);
+  return row ?? null;
+}
+
+export async function listPackages() {
+  return (await getDb())
+    .select()
+    .from(pricingPackages)
+    .orderBy(asc(pricingPackages.sortOrder), asc(pricingPackages.id));
+}
+
+export async function getPackageById(id: number) {
+  const [row] = await (await getDb()).select().from(pricingPackages).where(eq(pricingPackages.id, id)).limit(1);
+  return row ?? null;
+}
+
+export async function listFaqs() {
+  return (await getDb()).select().from(faqs).orderBy(asc(faqs.sortOrder), asc(faqs.id));
+}
+
+export async function getFaqById(id: number) {
+  const [row] = await (await getDb()).select().from(faqs).where(eq(faqs.id, id)).limit(1);
+  return row ?? null;
+}
+
+/** The settings row as stored (no fallbacks), or null before the first save. */
+export async function getStoredSettings() {
+  const [row] = await (await getDb()).select().from(siteSettings).where(eq(siteSettings.id, 1)).limit(1);
+  return row ?? null;
 }

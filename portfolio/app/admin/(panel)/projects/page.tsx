@@ -33,7 +33,7 @@ export default async function ProjectsAdminPage({ searchParams }: PageProps<"/ad
           action={newButton}
         />
       ) : (
-        <ul className="divide-y divide-steel-light border-y border-steel-light">
+        <ul className="divide-y divide-line border-y border-line">
           {rows.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 sm:px-2">
               <Link
@@ -42,17 +42,17 @@ export default async function ProjectsAdminPage({ searchParams }: PageProps<"/ad
               >
                 {p.title}
               </Link>
-              <span className="text-sm text-slate">{p.category}</span>
+              <span className="text-sm text-muted">{p.category}</span>
               {p.isFeatured && (
-                <span className="rounded-full bg-signal px-2.5 py-0.5 text-sm font-semibold">Featured</span>
+                <span className="rounded-full bg-accent px-2.5 py-0.5 text-sm font-semibold">Featured</span>
               )}
               <span
-                className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${p.status === "published" ? "bg-awning text-paper" : "bg-steel-light text-slate"}`}
+                className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${p.status === "published" ? "bg-success text-canvas" : "bg-raised text-muted"}`}
               >
                 {p.status === "published" ? "Published" : "Draft"}
               </span>
               {p.status === "published" && (
-                <Link href={`/work/${p.slug}`} className="text-sm font-semibold text-slate hover:text-ink">
+                <Link href={`/work/${p.slug}`} className="text-sm font-semibold text-muted hover:text-fg">
                   View
                 </Link>
               )}

@@ -33,7 +33,7 @@ export default async function TestimonialsAdminPage({ searchParams }: PageProps<
           action={newButton}
         />
       ) : (
-        <ul className="divide-y divide-steel-light border-y border-steel-light">
+        <ul className="divide-y divide-line border-y border-line">
           {rows.map((t) => (
             <li key={t.id} className="py-4 sm:px-2">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -43,14 +43,14 @@ export default async function TestimonialsAdminPage({ searchParams }: PageProps<
                 >
                   {t.clientName}, {t.businessName}
                 </Link>
-                {t.projectTitle && <span className="text-sm text-slate">{t.projectTitle}</span>}
+                {t.projectTitle && <span className="text-sm text-muted">{t.projectTitle}</span>}
                 <span
-                  className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${t.isVisible ? "bg-awning text-paper" : "bg-steel-light text-slate"}`}
+                  className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${t.isVisible ? "bg-success text-canvas" : "bg-raised text-muted"}`}
                 >
                   {t.isVisible ? "Showing" : "Hidden"}
                 </span>
               </div>
-              <p className="mt-1 line-clamp-2 text-base text-slate">&ldquo;{t.quote}&rdquo;</p>
+              <p className="mt-1 line-clamp-2 text-base text-muted">&ldquo;{t.quote}&rdquo;</p>
             </li>
           ))}
         </ul>

@@ -13,16 +13,17 @@ export async function saveTestimonial(id: number | null, input: TestimonialInput
   return adminAction(async () => {
     const parsed = testimonialSchema.safeParse(input);
     if (!parsed.success) return zodFailure(parsed.error);
+    const values = { ...parsed.data, avatar: parsed.data.avatar || null };
     const db = await getDb();
     if (id) {
       const [row] = await db
         .update(testimonials)
-        .set(parsed.data)
+        .set(values)
         .where(eq(testimonials.id, id))
         .returning({ id: testimonials.id });
       if (!row) return { ok: false, message: "This testimonial no longer exists. It may have been deleted." };
     } else {
-      await db.insert(testimonials).values(parsed.data);
+      await db.insert(testimonials).values(values);
     }
     updateTag(tags.testimonials);
     redirect(`/admin/testimonials?saved=${encodeURIComponent(parsed.data.clientName)}`);

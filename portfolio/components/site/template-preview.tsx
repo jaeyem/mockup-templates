@@ -25,7 +25,7 @@ function DesktopFrame({ src, title }: { src: string; title: string }) {
     return () => observer.disconnect();
   }, []);
   return (
-    <div ref={box} className="relative overflow-hidden bg-paper" style={{ height: FRAME_HEIGHT }}>
+    <div ref={box} className="relative overflow-hidden bg-white" style={{ height: FRAME_HEIGHT }}>
       {scale > 0 && (
         <iframe
           src={src}
@@ -57,7 +57,7 @@ export function TemplatePreview({ src, title }: { src: string; title: string }) 
       <div
         role="group"
         aria-label="Preview size"
-        className="hidden gap-1 rounded-full border-2 border-ink p-1 md:inline-flex"
+        className="hidden gap-1 rounded-full border border-line p-1 md:inline-flex"
       >
         {(["desktop", "phone"] as const).map((d) => (
           <button
@@ -65,12 +65,12 @@ export function TemplatePreview({ src, title }: { src: string; title: string }) 
             type="button"
             aria-pressed={device === d}
             onClick={() => setDevice(d)}
-            className={`relative rounded-full px-4 py-1.5 text-base font-semibold ${device === d ? "text-paper" : "text-ink"}`}
+            className={`relative rounded-full px-4 py-1.5 text-base transition-colors ${device === d ? "text-on-accent" : "text-muted hover:text-fg"}`}
           >
             {device === d && (
               <motion.span
                 layoutId="device-pill"
-                className="absolute inset-0 rounded-full bg-ink"
+                className="absolute inset-0 rounded-full bg-accent"
                 transition={transition}
               />
             )}
@@ -81,17 +81,17 @@ export function TemplatePreview({ src, title }: { src: string; title: string }) 
 
       <div className="mt-6 md:mt-8">
         {device === "desktop" ? (
-          <div className="overflow-hidden rounded-screen border-2 border-frame bg-frame max-md:hidden">
-            <div className="flex gap-1.5 px-3 py-2" aria-hidden>
-              <span className="size-2.5 rounded-full bg-frame-dot" />
-              <span className="size-2.5 rounded-full bg-frame-dot" />
-              <span className="size-2.5 rounded-full bg-frame-dot" />
+          <div className="overflow-hidden rounded-card border border-line bg-surface max-md:hidden">
+            <div className="flex gap-1.5 border-b border-line px-4 py-3" aria-hidden>
+              <span className="size-2.5 rounded-full bg-line-strong" />
+              <span className="size-2.5 rounded-full bg-line-strong" />
+              <span className="size-2.5 rounded-full bg-line-strong" />
             </div>
             <DesktopFrame src={src} title={title} />
           </div>
         ) : null}
         <div className={device === "phone" ? "block" : "md:hidden"}>
-          <div className="mx-auto w-full max-w-[24.5rem] rounded-[2.4rem] bg-frame p-2.5">
+          <div className="mx-auto w-full max-w-[24.5rem] rounded-[2.4rem] border border-line bg-surface p-2.5">
             <iframe
               src={src}
               title={title}

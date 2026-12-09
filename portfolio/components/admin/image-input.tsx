@@ -27,12 +27,12 @@ export function ImageInput({
         {label}
       </label>
       <div className="mt-1.5 flex flex-col gap-3 sm:flex-row sm:items-start">
-        <div className="grid aspect-[16/10] w-full shrink-0 place-items-center overflow-hidden rounded-control border-2 border-steel-light bg-steel-light sm:w-48">
+        <div className="grid aspect-[16/10] w-full shrink-0 place-items-center overflow-hidden rounded-field border-2 border-line bg-raised sm:w-48">
           {value ? (
             // eslint-disable-next-line @next/next/no-img-element -- admin preview of an arbitrary uploaded URL
             <img src={value} alt="" className="h-full w-full object-cover object-top" />
           ) : (
-            <span className="text-sm text-slate">No image</span>
+            <span className="text-sm text-muted">No image</span>
           )}
         </div>
         <div className="flex-1 space-y-2">
@@ -46,7 +46,7 @@ export function ImageInput({
             aria-describedby={message ? `${id}-error` : undefined}
           />
           <div className="flex flex-wrap items-center gap-3">
-            <label className="cursor-pointer rounded-control border-2 border-ink px-3 py-1.5 text-base font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink">
+            <label className="cursor-pointer rounded-field border-2 border-fg px-3 py-1.5 text-base font-semibold has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
               {pending ? "Uploading…" : "Upload image"}
               <input
                 type="file"
@@ -72,7 +72,7 @@ export function ImageInput({
               <button
                 type="button"
                 onClick={() => onChange("")}
-                className="text-base font-semibold text-slate hover:text-ink"
+                className="text-base font-semibold text-muted hover:text-fg"
               >
                 Remove
               </button>

@@ -1,118 +1,86 @@
 @import "tailwindcss";
 
-/* Design tokens. See DESIGN.md for the reasoning behind each value. */
+/* Design tokens. See DESIGN.md for the reasoning and contrast figures behind each value. */
 @theme {
-  /* Night navy: text, dark bands, screen frames. */
-  --color-ink: #0a1230;
-  --color-ink-soft: #1c2650;
-  /* Page and surfaces. White, with concrete for alternate sections. No tints. */
-  --color-daylight: #ffffff;
-  --color-paper: #ffffff;
-  --color-concrete: #eceef1;
-  /* Fleet blue: the van panel (hero, logo). */
-  --color-fleet: #1d3fd8;
-  --color-fleet-deep: #1430b0;
-  --color-fleet-pale: #d5dcff;
-  /* Hi-vis orange: actions and the hero stripe only. */
-  --color-signal: #ff5b14;
-  --color-signal-deep: #c43f00;
-  --color-steel: #858d9b;
-  --color-steel-light: #dcdfe4;
-  --color-slate: #4b5262;
-  /* Go green: "Live" and success only. */
-  --color-awning: #0a7a44;
-  --color-danger: #b42318;
-  /* Fixed navy: text on orange and the selection, the same in both themes. */
-  --color-navy: #0a1230;
-  /* Device frames around screenshots and previews. */
-  --color-frame: #0a1230;
-  --color-frame-dot: #1c2650;
+  /* The street at night. */
+  --color-canvas: #0a0a0b;
+  --color-surface: #141416;
+  --color-raised: #1c1c1f;
+  --color-line: #26262a;
+  /* Borders of inputs and other controls: 3:1 against the surface. */
+  --color-line-strong: #626269;
+  --color-fg: #ededed;
+  --color-muted: #8f8f95;
+  /* The "open" sign: CTAs, active states and the closing panel. */
+  --color-accent: #ff6b2c;
+  --color-accent-hover: #ff8552;
+  --color-on-accent: #0a0a0b;
+  --color-success: #3dd68c;
+  --color-danger: #ff7a7a;
 
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 
-  /* Major-third scale (1.25). */
+  /* Major-third scale (1.25), fluid where it matters. */
   --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.406rem;
-  --text-2xl: 1.758rem;
-  --text-3xl: 2.197rem;
-  --text-4xl: 2.747rem;
-  --text-5xl: 3.433rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: clamp(1.4rem, 1.2rem + 0.6vw, 1.6rem);
+  --text-2xl: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+  --text-3xl: clamp(2.2rem, 1.6rem + 2.4vw, 3.5rem);
+  --text-4xl: clamp(2.75rem, 1.8rem + 4vw, 5.5rem);
 
-  --radius-control: 4px;
-  --radius-screen: 8px;
+  --radius-field: 10px;
+  --radius-card: 16px;
+  --radius-panel: 28px;
 
-  --ease-roll: cubic-bezier(0.65, 0, 0.35, 1);
-  --ease-out-quick: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-pulse-dot: pulse-dot 2.4s var(--ease-out) infinite;
+  --animate-marquee: marquee var(--marquee-duration, 60s) linear infinite;
 }
 
-/* `dark:` follows the resolved theme on <html>, set before paint by the script in app/layout.tsx. */
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@keyframes pulse-dot {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(2.6);
+    opacity: 0;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
 
 :root {
-  color-scheme: light;
-  --page-gutter: clamp(1.25rem, 4vw, 2.5rem);
-}
-
-/*
- * Night shift: the van after dark. The page drops to a deep navy, text turns to
- * a cool white, and the same orange still means "press this". Tuned, not inverted.
- */
-[data-theme="dark"] {
   color-scheme: dark;
-  --color-ink: #eceff7;
-  --color-ink-soft: #c6ccdc;
-  --color-daylight: #090e1f;
-  --color-paper: #090e1f;
-  --color-concrete: #121a33;
-  --color-fleet: #1b38c8;
-  --color-fleet-deep: #142ca3;
-  --color-signal-deep: #d94a0b;
-  --color-steel: #8a93a8;
-  --color-steel-light: #2a3354;
-  --color-slate: #aab2c5;
-  --color-awning: #3ecb85;
-  --color-danger: #ff8a78;
-  --color-frame: #222b4e;
-  --color-frame-dot: #3a4470;
-}
-
-/*
- * Inside blue and navy bands, and on mock client screens, keep the light-theme
- * values the components were designed with.
- */
-[data-theme="dark"] :where(.on-dark, .keep-light) {
-  color-scheme: light;
-  --color-ink: #0a1230;
-  --color-ink-soft: #1c2650;
-  --color-daylight: #ffffff;
-  --color-paper: #ffffff;
-  --color-concrete: #eceef1;
-  --color-steel: #858d9b;
-  --color-steel-light: #dcdfe4;
-  --color-slate: #4b5262;
-  --color-awning: #0a7a44;
-  --color-danger: #b42318;
-}
-/* Navy bands sit a step above the night page so they still read as bands. */
-[data-theme="dark"] .on-dark {
-  --color-ink: #151d42;
-  --color-ink-soft: #242e5c;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --section: clamp(6rem, 4rem + 6vw, 10rem);
+  --header-h: 4.5rem;
 }
 
 html {
   -webkit-text-size-adjust: 100%;
-  scrollbar-color: var(--color-steel) var(--color-concrete);
+  scrollbar-color: var(--color-line-strong) var(--color-canvas);
 }
 
 body {
-  background: var(--color-daylight);
-  color: var(--color-ink);
+  background: var(--color-canvas);
+  color: var(--color-fg);
   font-family: var(--font-sans);
-  font-size: var(--text-lg);
+  font-size: var(--text-base);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+@media (min-width: 768px) {
+  body {
+    font-size: 1.125rem;
+  }
 }
 
 /* Lenis */
@@ -128,21 +96,20 @@ html.lenis body {
 }
 
 @layer components {
-  /* Van lettering: Archivo slanted, pulled narrow and as heavy as it goes. */
+  /* The studio wordmark and the biggest headlines: pulled narrow, tracked tight. */
   .type-display {
-    font-style: italic;
-    font-stretch: 62%;
-    font-variation-settings: "wdth" 62;
-    font-weight: 900;
-    line-height: 0.92;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
+    font-stretch: 75%;
+    font-variation-settings: "wdth" 75;
+    font-weight: 600;
+    line-height: 0.9;
+    letter-spacing: -0.045em;
   }
   .type-heading {
-    font-stretch: 80%;
-    font-variation-settings: "wdth" 80;
-    font-weight: 800;
-    line-height: 1.05;
+    font-stretch: 88%;
+    font-variation-settings: "wdth" 88;
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
   .measure {
@@ -150,50 +117,83 @@ html.lenis body {
   }
   .container-page {
     width: 100%;
-    max-width: 75rem;
+    max-width: 80rem;
     margin-inline: auto;
-    padding-inline: var(--page-gutter);
+    padding-inline: var(--gutter);
+  }
+  .section {
+    padding-block: var(--section);
+  }
+  .nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Visible keyboard focus everywhere. On blue and navy bands the ring switches to white. */
+/* Visible keyboard focus everywhere: an orange ring with a dark gap so it reads on any surface. */
 :focus-visible {
-  outline: 3px solid var(--color-ink);
+  outline: 2px solid var(--color-accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 6px;
 }
-.on-dark :focus-visible {
-  outline-color: #ffffff;
+.on-accent :focus-visible {
+  outline-color: var(--color-on-accent);
 }
 
 ::selection {
-  background: var(--color-signal);
-  color: var(--color-navy);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+/* A template screenshot scrolling slowly inside its frame. The frame is a size container. */
+.shot-frame {
+  container-type: size;
+}
+.shot-scroll {
+  animation: shot-scroll var(--shot-duration, 26s) var(--ease-out) infinite alternate;
+}
+@keyframes shot-scroll {
+  0%,
+  6% {
+    transform: translateY(0);
+  }
+  94%,
+  100% {
+    transform: translateY(calc(-100% + 100cqh));
+  }
 }
 
 /* Case-study prose */
 .prose-case {
   max-width: 68ch;
+  color: var(--color-fg);
 }
 .prose-case > * + * {
   margin-top: 1.1em;
 }
 .prose-case h2 {
-  font-stretch: 80%;
-  font-variation-settings: "wdth" 80;
-  font-weight: 800;
+  font-stretch: 88%;
+  font-variation-settings: "wdth" 88;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   font-size: var(--text-2xl);
   line-height: 1.1;
   margin-top: 2.2em;
 }
 .prose-case h3 {
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--text-xl);
   margin-top: 1.8em;
+}
+.prose-case p,
+.prose-case li {
+  color: color-mix(in oklab, var(--color-fg) 82%, var(--color-muted));
 }
 .prose-case ul {
   list-style: disc;
   padding-left: 1.25em;
+}
+.prose-case ul li::marker {
+  color: var(--color-accent);
 }
 .prose-case ol {
   list-style: decimal;
@@ -205,24 +205,29 @@ html.lenis body {
 .prose-case a {
   text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration-color: var(--color-accent);
 }
 .prose-case blockquote {
-  border-left: 4px solid var(--color-signal);
-  background: var(--color-concrete);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface);
+  border-radius: 0 var(--radius-field) var(--radius-field) 0;
   padding: 0.9em 1.1em;
-  color: var(--color-slate);
+  color: var(--color-muted);
+}
+.prose-case strong {
+  color: var(--color-fg);
 }
 
 /* Route transitions (React <ViewTransition>). Transform and opacity only. */
 ::view-transition-old(.page-exit) {
-  animation: 160ms ease-in both vt-fade-out;
+  animation: 150ms ease-in both vt-fade-out;
 }
 ::view-transition-new(.page-enter) {
-  animation: 320ms var(--ease-out-quick) 80ms both vt-rise-in;
+  animation: 300ms var(--ease-out) 60ms both vt-rise-in;
 }
 ::view-transition-group(.cover-morph) {
-  animation-duration: 420ms;
-  animation-timing-function: var(--ease-roll);
+  animation-duration: 600ms;
+  animation-timing-function: var(--ease-out);
 }
 @keyframes vt-fade-out {
   to {
@@ -242,11 +247,68 @@ html.lenis body {
   ::view-transition-new(*) {
     animation: none !important;
   }
+  .shot-scroll,
+  .animate-marquee,
+  .animate-pulse-dot {
+    animation: none !important;
+  }
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Accordion: the one height animation on the site. Radix measures the content for us. */
+@keyframes accordion-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+}
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+
+/*
+ * Hero entrance: plain CSS so it plays on first paint, before any JavaScript.
+ * Wordmark lines rise out of a clipped line box; everything after fades up in a short stagger.
+ */
+.rise-line {
+  display: block;
+  animation: rise-line 900ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+.rise {
+  animation: rise 600ms var(--ease-out) both;
+  animation-delay: var(--delay, 0ms);
+}
+@keyframes rise-line {
+  from {
+    transform: translateY(102%);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise-line,
+  .rise {
+    animation: none;
   }
 }

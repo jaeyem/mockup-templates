@@ -1,0 +1,56 @@
+"use client";
+
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { ButtonLink } from "@/components/ui/button";
+import { duration, easeOut } from "@/lib/motion";
+
+/** How far down before the button appears: past the hero's own buttons. */
+const SHOW_AFTER_PX = 640;
+
+/**
+ * Phones and tablets: "Start a project" pinned within thumb reach once the visitor has
+ * scrolled past the hero. Hidden on the contact page, where the form already is.
+ */
+export function MobileCta() {
+  // The path is URL data: read it inside Suspense so per-request renders of dynamic routes don't fail.
+  return (
+    <Suspense fallback={null}>
+      <MobileCtaButton />
+    </Suspense>
+  );
+}
+
+function MobileCtaButton() {
+  const pathname = usePathname();
+  const reduce = useReducedMotion();
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > SHOW_AFTER_PX);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  const show = visible && pathname !== "/contact";
+
+  return (
+    <AnimatePresence>
+      {show && (
+        <motion.div
+          className="fixed inset-x-0 bottom-0 z-30 px-[var(--gutter)] pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
+          initial={reduce ? { opacity: 0 } : { y: "120%" }}
+          animate={reduce ? { opacity: 1 } : { y: 0 }}
+          exit={reduce ? { opacity: 0 } : { y: "120%" }}
+          transition={{ duration: duration.base, ease: easeOut }}
+        >
+          <ButtonLink href="/contact" size="lg" className="w-full shadow-[0_12px_40px_-8px_rgb(0_0_0/0.8)]">
+            Start a project
+          </ButtonLink>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}

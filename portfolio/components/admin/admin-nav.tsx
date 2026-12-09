@@ -3,12 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const items = [
-  { href: "/admin", label: "Overview", exact: true },
-  { href: "/admin/inquiries", label: "Inquiries" },
-  { href: "/admin/projects", label: "Projects" },
-  { href: "/admin/services", label: "Services" },
-  { href: "/admin/testimonials", label: "Testimonials" },
+const groups = [
+  [
+    { href: "/admin", label: "Overview", exact: true },
+    { href: "/admin/inquiries", label: "Inquiries" },
+  ],
+  [
+    { href: "/admin/projects", label: "Projects" },
+    { href: "/admin/templates", label: "Templates" },
+    { href: "/admin/services", label: "Services" },
+    { href: "/admin/pricing", label: "Pricing" },
+    { href: "/admin/testimonials", label: "Testimonials" },
+    { href: "/admin/faqs", label: "FAQ" },
+  ],
+  [{ href: "/admin/settings", label: "Settings" }],
 ];
 
 export function AdminNav() {
@@ -16,20 +24,25 @@ export function AdminNav() {
   return (
     <nav aria-label="Admin">
       <ul className="flex gap-1 overflow-x-auto md:flex-col">
-        {items.map((item) => {
-          const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={`block rounded-control px-3 py-2 text-base font-semibold whitespace-nowrap ${active ? "bg-paper text-ink" : "text-steel-light hover:bg-ink-soft hover:text-paper"}`}
+        {groups.map((group, g) =>
+          group.map((item, i) => {
+            const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+            return (
+              <li
+                key={item.href}
+                className={g > 0 && i === 0 ? "md:mt-4 md:border-t md:border-line md:pt-4" : undefined}
               >
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
+                <Link
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`block rounded-field px-3 py-2 text-base font-medium whitespace-nowrap transition-colors duration-150 ${active ? "bg-raised text-fg" : "text-muted hover:bg-raised hover:text-fg"}`}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            );
+          }),
+        )}
       </ul>
     </nav>
   );

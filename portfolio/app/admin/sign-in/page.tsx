@@ -17,13 +17,13 @@ const errors: Record<string, string> = {
 
 export default function SignInPage({ searchParams }: PageProps<"/admin/sign-in">) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-concrete p-6">
+    <main className="grid min-h-dvh place-items-center bg-canvas p-6">
       <div className="w-full max-w-sm">
         <h1 className="type-display text-5xl">Admin</h1>
         <Suspense fallback={<div className="mt-8 h-24" />}>
           <SignInBody searchParams={searchParams} />
         </Suspense>
-        <Link href="/" className="mt-8 inline-block text-base font-semibold text-slate hover:text-ink">
+        <Link href="/" className="mt-8 inline-block text-base font-semibold text-muted hover:text-fg">
           <span aria-hidden>‹ </span>Back to the site
         </Link>
       </div>
@@ -38,9 +38,9 @@ async function SignInBody({ searchParams }: { searchParams: PageProps<"/admin/si
 
   if (!authConfigured()) {
     return (
-      <div className="mt-6 rounded-control border-l-4 border-signal bg-paper p-4 text-base">
+      <div className="mt-6 rounded-field border-l-4 border-accent bg-surface p-4 text-base">
         <p className="font-semibold">Sign-in isn&apos;t set up yet.</p>
-        <p className="mt-1 text-slate">
+        <p className="mt-1 text-muted">
           Add AUTH_SECRET, AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET and ADMIN_EMAIL to your environment, then restart. The
           README walks through it.
         </p>
@@ -50,11 +50,11 @@ async function SignInBody({ searchParams }: { searchParams: PageProps<"/admin/si
 
   return (
     <>
-      <p className="mt-3 text-base text-slate">Only the site owner&apos;s Google account can sign in.</p>
+      <p className="mt-3 text-base text-muted">Only the site owner&apos;s Google account can sign in.</p>
       {error && (
         <p
           role="alert"
-          className="mt-6 rounded-control border-l-4 border-danger bg-paper px-4 py-3 text-base text-danger"
+          className="mt-6 rounded-field border-l-4 border-danger bg-surface px-4 py-3 text-base text-danger"
         >
           {error}
         </p>

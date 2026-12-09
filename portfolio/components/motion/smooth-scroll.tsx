@@ -2,7 +2,7 @@
 
 import { ReactLenis, useLenis } from "lenis/react";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
 
 function ResetOnNavigate() {
@@ -20,7 +20,10 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   if (reduce) return <>{children}</>;
   return (
     <ReactLenis root options={{ lerp: 0.12, wheelMultiplier: 1, anchors: true }}>
-      <ResetOnNavigate />
+      {/* Reads the path (URL data), so it gets its own Suspense boundary. */}
+      <Suspense fallback={null}>
+        <ResetOnNavigate />
+      </Suspense>
       {children}
     </ReactLenis>
   );

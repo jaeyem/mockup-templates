@@ -13,10 +13,10 @@ export function FormFooter({
   error: string | null;
 }) {
   return (
-    <div className="space-y-4 border-t border-steel-light pt-6">
+    <div className="space-y-4 border-t border-line pt-6">
       <div aria-live="polite">
         {error && (
-          <p role="alert" className="rounded-control border-l-4 border-danger bg-paper px-4 py-3 text-base text-danger">
+          <p role="alert" className="rounded-field border-l-4 border-danger bg-surface px-4 py-3 text-base text-danger">
             {error}
           </p>
         )}
@@ -25,7 +25,7 @@ export function FormFooter({
         <Button type="submit" disabled={pending} aria-disabled={pending}>
           {pending ? "Saving…" : saveLabel}
         </Button>
-        <Link href={cancelHref} className="text-base font-semibold text-slate hover:text-ink">
+        <Link href={cancelHref} className="text-base font-semibold text-muted hover:text-fg">
           Cancel
         </Link>
       </div>

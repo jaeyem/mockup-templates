@@ -3,13 +3,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { PageTransition } from "@/components/motion/page-transition";
-import { FinalCta } from "@/components/site/final-cta";
+import { ClosingCta } from "@/components/home/closing-cta";
 import { JsonLd } from "@/components/site/json-ld";
 import { Markdown } from "@/components/site/markdown";
-import { ProjectCover } from "@/components/site/project-card";
 import { ButtonLink } from "@/components/ui/button";
-import { getPublishedProject, getPublishedProjects } from "@/lib/db/queries";
+import { Tag } from "@/components/ui/tag";
+import { ProjectCover } from "@/components/work/project-cover";
+import { RevealImage } from "@/components/work/reveal-image";
+import { getPublishedProject, getPublishedProjects, getSettings } from "@/lib/db/queries";
 import { site } from "@/lib/site";
 
 /** Placeholder slug for builds with no published projects (Cache Components needs at least one). */
@@ -33,27 +36,34 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
   };
 }
 
-export default function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
+export default async function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
+  const settings = await getSettings();
   return (
     <PageTransition>
       <Suspense fallback={<CaseStudySkeleton />}>
         <CaseStudy params={params} />
       </Suspense>
-      <FinalCta
+      <ClosingCta
+        email={settings.contactEmail}
         heading="Want something like this?"
-        text="Tell us what your business needs. We'll reply with a clear price and timeline, free and with no obligation."
+        text="Tell us what your business needs. We'll reply within one working day with a clear price and timeline."
       />
     </PageTransition>
   );
 }
 
+/**
+ * Shaped like the real page: back link, title, summary, then the big cover. At least a screen tall, so the
+ * closing panel below stays out of view and nothing visible shifts when the case study streams in.
+ */
 function CaseStudySkeleton() {
   return (
-    <div className="container-page pt-8 pb-16 md:pt-12" aria-busy="true" aria-label="Loading project">
-      <div className="h-6 w-24 rounded bg-steel-light" />
-      <div className="mt-8 h-16 w-2/3 rounded bg-steel-light" />
-      <div className="mt-4 h-6 w-1/2 rounded bg-steel-light" />
-      <div className="mt-10 aspect-[16/10] rounded-screen bg-steel-light" />
+    <div className="container-page min-h-svh pt-10 pb-16 md:pt-14" aria-busy="true" aria-label="Loading project">
+      <div className="h-5 w-24 rounded-full bg-surface" />
+      <div className="mt-10 h-5 w-32 rounded-full bg-surface" />
+      <div className="mt-4 h-20 w-3/4 rounded-field bg-surface" />
+      <div className="mt-6 h-6 w-1/2 rounded-full bg-surface" />
+      <div className="mt-12 aspect-[16/9] rounded-card bg-surface" />
     </div>
   );
 }
@@ -83,96 +93,101 @@ async function CaseStudy({ params }: { params: PageProps<"/work/[slug]">["params
       />
 
       <article>
-        <header className="container-page pt-8 md:pt-12">
-          <Link href="/work" className="inline-block py-1 text-base font-semibold text-slate hover:text-ink">
-            <span aria-hidden>‹ </span>All work
+        <header className="container-page pt-10 md:pt-14">
+          <Link
+            href="/work"
+            className="inline-flex items-center gap-2 py-1 text-base text-muted transition-colors hover:text-fg"
+          >
+            <ArrowLeft aria-hidden strokeWidth={2} className="size-4" />
+            All work
           </Link>
-          <div className="mt-6 grid gap-6 md:grid-cols-12 md:items-end">
-            <div className="md:col-span-8">
-              <h1 className="type-display text-[clamp(2.75rem,7vw,5rem)]">{project.title}</h1>
-              <p className="measure mt-4 text-lg text-slate md:text-xl">{project.summary}</p>
+          <div className="mt-10 grid gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <p className="text-muted">{project.category}</p>
+              <h1 className="type-display mt-3 text-[clamp(3rem,1.6rem+6vw,7rem)]">{project.title}</h1>
+              <p className="measure mt-6 text-lg text-muted md:text-xl">{project.summary}</p>
             </div>
-            {project.liveUrl && (
-              <div className="md:col-span-4 md:justify-self-end">
-                <ButtonLink href={project.liveUrl} target="_blank" rel="noopener noreferrer" variant="dark">
+            <div className="flex flex-col gap-5 lg:col-span-4 lg:items-end lg:text-right">
+              {project.resultStat && (
+                <p className="max-w-[18ch] text-2xl leading-snug font-medium text-accent">{project.resultStat}</p>
+              )}
+              {project.liveUrl && (
+                <ButtonLink href={project.liveUrl} target="_blank" rel="noopener noreferrer" variant="secondary">
                   Visit the live site
+                  <ArrowUpRight aria-hidden strokeWidth={2} className="size-4" />
                   <span className="sr-only"> (opens in a new tab)</span>
                 </ButtonLink>
-              </div>
-            )}
+              )}
+            </div>
           </div>
-          <div className="mt-10">
-            <ProjectCover project={project} priority sizes="(min-width: 1200px) 1200px, 100vw" />
+          <div className="mt-12 overflow-hidden rounded-card border border-line">
+            <ProjectCover
+              project={project}
+              priority
+              sizes="(min-width: 1280px) 1184px, 100vw"
+              className="rounded-none"
+            />
           </div>
         </header>
 
-        <div className="container-page grid gap-12 py-16 md:grid-cols-12 md:py-20">
-          <aside className="md:order-2 md:col-span-4 md:col-start-9">
-            <dl className="space-y-6 border-t-2 border-ink pt-6 md:sticky md:top-28">
+        <div className="container-page grid gap-12 py-[var(--section)] lg:grid-cols-12">
+          <aside className="lg:order-2 lg:col-span-4 lg:col-start-9">
+            <dl className="space-y-6 border-t border-line pt-6 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
               <div>
-                <dt className="text-sm font-semibold text-slate">Type of project</dt>
-                <dd className="mt-1 font-semibold">{project.category}</dd>
+                <dt className="text-sm text-muted">Type of project</dt>
+                <dd className="mt-1">{project.category}</dd>
               </div>
+              {project.platform && (
+                <div>
+                  <dt className="text-sm text-muted">Built on</dt>
+                  <dd className="mt-1">{project.platform}</dd>
+                </div>
+              )}
               {project.techStack.length > 0 && (
                 <div>
-                  <dt className="text-sm font-semibold text-slate">Built with</dt>
+                  <dt className="text-sm text-muted">Built with</dt>
                   <dd className="mt-2">
                     <ul className="flex flex-wrap gap-2">
                       {project.techStack.map((t) => (
-                        <li key={t} className="rounded-control border border-steel px-2.5 py-1 text-sm font-semibold">
-                          {t}
+                        <li key={t}>
+                          <Tag>{t}</Tag>
                         </li>
                       ))}
                     </ul>
                   </dd>
                 </div>
               )}
-              {project.liveUrl && (
-                <div>
-                  <dt className="text-sm font-semibold text-slate">Live site</dt>
-                  <dd className="mt-1">
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-semibold break-all underline underline-offset-4"
-                    >
-                      {project.liveUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")}
-                      <span className="sr-only"> (opens in a new tab)</span>
-                    </a>
-                  </dd>
-                </div>
-              )}
             </dl>
           </aside>
-
-          <div className="md:order-1 md:col-span-8">
+          <div className="lg:order-1 lg:col-span-8">
             <Markdown>{project.content}</Markdown>
           </div>
         </div>
 
         {project.gallery.length > 0 && (
-          <section aria-labelledby="gallery-heading" className="container-page pb-16 md:pb-24">
+          <section aria-labelledby="gallery-heading" className="container-page pb-[var(--section)]">
             <h2 id="gallery-heading" className="type-heading text-3xl">
-              Screens
+              Gallery
             </h2>
-            <ul className="mt-8 grid gap-8 md:grid-cols-2">
+            <ul className="mt-8 grid gap-6 md:grid-cols-2">
               {project.gallery.map((img) => (
                 <li key={img.url}>
                   <figure>
-                    <a href={img.url} className="block" target="_blank" rel="noopener noreferrer">
-                      <div className="relative aspect-[16/10] overflow-hidden rounded-screen border border-steel-light bg-steel-light">
-                        <Image
-                          src={img.url}
-                          alt={img.alt}
-                          fill
-                          sizes="(min-width: 768px) 50vw, 100vw"
-                          className="object-cover object-top"
-                        />
-                      </div>
-                      <span className="sr-only"> (open full size in a new tab)</span>
-                    </a>
-                    {img.alt && <figcaption className="mt-2 text-base text-slate">{img.alt}</figcaption>}
+                    <RevealImage className="overflow-hidden rounded-card border border-line">
+                      <a href={img.url} className="block" target="_blank" rel="noopener noreferrer">
+                        <div className="relative aspect-[16/10] bg-surface">
+                          <Image
+                            src={img.url}
+                            alt={img.alt}
+                            fill
+                            sizes="(min-width: 768px) 50vw, 100vw"
+                            className="object-cover object-top"
+                          />
+                        </div>
+                        <span className="sr-only"> (open full size in a new tab)</span>
+                      </a>
+                    </RevealImage>
+                    {img.alt && <figcaption className="mt-3 text-base text-muted">{img.alt}</figcaption>}
                   </figure>
                 </li>
               ))}
@@ -181,10 +196,10 @@ async function CaseStudy({ params }: { params: PageProps<"/work/[slug]">["params
         )}
 
         {next && (
-          <nav aria-label="Next project" className="container-page pb-16 md:pb-24">
-            <Link href={`/work/${next.slug}`} className="group block border-t-2 border-ink pt-6">
-              <span className="text-base font-semibold text-slate">Next project</span>
-              <span className="type-display mt-1 block text-4xl group-hover:underline group-hover:decoration-signal-deep group-hover:decoration-4 group-hover:underline-offset-8 md:text-5xl">
+          <nav aria-label="Next project" className="container-page pb-[var(--section)]">
+            <Link href={`/work/${next.slug}`} className="group block border-t border-line pt-8">
+              <span className="text-muted">Next project</span>
+              <span className="type-heading mt-2 block text-[clamp(2.25rem,1.6rem+2.6vw,3.75rem)] transition-colors duration-300 group-hover:text-accent">
                 {next.title}
               </span>
             </Link>

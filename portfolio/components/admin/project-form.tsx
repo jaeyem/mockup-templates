@@ -46,8 +46,10 @@ export function ProjectForm({ project }: { project?: Project }) {
       title: project?.title ?? "",
       slug: project?.slug ?? "",
       summary: project?.summary ?? "",
-      content: project?.content ?? "## The problem\n\n\n## What we built\n\n\n## Key features\n\n- \n\n## Results\n\n",
+      content: project?.content ?? "## The problem\n\n\n## The solution\n\n\n## Key features\n\n- \n\n## Results\n\n",
       category: (project?.category as FormValues["category"]) ?? "Website",
+      resultStat: project?.resultStat ?? "",
+      platform: project?.platform ?? "",
       techStack: project?.techStack.join(", ") ?? "",
       coverImage: project?.coverImage ?? "",
       gallery: project?.gallery ?? [],
@@ -135,6 +137,30 @@ export function ProjectForm({ project }: { project?: Project }) {
             className={adminInput}
           />
         </FieldShell>
+        <FieldShell
+          id="platform"
+          label="Platform"
+          hint="The main tool, like Next.js or Shopify"
+          error={err("platform")}
+        >
+          <input
+            {...register("platform")}
+            {...fieldAria("platform", { hasHint: true, error: err("platform") })}
+            className={adminInput}
+          />
+        </FieldShell>
+        <FieldShell
+          id="resultStat"
+          label="Result"
+          hint="One measured outcome, like 3× more bookings. Leave empty until you have one."
+          error={err("resultStat")}
+        >
+          <input
+            {...register("resultStat")}
+            {...fieldAria("resultStat", { hasHint: true, error: err("resultStat") })}
+            className={adminInput}
+          />
+        </FieldShell>
         <FieldShell id="liveUrl" label="Live site address" hint="Optional" error={err("liveUrl")}>
           <input
             {...register("liveUrl")}
@@ -158,13 +184,14 @@ export function ProjectForm({ project }: { project?: Project }) {
       <fieldset className="flex flex-wrap gap-x-8 gap-y-3">
         <legend className="mb-2 text-base font-semibold">Visibility</legend>
         <label className="flex items-center gap-2 text-base">
-          <input type="radio" value="draft" {...register("status")} className="size-4 accent-ink" /> Draft (hidden)
+          <input type="radio" value="draft" {...register("status")} className="size-4 accent-accent" /> Draft (hidden)
         </label>
         <label className="flex items-center gap-2 text-base">
-          <input type="radio" value="published" {...register("status")} className="size-4 accent-ink" /> Published
+          <input type="radio" value="published" {...register("status")} className="size-4 accent-accent" /> Published
         </label>
         <label className="flex items-center gap-2 text-base">
-          <input type="checkbox" {...register("isFeatured")} className="size-4 accent-ink" /> Feature on the home page
+          <input type="checkbox" {...register("isFeatured")} className="size-4 accent-accent" /> Feature on the home
+          page
         </label>
       </fieldset>
 
@@ -183,12 +210,12 @@ export function ProjectForm({ project }: { project?: Project }) {
 
       <fieldset>
         <legend className="text-base font-semibold">Gallery</legend>
-        <p className="text-sm text-slate">
+        <p className="text-sm text-muted">
           Screens shown on the case study. Describe each one for people who can&apos;t see it.
         </p>
         <ul className="mt-3 space-y-5">
           {gallery.fields.map((f, i) => (
-            <li key={f.id} className="rounded-control border border-steel-light bg-paper p-4">
+            <li key={f.id} className="rounded-field border border-line bg-surface p-4">
               <Controller
                 control={control}
                 name={`gallery.${i}.url`}
@@ -211,7 +238,7 @@ export function ProjectForm({ project }: { project?: Project }) {
                   type="button"
                   disabled={i === 0}
                   onClick={() => gallery.move(i, i - 1)}
-                  className="text-slate hover:text-ink disabled:opacity-40"
+                  className="text-muted hover:text-fg disabled:opacity-40"
                 >
                   Move up
                 </button>
@@ -225,7 +252,7 @@ export function ProjectForm({ project }: { project?: Project }) {
         <button
           type="button"
           onClick={() => gallery.append({ url: "", alt: "" })}
-          className="mt-3 rounded-control border-2 border-ink px-3 py-1.5 text-base font-semibold"
+          className="mt-3 rounded-field border-2 border-fg px-3 py-1.5 text-base font-semibold"
         >
           Add an image
         </button>
@@ -235,14 +262,14 @@ export function ProjectForm({ project }: { project?: Project }) {
         <div className="flex items-end justify-between gap-4">
           <label htmlFor="content" className="block text-base font-semibold">
             Case study
-            <span className="block text-sm font-normal text-slate">
+            <span className="block text-sm font-normal text-muted">
               Markdown: ## for headings, - for lists, **bold**.
             </span>
           </label>
           <div
             role="tablist"
             aria-label="Case study editor"
-            className="flex rounded-control border-2 border-ink text-sm font-semibold"
+            className="flex rounded-field border-2 border-fg text-sm font-semibold"
           >
             {(["write", "preview"] as const).map((t) => (
               <button
@@ -251,7 +278,7 @@ export function ProjectForm({ project }: { project?: Project }) {
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}
-                className={`px-3 py-1 capitalize ${tab === t ? "bg-ink text-paper" : ""}`}
+                className={`px-3 py-1 capitalize ${tab === t ? "bg-fg text-canvas" : ""}`}
               >
                 {t}
               </button>
@@ -262,8 +289,8 @@ export function ProjectForm({ project }: { project?: Project }) {
           {tab === "write" ? (
             <textarea {...register("content")} id="content" rows={18} className={`${adminInput} font-mono text-sm`} />
           ) : (
-            <div className="min-h-64 rounded-control border-2 border-steel-light bg-paper p-5 text-base">
-              {content.trim() ? <Markdown>{content}</Markdown> : <p className="text-slate">Nothing to preview yet.</p>}
+            <div className="min-h-64 rounded-field border-2 border-line bg-surface p-5 text-base">
+              {content.trim() ? <Markdown>{content}</Markdown> : <p className="text-muted">Nothing to preview yet.</p>}
             </div>
           )}
         </div>

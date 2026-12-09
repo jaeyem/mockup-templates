@@ -27,7 +27,7 @@ export function Footer() {
   const social = (Object.keys(site.social) as (keyof typeof site.social)[]).filter((k) => site.social[k]);
   return (
     <footer className="on-dark bg-ink text-paper">
-      <div className="container-page grid gap-10 py-12 md:grid-cols-12 md:py-16">
+      <div className="container-page grid gap-10 pt-12 pb-28 md:grid-cols-12 md:py-16">
         <div className="md:col-span-6">
           <Logo className="w-fit text-lg" />
           <p className="mt-3 max-w-sm text-base text-steel-light">

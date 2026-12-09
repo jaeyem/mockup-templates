@@ -6,11 +6,11 @@ import { templateName, thumbUrl, type SiteTemplate } from "@/lib/templates";
 /** A screen-shaped frame: a thin navy browser bar over the content. No shadow, no card box. */
 export function ScreenFrame({ children, className = "" }: { children: ReactNode; className?: string }) {
   return (
-    <div className={`overflow-hidden rounded-screen border-2 border-ink bg-ink ${className}`}>
+    <div className={`overflow-hidden rounded-screen border-2 border-frame bg-frame ${className}`}>
       <div className="flex gap-1.5 px-3 py-2" aria-hidden>
-        <span className="size-2 rounded-full bg-ink-soft" />
-        <span className="size-2 rounded-full bg-ink-soft" />
-        <span className="size-2 rounded-full bg-ink-soft" />
+        <span className="size-2 rounded-full bg-frame-dot" />
+        <span className="size-2 rounded-full bg-frame-dot" />
+        <span className="size-2 rounded-full bg-frame-dot" />
       </div>
       {children}
     </div>

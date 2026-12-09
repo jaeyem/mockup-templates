@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { duration, instant, spring } from "@/lib/motion";
 import { useState } from "react";
 import { FilterChips } from "@/components/site/filter-chips";
 import { TemplateCard } from "@/components/site/template-card";
@@ -13,7 +14,7 @@ export function TemplateGallery() {
   const reduce = useReducedMotion();
   const [active, setActive] = useState<string>(ALL);
   const visible = active === ALL ? siteTemplates : siteTemplates.filter((t) => t.trade === active);
-  const layoutTransition = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 380, damping: 36 };
+  const layoutTransition = reduce ? instant : spring;
 
   return (
     <LayoutGroup>
@@ -42,7 +43,7 @@ export function TemplateGallery() {
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
-              transition={reduce ? { duration: 0 } : { duration: 0.25, layout: layoutTransition }}
+              transition={reduce ? instant : { duration: duration.base, layout: layoutTransition }}
             >
               <TemplateCard template={t} headingLevel={2} />
             </motion.li>

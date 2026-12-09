@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { instant, spring } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 
 type Device = "desktop" | "phone";
@@ -49,7 +50,7 @@ function DesktopFrame({ src, title }: { src: string; title: string }) {
 export function TemplatePreview({ src, title }: { src: string; title: string }) {
   const [device, setDevice] = useState<Device>("desktop");
   const reduce = useReducedMotion();
-  const transition = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 380, damping: 36 };
+  const transition = reduce ? instant : spring;
 
   return (
     <div>
@@ -80,21 +81,21 @@ export function TemplatePreview({ src, title }: { src: string; title: string }) 
 
       <div className="mt-6 md:mt-8">
         {device === "desktop" ? (
-          <div className="overflow-hidden rounded-screen border-2 border-ink bg-ink max-md:hidden">
+          <div className="overflow-hidden rounded-screen border-2 border-frame bg-frame max-md:hidden">
             <div className="flex gap-1.5 px-3 py-2" aria-hidden>
-              <span className="size-2.5 rounded-full bg-ink-soft" />
-              <span className="size-2.5 rounded-full bg-ink-soft" />
-              <span className="size-2.5 rounded-full bg-ink-soft" />
+              <span className="size-2.5 rounded-full bg-frame-dot" />
+              <span className="size-2.5 rounded-full bg-frame-dot" />
+              <span className="size-2.5 rounded-full bg-frame-dot" />
             </div>
             <DesktopFrame src={src} title={title} />
           </div>
         ) : null}
         <div className={device === "phone" ? "block" : "md:hidden"}>
-          <div className="mx-auto w-full max-w-[24.5rem] rounded-[2.4rem] bg-ink p-2.5">
+          <div className="mx-auto w-full max-w-[24.5rem] rounded-[2.4rem] bg-frame p-2.5">
             <iframe
               src={src}
               title={title}
-              className="block h-[min(76dvh,50rem)] w-full rounded-[1.9rem] bg-paper"
+              className="block h-[min(76dvh,50rem)] w-full rounded-[1.9rem] bg-white"
               {...(device === "desktop" ? { loading: "lazy" as const } : {})}
             />
           </div>

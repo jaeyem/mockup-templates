@@ -4,13 +4,13 @@ import type { ComponentProps, ReactNode } from "react";
 type Variant = "primary" | "dark" | "light";
 
 const faces: Record<Variant, string> = {
-  primary: "bg-signal text-ink",
+  primary: "bg-signal text-navy",
   dark: "bg-ink text-paper",
   light: "bg-paper text-ink",
 };
 
 const bases: Record<Variant, string> = {
-  primary: "bg-ink",
+  primary: "bg-ink dark:bg-signal-deep",
   dark: "bg-ink-soft",
   light: "bg-ink",
 };

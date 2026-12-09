@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { duration, instant, spring } from "@/lib/motion";
 import { useMemo, useState } from "react";
 import { FilterChips } from "@/components/site/filter-chips";
 import { ProjectCard } from "@/components/site/project-card";
@@ -30,7 +31,7 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
     );
   }
 
-  const layoutTransition = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 380, damping: 36 };
+  const layoutTransition = reduce ? instant : spring;
 
   return (
     <LayoutGroup>
@@ -61,7 +62,7 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
               initial={{ opacity: 0, scale: 0.97 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
-              transition={reduce ? { duration: 0 } : { duration: 0.25, layout: layoutTransition }}
+              transition={reduce ? instant : { duration: duration.base, layout: layoutTransition }}
             >
               <ProjectCard project={project} headingLevel={2} />
             </motion.li>

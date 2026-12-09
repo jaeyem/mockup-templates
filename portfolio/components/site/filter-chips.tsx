@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { instant, spring } from "@/lib/motion";
 
 /** A row of toggle buttons for filtering a grid. The selected pill slides between options. */
 export function FilterChips({
@@ -18,7 +19,7 @@ export function FilterChips({
   pillId: string;
 }) {
   const reduce = useReducedMotion();
-  const transition = reduce ? { duration: 0 } : { type: "spring" as const, stiffness: 380, damping: 36 };
+  const transition = reduce ? instant : spring;
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map(({ value, count }) => {

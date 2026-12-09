@@ -22,6 +22,11 @@
   /* Go green: "Live" and success only. */
   --color-awning: #0a7a44;
   --color-danger: #b42318;
+  /* Fixed navy: text on orange and the selection, the same in both themes. */
+  --color-navy: #0a1230;
+  /* Device frames around screenshots and previews. */
+  --color-frame: #0a1230;
+  --color-frame-dot: #1c2650;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
 
@@ -42,13 +47,63 @@
   --ease-out-quick: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* `dark:` follows the resolved theme on <html>, set before paint by the script in app/layout.tsx. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   color-scheme: light;
   --page-gutter: clamp(1.25rem, 4vw, 2.5rem);
 }
 
+/*
+ * Night shift: the van after dark. The page drops to a deep navy, text turns to
+ * a cool white, and the same orange still means "press this". Tuned, not inverted.
+ */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #eceff7;
+  --color-ink-soft: #c6ccdc;
+  --color-daylight: #090e1f;
+  --color-paper: #090e1f;
+  --color-concrete: #121a33;
+  --color-fleet: #1b38c8;
+  --color-fleet-deep: #142ca3;
+  --color-signal-deep: #d94a0b;
+  --color-steel: #8a93a8;
+  --color-steel-light: #2a3354;
+  --color-slate: #aab2c5;
+  --color-awning: #3ecb85;
+  --color-danger: #ff8a78;
+  --color-frame: #222b4e;
+  --color-frame-dot: #3a4470;
+}
+
+/*
+ * Inside blue and navy bands, and on mock client screens, keep the light-theme
+ * values the components were designed with.
+ */
+[data-theme="dark"] :where(.on-dark, .keep-light) {
+  color-scheme: light;
+  --color-ink: #0a1230;
+  --color-ink-soft: #1c2650;
+  --color-daylight: #ffffff;
+  --color-paper: #ffffff;
+  --color-concrete: #eceef1;
+  --color-steel: #858d9b;
+  --color-steel-light: #dcdfe4;
+  --color-slate: #4b5262;
+  --color-awning: #0a7a44;
+  --color-danger: #b42318;
+}
+/* Navy bands sit a step above the night page so they still read as bands. */
+[data-theme="dark"] .on-dark {
+  --color-ink: #151d42;
+  --color-ink-soft: #242e5c;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--color-steel) var(--color-concrete);
 }
 
 body {
@@ -113,7 +168,7 @@ html.lenis body {
 
 ::selection {
   background: var(--color-signal);
-  color: var(--color-ink);
+  color: var(--color-navy);
 }
 
 /* Case-study prose */

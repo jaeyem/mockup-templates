@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Logo } from "@/components/site/logo";
+import { ThemeToggle } from "@/components/site/theme-toggle";
 import { ButtonLink } from "@/components/ui/button";
+import { duration, easeOut, instant, spring } from "@/lib/motion";
 
 const nav = [
   { href: "/templates", label: "Templates" },
@@ -32,6 +34,15 @@ export function Header() {
     setOpen(false);
   }
 
+  // Past the first few pixels the bar turns to frosted glass.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -40,7 +51,13 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-steel-light bg-daylight">
+    <header className="sticky top-0 z-40 border-b border-steel-light">
+      {/* Two layers so only opacity animates: frosted glass underneath, solid on top until scrolled. */}
+      <div aria-hidden className="absolute inset-0 -z-10 bg-daylight/75 backdrop-blur-md backdrop-saturate-150" />
+      <div
+        aria-hidden
+        className={`absolute inset-0 -z-10 bg-daylight transition-opacity duration-300 ${scrolled ? "opacity-0" : "opacity-100"}`}
+      />
       <div className="container-page flex h-16 items-center justify-between gap-6 md:h-[4.5rem]">
         <Logo className="text-[0.95rem] md:text-base" />
 
@@ -56,27 +73,43 @@ export function Header() {
                     className="group relative py-1 text-base font-semibold"
                   >
                     {item.label}
-                    <span
-                      aria-hidden
-                      className={`absolute inset-x-0 -bottom-0.5 h-0.5 origin-left bg-ink transition-transform duration-200 ${active ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"}`}
-                    />
+                    {active ? (
+                      // One indicator, shared by every link, so it slides to the new page.
+                      <motion.span
+                        layoutId="nav-indicator"
+                        aria-hidden
+                        className="absolute inset-x-0 -bottom-0.5 h-0.5 bg-ink"
+                        transition={reduce ? instant : spring}
+                      />
+                    ) : (
+                      <span
+                        aria-hidden
+                        className="absolute inset-x-0 -bottom-0.5 h-0.5 origin-left scale-x-0 bg-steel transition-transform duration-200 group-hover:scale-x-100"
+                      />
+                    )}
                   </Link>
                 </li>
               );
             })}
           </ul>
-          <ButtonLink href="/contact">Get a free quote</ButtonLink>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <ButtonLink href="/contact">Get a free quote</ButtonLink>
+          </div>
         </nav>
 
-        <button
-          type="button"
-          className="-mr-2 rounded-control px-3 py-2 text-base font-semibold md:hidden"
-          aria-expanded={open}
-          aria-controls={menuId}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? "Close" : "Menu"}
-        </button>
+        <div className="-mr-2 flex items-center gap-1 md:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="rounded-control px-3 py-2 text-base font-semibold"
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -88,7 +121,7 @@ export function Header() {
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: duration.fast, ease: easeOut }}
           >
             <ul className="container-page flex flex-col py-3">
               {nav.map((item) => (

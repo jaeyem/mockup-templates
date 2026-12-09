@@ -371,11 +371,11 @@ function SuccessMark({ reduce }: { reduce: boolean }) {
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: "spring", stiffness: 420, damping: 20 }}
     >
-      <circle cx="24" cy="24" r="24" fill="#0a7a44" />
+      <circle cx="24" cy="24" r="24" className="fill-awning" />
       <motion.path
         d="M14 25l7 7 13-15"
         fill="none"
-        stroke="#fff"
+        className="stroke-paper"
         strokeWidth="4"
         strokeLinecap="round"
         strokeLinejoin="round"

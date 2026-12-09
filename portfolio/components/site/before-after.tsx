@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { motion, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
@@ -115,10 +116,10 @@ function Caption({
 function Phone({ children, screenClassName = "" }: { children: ReactNode; screenClassName?: string }) {
   return (
     <div
-      className={`mx-auto max-w-[19rem] rounded-[2.2rem] bg-ink p-2.5 ${screenClassName ? "w-fit md:w-full" : "w-full"}`}
+      className={`mx-auto max-w-[19rem] rounded-[2.2rem] bg-frame p-2.5 ${screenClassName ? "w-fit md:w-full" : "w-full"}`}
     >
       <div
-        className={`relative aspect-[9/16.5] overflow-hidden rounded-[1.7rem] bg-paper ${screenClassName}`}
+        className={`keep-light relative aspect-[9/16.5] overflow-hidden rounded-[1.7rem] bg-paper text-ink ${screenClassName}`}
         aria-hidden
       >
         {children}
@@ -130,10 +131,7 @@ function Phone({ children, screenClassName = "" }: { children: ReactNode; screen
 function SearchBar() {
   return (
     <div className="flex items-center gap-2 rounded-full border border-steel-light px-3 py-2 text-[0.8rem] text-slate">
-      <svg viewBox="0 0 20 20" className="size-3.5 fill-none stroke-current stroke-2" aria-hidden>
-        <circle cx="8.5" cy="8.5" r="5.5" />
-        <path d="M13 13l4 4" strokeLinecap="round" />
-      </svg>
+      <Search aria-hidden strokeWidth={2.5} className="size-3.5" />
       plumber near me
     </div>
   );

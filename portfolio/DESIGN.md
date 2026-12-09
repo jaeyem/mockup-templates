@@ -37,6 +37,26 @@ bakery in the hero. Everything here is either full strength or neutral. There ar
 
 Orange is never used for text on white (3.1:1). Focus rings are navy on light backgrounds and white on blue and navy.
 
+### Night shift (dark theme)
+
+The van after dark, tuned rather than inverted. It follows the device setting until the visitor uses the toggle in the
+header, which remembers the choice. A small script in `app/layout.tsx` sets the theme before first paint, so there is
+no flash.
+
+| Name           | Hex       | Role                                                                                |
+| -------------- | --------- | ----------------------------------------------------------------------------------- |
+| Night page     | `#090E1F` | Page. Deep navy, not black                                                          |
+| Night concrete | `#121A33` | Alternate sections                                                                  |
+| Band navy      | `#151D42` | Footer, final CTA, admin sidebar: a step above the page so they still read as bands |
+| Cool white     | `#ECEFF7` | Text. 17:1 on the page                                                              |
+| Night steel    | `#AAB2C5` | Secondary text. 8:1 on night concrete                                               |
+| Fleet blue     | `#1B38C8` | Hero panel, pulled down a step so it doesn't glare                                  |
+| Go green       | `#3ECB85` | "Live" and success, lifted for the dark page                                        |
+
+Orange stays the same, and text on orange stays navy in both themes. Blue and navy bands and the mock client screens
+(the phones in the before/after, template previews) keep their light-theme colors: a client's website looks the same
+whatever theme you browse ours in.
+
 ## Type
 
 One family: **Archivo** (variable width), so the lettering can be pulled narrow like van vinyl.
@@ -132,6 +152,33 @@ contradicted "screens in thin navy frames, no shadows". The frames now sit flat 
 | `/services`           | 100         | 100           | 100            | 100 |
 | `/about`              | 100         | 100           | 100            | 100 |
 | `/contact`            | 100         | 100           | 100            | 100 |
+
+### Checked against the original brief
+
+These were in the brief and missing from the first two versions. They're now in:
+
+| Brief asked for                                            | Now                                                                                  |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Dark mode with its own palette, toggleable, follows system | Night shift palette above; toggle in the header on every screen size                 |
+| Frosted-glass header on scroll                             | Solid at the top, frosted once you scroll. Only the opacity of a layer animates      |
+| Active-page indicator that animates between links          | One shared underline (`layoutId`) that slides to the new page                        |
+| Sticky "Get a quote" button on mobile                      | Appears after the hero, within thumb reach; hidden on the contact page               |
+| One icon set                                               | Lucide, stroke 2.25–2.5. The logo, stripe and hero illustration stay custom drawings |
+| Shared motion tokens                                       | `lib/motion.ts` (durations, ease-out, spring), matching the CSS easing variables     |
+| Branded scrollbar, Apple touch icon                        | Scrollbar in steel on concrete; `app/apple-icon.tsx`                                 |
+
+Where the build departs from the brief on purpose:
+
+- **Blueprint concept and personal branding:** replaced at your request by the StudioVertix fleet-livery identity.
+  The JSON-LD is `ProfessionalService` only, since there is no longer a person to describe.
+- **shadcn/ui (Radix):** not used. The site has no dialogs, dropdowns or custom selects; the menu, filters and form
+  use native elements, which are accessible without a component library. Add Radix if one of those comes along.
+- **Cloudflare Turnstile:** the brief allowed "Turnstile or a honeypot". The form uses a honeypot, a minimum fill
+  time and rate limiting, which avoids a third-party widget on the page.
+
+Dark-theme screenshots: `home-1280-dark.png`, `home-360-dark.png`, `services-1280-dark.png`, `contact-360-dark.png`,
+`template-preview-1280-dark.png`, `mobile-quote-bar-360-dark.png`, `header-frosted-1280-dark.png`. axe found no
+WCAG A/AA violations on any page in either theme at 360 and 1280px.
 
 ### Still worth doing
 

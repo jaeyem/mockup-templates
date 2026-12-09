@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { Service } from "@/lib/db/schema";
 import { formatPrice } from "@/lib/site";
 
@@ -53,13 +54,7 @@ export function PriceBoard({
             <ul className="mt-4 grid gap-x-8 gap-y-1.5 text-base sm:grid-cols-2">
               {s.features.map((f) => (
                 <li key={f} className="flex gap-2.5">
-                  <svg
-                    viewBox="0 0 16 16"
-                    className="mt-1 size-4 shrink-0 fill-none stroke-awning stroke-[2.5]"
-                    aria-hidden
-                  >
-                    <path d="M3 8.5l3 3 7-7" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
+                  <Check aria-hidden strokeWidth={2.5} className="mt-1 size-4 shrink-0 text-awning" />
                   {f}
                 </li>
               ))}

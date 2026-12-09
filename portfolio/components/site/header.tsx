@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { Logo } from "@/components/site/logo";
 import { ButtonLink } from "@/components/ui/button";
-import { site } from "@/lib/site";
 
 const nav = [
+  { href: "/templates", label: "Templates" },
   { href: "/work", label: "Work" },
   { href: "/services", label: "Services" },
   { href: "/about", label: "About" },
@@ -41,9 +42,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-steel-light bg-daylight">
       <div className="container-page flex h-16 items-center justify-between gap-6 md:h-[4.5rem]">
-        <Link href="/" className="type-heading text-xl" aria-label={`${site.name}, home`}>
-          {site.name}
-        </Link>
+        <Logo className="text-[0.95rem] md:text-base" />
 
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
           <ul className="flex items-center gap-7">

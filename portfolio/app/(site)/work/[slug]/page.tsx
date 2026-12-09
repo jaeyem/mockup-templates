@@ -41,7 +41,7 @@ export default function CaseStudyPage({ params }: PageProps<"/work/[slug]">) {
       </Suspense>
       <FinalCta
         heading="Want something like this?"
-        text="Tell me what your business needs. I'll reply with a clear price and timeline, free and with no obligation."
+        text="Tell us what your business needs. We'll reply with a clear price and timeline, free and with no obligation."
       />
     </PageTransition>
   );
@@ -76,7 +76,7 @@ async function CaseStudy({ params }: { params: PageProps<"/work/[slug]">["params
           name: project.title,
           description: project.summary,
           url: `${site.url}/work/${project.slug}`,
-          creator: { "@type": "Person", name: site.name, url: site.url },
+          creator: { "@type": "Organization", "@id": `${site.url}/#business`, name: site.name, url: site.url },
           ...(project.coverImage ? { image: new URL(project.coverImage, site.url).toString() } : {}),
           keywords: project.techStack.join(", "),
         }}

@@ -17,7 +17,7 @@ export default function NotFound() {
       </p>
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
         <ButtonLink href="/">Go to the home page</ButtonLink>
-        <TextLink href="/work">See my work</TextLink>
+        <TextLink href="/templates">Browse the designs</TextLink>
       </div>
     </main>
   );

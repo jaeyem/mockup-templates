@@ -29,7 +29,18 @@ const nextConfig: NextConfig = {
     },
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      // Template previews are shown inside our own preview page, so they may be framed by this site only.
+      // Later rules win for the same header.
+      {
+        source: "/previews/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
+    ];
   },
   turbopack: {
     rules: {

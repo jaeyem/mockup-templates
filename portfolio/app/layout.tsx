@@ -8,6 +8,8 @@ import "./globals.css";
 const archivo = Archivo({
   subsets: ["latin"],
   axes: ["wdth"],
+  // Italic is the display lettering; upright is everything else.
+  style: ["normal", "italic"],
   variable: "--font-archivo",
   display: "swap",
 });
@@ -15,7 +17,7 @@ const archivo = Archivo({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name}: websites and web apps for businesses`,
+    default: `${site.name}: websites for local businesses`,
     template: `%s | ${site.name}`,
   },
   description: site.description,
@@ -30,7 +32,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#14213d",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

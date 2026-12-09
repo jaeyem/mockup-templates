@@ -7,6 +7,7 @@ import { useForm, type FieldError } from "react-hook-form";
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { submitInquiry } from "@/lib/actions/contact";
+import Link from "next/link";
 import { budgetRanges, businessTypes, needsOptions, timelines } from "@/lib/site";
 import { inquirySchema, type InquiryInput } from "@/lib/validation";
 
@@ -15,7 +16,10 @@ type FormInput = z.input<typeof inquirySchema>;
 const inputClass =
   "w-full rounded-control border-2 border-steel bg-paper px-3.5 py-3 text-base text-ink placeholder:text-slate/70 transition-colors hover:border-slate focus-visible:border-ink aria-[invalid=true]:border-danger";
 
-export function ContactForm() {
+const DESIGN_NEED = "One of your ready-made designs" satisfies (typeof needsOptions)[number];
+
+/** `template` comes from "Use this design" on a template page: that design is pre-selected and named in the message. */
+export function ContactForm({ template }: { template?: { slug: string; name: string } }) {
   const reduce = useReducedMotion();
   const [pending, startTransition] = useTransition();
   const [serverMessage, setServerMessage] = useState<string | null>(null);
@@ -36,8 +40,8 @@ export function ContactForm() {
       businessName: "",
       email: "",
       phone: "",
-      needs: [],
-      message: "",
+      needs: template ? [DESIGN_NEED] : [],
+      message: template ? `I'd like to use ${template.name}.` : "",
       website: "",
       startedAt: 0,
     },
@@ -105,7 +109,7 @@ export function ContactForm() {
             Message sent
           </h2>
           <p className="measure mt-3">
-            Thanks, {sentTo.name}. I&apos;ll reply to <strong>{sentTo.email}</strong>, usually within one business day.
+            Thanks, {sentTo.name}. We&apos;ll reply to <strong>{sentTo.email}</strong>, usually within one business day.
             A confirmation is on its way to your inbox.
           </p>
         </motion.div>
@@ -119,6 +123,14 @@ export function ContactForm() {
           className="space-y-7"
           aria-describedby={serverMessage ? "form-error" : undefined}
         >
+          {template && (
+            <p className="rounded-control border-l-4 border-signal bg-concrete px-4 py-3 text-base">
+              Design: <strong>{template.name}</strong>.{" "}
+              <Link href={`/templates/${template.slug}`} className="font-semibold underline underline-offset-4">
+                See it again
+              </Link>
+            </p>
+          )}
           <div className="grid gap-6 sm:grid-cols-2">
             <Field label="Your name" error={errors.name}>
               {(p) => <input {...p} {...register("name")} autoComplete="name" className={inputClass} />}
@@ -190,7 +202,7 @@ export function ContactForm() {
           </ChoiceGroup>
 
           <Field
-            label="Tell me about your business"
+            label="Tell us about your business"
             hint="What you sell, who your customers are, and what you'd like them to be able to do online."
             error={errors.message}
           >
@@ -359,7 +371,7 @@ function SuccessMark({ reduce }: { reduce: boolean }) {
       animate={{ scale: 1, opacity: 1 }}
       transition={{ type: "spring", stiffness: 420, damping: 20 }}
     >
-      <circle cx="24" cy="24" r="24" fill="#17795e" />
+      <circle cx="24" cy="24" r="24" fill="#0a7a44" />
       <motion.path
         d="M14 25l7 7 13-15"
         fill="none"

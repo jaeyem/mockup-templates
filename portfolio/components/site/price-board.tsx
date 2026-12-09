@@ -18,7 +18,7 @@ export function PriceBoard({
   if (services.length === 0) {
     return (
       <p className="text-slate">
-        Services will be listed here soon. For now, tell me what you need and I&apos;ll quote it.
+        Services will be listed here soon. For now, tell us what you need and we&apos;ll quote it.
       </p>
     );
   }

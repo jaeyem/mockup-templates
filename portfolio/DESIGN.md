@@ -1,147 +1,140 @@
-# Design plan: Kennely Ray Bucang, websites for businesses
+# Design plan: StudioVertix
 
 ## Subject, audience, job
 
-- **Subject:** a developer who takes a business from "no website" to "open online".
-- **Audience:** owners of cafés, shops, clinics and trades. Not technical, often on a phone, deciding on trust.
-- **Job:** turn a visit into a quote request.
+- **Subject:** StudioVertix, a small web studio that gets local businesses their first website. Most of them are
+  trades and home services: plumbers, roofers, electricians, HVAC, cleaners, landscapers, mechanics. Clients either
+  start from one of 14 ready-made designs (the `templates/` folder) or have a site built around how they work.
+- **Audience:** owner-operators. Not technical, usually reading on a phone between jobs, wary of agencies.
+- **Job:** get them to pick a design or ask for a quote.
 
-## The idea: the roll-up shutter
+## The idea: fleet livery
 
-Every shop on a main street has a roll-up shutter. Shutter down means closed. Shutter up means open for business.
-A business without a website is closed to everyone searching online. The hero shows exactly that: a browser
-window with its shutter down and a taped note ("Sorry, we're not online yet"). On load, the shutter rolls up and the
-business's site is behind it, with a status that flips from "Not online" to "Live".
+A trade business already advertises on the side of its van: one strong color panel, a stripe, and heavy slanted
+lettering you can read from across the street. StudioVertix's site is lettered like a van. The vertex in the name is
+the point where the livery stripe bends upward. It's the logo, and it's the one decorative device on the site (the
+hero stripe).
+
+The hero keeps the roll-up shutter from the first version, now a garage door over a plumber's site: the door rolls
+up and the status flips from "Not online" to "Live". It's still the one orchestrated moment.
+
+### Why the revamp
+
+The first version read as pastel: a blue-grey page tint, pale pink, lavender and sky-blue project covers, and a cream
+bakery in the hero. Everything here is either full strength or neutral. There are no tints.
 
 ## Color
 
-| Name             | Hex       | Role                                                                   |
-| ---------------- | --------- | ---------------------------------------------------------------------- |
-| Night ink        | `#14213D` | Text, dark bands, the browser frame                                    |
-| Daylight         | `#F5F7FA` | Page background (cool, not cream)                                      |
-| Open-sign yellow | `#FFC425` | Actions only: "Get a free quote" and the open state. Never decoration. |
-| Galvanized       | `#AEB7C2` | The shutter, rules, borders                                            |
-| Slate            | `#4A5568` | Secondary text (7.1:1 on Daylight)                                     |
-| Awning green     | `#17795E` | "Live", success states (5.4:1 with white)                              |
+| Name          | Hex       | Role                                                                 |
+| ------------- | --------- | -------------------------------------------------------------------- |
+| Fleet blue    | `#1D3FD8` | The van panel: hero field and logo. White text on it is 7.6:1        |
+| Hi-vis orange | `#FF5B14` | Actions only (buttons) and the hero stripe. Navy text on it is 5.9:1 |
+| Night navy    | `#0A1230` | Text, dark bands, footer, screen frames. 18.4:1 on white             |
+| White         | `#FFFFFF` | Page                                                                 |
+| Concrete      | `#ECEEF1` | Alternate sections, borders. A neutral grey with no blue in it       |
+| Steel         | `#4B5262` | Secondary text. 7.8:1 on white, 6.7:1 on concrete                    |
+| Go green      | `#0A7A44` | "Live" and success only                                              |
 
-Ink on yellow is 11.8:1, so every yellow button is readable.
+Orange is never used for text on white (3.1:1). Focus rings are navy on light backgrounds and white on blue and navy.
 
 ## Type
 
-One family, **Archivo** (variable: weight 100–900, width 62–125), used for both headlines and body, split by its width axis.
+One family: **Archivo** (variable width), so the lettering can be pulled narrow like van vinyl.
 
-- **Display:** width 72, weight 800, line-height 0.95, sentence case. Reads like the lettering on a shopfront sign,
-  big enough to read at arm's length on a phone.
-- **Body:** width 100, weight 400, 1.125rem / 1.6. Line length is capped at 68ch.
-- **UI** (buttons, labels, tags): width 100, weight 600.
-- **Scale:** major third (1.25): 0.875, 1, 1.125, 1.406, 1.758, 2.197, 2.747, 3.433rem, with the hero headline
-  set by `clamp()` up to 6rem.
+| Role    | Setting                                  | Why                                                 |
+| ------- | ---------------------------------------- | --------------------------------------------------- |
+| Display | Italic, width 62, weight 900, leading .9 | Van lettering: slanted, heavy, readable at a glance |
+| Heading | Upright, width 80, weight 800            | Section and card titles                             |
+| Body    | Width 100, weight 400, 18px, leading 1.6 | Plain and calm under loud headlines                 |
 
-No monospace, no all-caps labels.
+Scale: major third (1.25). Body lines stay under 68 characters.
 
 ## Layout
 
-Everything is left-aligned on a 12-column grid, 1200px max. Corner radius tells you what something is: 6px on
-controls, 14px on device and browser frames (they are screens), 0 on bands.
+```
+┌ header (white) ─ [◤ StudioVertix]      Templates  Work  Services  About  [Get a quote] ┐
+├──────────────────────────── FLEET BLUE ────────────────────────────────────────────────┤
+│ YOUR BUSINESS,                    ┌ browser ─────────────────────┐                     │
+│ OPEN ONLINE.   (slanted)          │ garage door rolls up on       │                     │
+│ What we do, in two lines.         │ Reyes Plumbing → "Live"       │                     │
+│ [Get a free quote]  Browse designs└───────────────────────────────┘                     │
+│ ═════════ orange stripe climbs to a vertex behind the browser ═════════                 │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ What a customer sees (sticky phone, scroll swaps "no website" for "with a website")   │
+├── concrete ────────────────────────────────────────────────────────────────────────────┤
+│ Start from a ready-made design     [screen] [screen] [screen] [screen]                 │
+├────────────────────────────────────────────────────────────────────────────────────────┤
+│ Recent work (7/5 asymmetric grid) · Pricing price board · How it works 1→4             │
+├── navy ────────────────────────────────────────────────────────────────────────────────┤
+│ Let's get your business online.                                   [Get a free quote]   │
+└ footer (navy) ─────────────────────────────────────────────────────────────────────────┘
+```
 
-```
-┌──────────────────────────────────────────────────────────────────┐
-│ Kennely Ray Bucang         Work  Services  About  [Get a free quote]│
-├──────────────────────────────┬───────────────────────────────────┤
-│ Your business,               │ ┌─ rosasbakery.com ──── ● Live ─┐ │
-│ open online.                 │ │▓▓▓▓▓▓▓▓▓▓ shutter ▓▓▓▓▓▓▓▓▓▓▓▓│ │
-│ (condensed, very large)      │ │▓▓▓▓ "not online yet" note ▓▓▓│ │
-│ Plain sentence about who     │ │ ...rolls up to reveal the     │ │
-│ it's for.                    │ │ bakery's menu + order button  │ │
-│ [Get a free quote] See my work│ └──────────────────────────────┘ │
-├──────────────────────────────┴───────────────────────────────────┤
-│ What customers find today → what they find after (scroll-linked) │
-│  [phone: "no website, hours unknown"]  ⇢  [phone: menu, order]   │
-├──────────────────────────────────────────────────────────────────┤
-│ Recent work                                                      │
-│ ┌───────────── large project ─────────┐ ┌──── project ────────┐  │
-│ │                                     │ ├──── project ────────┤  │
-│ └─────────────────────────────────────┘ └─────────────────────┘  │
-├──────────────────────────────────────────────────────────────────┤
-│ What I build (a price board, like a menu over a counter)         │
-│ Business website ............................ from $X   2–3 wks │
-│ Online booking .............................. from $X   3–4 wks │
-├──────────────────────────────────────────────────────────────────┤
-│ How it works   1 ─────── 2 ─────── 3 ─────── 4  (a real sequence) │
-├──────────────────────────────────────────────────────────────────┤
-│ What clients say (hidden until real testimonials exist)          │
-├──────────────────────────────────────────────────────────────────┤
-│ █ Night-ink band: "Let's get your business online." [Get a quote]│
-└──────────────────────────────────────────────────────────────────┘
-```
+Content is left-aligned throughout. Corners are tight (4px controls, 8px screens): signage has hard edges.
+
+## Pages
+
+- **Home, Work, case study, Services, About, Contact** as before, rebranded and restyled.
+- **Templates** (`/templates`): the 14 ready-made designs, filterable by trade. Each opens a preview page
+  (`/templates/[slug]`) with the live design in a desktop or phone frame and a "Use this design" button that starts a
+  quote with that design filled in.
 
 ## Principles
 
-1. **Open the shutter once.** The roll-up is the page's one orchestrated motion. Nothing else moves unless the
-   visitor does something, or scroll is explaining the before and after.
-2. **Show the shop, not the code.** Lead with screenshots and what changed for the business. Technical words only
-   appear in a case study's "Built with" list.
-3. **Signage clarity.** Yellow means "this is the thing to press". One primary action per screen, written as exactly
-   what happens.
+1. **Letter it like a van.** Big, slanted, readable in a second. Then get out of the way.
+2. **Orange means "press this".** Buttons and the one stripe. Nothing else is orange.
+3. **Show them their own world.** Search results for "plumber near me", a call button, real templates for their trade.
+   Technical words only appear in a case study's "Built with" list.
 
 ## Review against generic defaults (what changed)
 
-| First instinct                                                              | Why it's a default           | Revised to                                                         |
-| --------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------ |
-| Big headline + gradient wash + "50+ projects" stat row                      | The stock hero               | The shutter browser: the subject's own before/after, no stats      |
-| Services as three identical rounded cards with check lists and soft shadows | SaaS card kit                | A price board with dotted leaders, read like a menu over a counter |
-| "SERVICES", "OUR PROCESS" eyebrows over every heading                       | Template chrome              | Removed. Headings say what the section is, in sentence case        |
-| Numbered markers on services and features                                   | Numbering without a sequence | Numbers only on "How it works", which really is a sequence         |
-| "→" after every button label                                                | Template chrome              | Labels say what happens; no arrows                                 |
-| Monospace tech tags                                                         | Template chrome              | Tags set in Archivo at width 100, weight 600                       |
-| Fade-up on every section as it scrolls in                                   | Scattered motion             | One load sequence, plus a single scroll-linked before/after        |
-| Yellow used for highlights and underlines                                   | Accent creep                 | Yellow is reserved for actions and the open state                  |
+| First instinct                                           | Why it's a default                                                | Revised to                                                                       |
+| -------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Navy and orange with a photo hero and a gradient overlay | It's how most contractor sites look, including half our templates | A flat blue van panel, slanted lettering and one stripe. No photos, no gradients |
+| Template gallery as rounded cards with shadows           | SaaS card kit                                                     | Screens in thin navy frames, captions underneath, no boxes or shadows            |
+| Pastel tints for variety between sections                | What made v1 feel soft                                            | White, concrete and navy only. Color comes from blue, orange and the work        |
+| "TEMPLATES", "PRICING" eyebrows over headings            | Template chrome                                                   | None. Headings say what the section is, in sentence case                         |
+| Numbered markers on templates and services               | Numbering without a sequence                                      | Numbers only on "How it works"                                                   |
+| "→" after links                                          | Template chrome                                                   | Labels say what happens; no arrows                                               |
+| Fade-up on every section                                 | Scattered motion                                                  | One load sequence, one scroll-linked before/after                                |
 
 ## Self-critique (after the build)
 
 Screenshots are in [docs/screenshots](docs/screenshots). The hero sequence is `hero-150ms.png` through
-`hero-2400ms.png`; every page at 360, 768, 1280 and 1920 is in `home-all-widths.png` and the other files.
+`hero-2400ms.png`.
 
 ### Removed accessory
 
-**The staggered reveal of the bakery site inside the hero.** The first build rolled the shutter up and then faded in
-the bakery's headline, button and menu one after another. In frame-by-frame captures the shutter cleared an
-_empty_ shop for about half a second, which is the opposite of the story ("the site was there, it just wasn't
-open"). It was also a second orchestrated moment competing with the first. Now the bakery site sits fully built
-behind the shutter, and the only motion is the roll-up and the status chip flipping to "Live".
+**Drop shadows on the hero browser and the before/after phones.** They came over from the first version. On the flat
+blue panel they made the browser look like a floating card, which is the SaaS look this plan rejects, and they
+contradicted "screens in thin navy frames, no shadows". The frames now sit flat on the color, like vinyl on a van door.
 
-### What I changed after reviewing screenshots and tests
+### What I changed after reviewing screenshots
 
-| Found                                                                                                                        | Fix                                                                                                  |
-| ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| The before/after crossfade showed both phones half-transparent at mid-scroll: muddy, and it read as a glitch                 | A handoff: "before" finishes leaving before "after" starts arriving, with a short empty beat between |
-| On a 360px phone the sticky before/after panel was taller than the screen, so the "after" phone was cut off                  | The phone's screen is sized from the viewport height on small screens, with smaller type inside      |
-| Keyboard focus on project cards outlined only the small "View project" link                                                  | The whole card gets a focus ring when anything inside it has keyboard focus                          |
-| Clicking a project card showed a blank frame before the case study, because the page read its URL outside a loading boundary | Case-study content moved inside `Suspense` with a skeleton; card links prefetch the page             |
-| The contact form moved focus to the "What do you need" checkboxes first, not the first empty field from the top              | Errors now focus the first invalid field in reading order                                            |
-| The "Live" chip stretched to the width of "Not online"                                                                       | Each chip keeps its own width and aligns right                                                       |
-| Services page skipped a heading level (accessibility 98)                                                                     | The price board takes a heading level from its page                                                  |
-| Best practices 96: Vercel Analytics scripts returned 404 outside Vercel                                                      | They load only when deployed on Vercel                                                               |
-| Admin pages failed the build under Cache Components (session reads during prerender)                                         | Admin pages render per request and read the session inside `Suspense`                                |
+| Found                                                                                                                                              | Fix                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Display type at width 68 didn't read as condensed lettering, and the headline wrapped to four lines, pushing the button below the fold at 1280×800 | Width 62 (Archivo's narrowest) and a smaller maximum size: three lines, button above the fold |
+| The tablet hero (768px) squeezed the browser into half the width, cramping its text                                                                | The hero stacks until 1024px, and the stripe switches shape at the same breakpoint            |
+| The desktop template preview was only ~1,120px wide, so templates showed their tablet layout (hamburger menu)                                      | The preview renders at 1440px and scales down to fit, so it shows the real desktop layout     |
+| The prefilled quote message read "the Plumbing, design 2 design"                                                                                   | "I'd like to use Plumbing, design 2."                                                         |
+| The "Live" green on white was 4.4:1                                                                                                                | Darkened to 5.4:1                                                                             |
+| Orange focus rings would vanish on the blue panel (2.4:1)                                                                                          | Focus rings are white on blue and navy                                                        |
 
 ### Lighthouse (mobile, production build, local)
 
-| Page            | Performance | Accessibility | Best practices | SEO |
-| --------------- | ----------- | ------------- | -------------- | --- |
-| `/`             | 100         | 100           | 100            | 100 |
-| `/work`         | 99          | 100           | 100            | 100 |
-| `/work/aglugan` | 100         | 100           | 100            | 100 |
-| `/services`     | 100         | 100           | 100            | 100 |
-| `/about`        | 100         | 100           | 100            | 100 |
-| `/contact`      | 100         | 100           | 100            | 100 |
-
-Measured against `next start` on this machine with the embedded database. Expect slightly lower performance on
-Vercel with real screenshots in place of the placeholders, and recheck after replacing them.
+| Page                  | Performance | Accessibility | Best practices | SEO |
+| --------------------- | ----------- | ------------- | -------------- | --- |
+| `/`                   | 100         | 100           | 100            | 100 |
+| `/templates`          | 98          | 100           | 100            | 100 |
+| `/templates/plumbing` | 97          | 100           | 100            | 100 |
+| `/work`               | 98          | 100           | 100            | 100 |
+| `/work/aglugan`       | 100         | 100           | 100            | 100 |
+| `/services`           | 100         | 100           | 100            | 100 |
+| `/about`              | 100         | 100           | 100            | 100 |
+| `/contact`            | 100         | 100           | 100            | 100 |
 
 ### Still worth doing
 
-- **Real screenshots.** The placeholder covers are flat diagrams; the featured grid only works when the screenshots
-  show real, recognizable businesses.
-- **A real portrait on About.** The page currently relies on text alone.
-- **Watch the scroll-linked before/after on low-end Android.** It's transform and opacity only and smooth on desktop
-  Chromium, but it hasn't been profiled on a slow phone.
+- **Fill one design with a real (or clearly fictional) business** for the thumbnails. Bracketed placeholders are
+  honest, but a filled-in example sells the design better.
+- **Real project screenshots.** The covers are bold now, but they're still placeholders.

@@ -1,22 +1,31 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { ContactForm } from "@/components/site/contact-form";
 import { site } from "@/lib/site";
+import { getTemplate, templateName } from "@/lib/templates";
 
 export const metadata: Metadata = {
   title: "Get a free quote",
   description:
-    "Tell me about your business and what you need. I'll reply with a clear price and timeline, free and with no obligation.",
+    "Tell us about your business and what you need. We'll reply with a clear price and timeline, free and with no obligation.",
   alternates: { canonical: "/contact" },
 };
 
 const next = [
-  "I read your message and look up your business.",
-  "I reply by email with a few questions, or a price and timeline if I have enough to go on.",
+  "We read your message and look up your business.",
+  "We reply by email with a few questions, or a price and timeline if we have enough to go on.",
   "If it's a fit, we book a short call to agree the details. Nothing is built until you say yes.",
 ];
 
-export default function ContactPage() {
+/** Reads ?template= so "Use this design" arrives with the design filled in. */
+async function PrefilledForm({ searchParams }: { searchParams: PageProps<"/contact">["searchParams"] }) {
+  const { template: slug } = await searchParams;
+  const template = typeof slug === "string" ? getTemplate(slug) : undefined;
+  return <ContactForm template={template ? { slug: template.slug, name: templateName(template) } : undefined} />;
+}
+
+export default function ContactPage({ searchParams }: PageProps<"/contact">) {
   return (
     <PageTransition>
       <section className="container-page grid gap-12 pt-12 pb-20 md:grid-cols-12 md:pt-20 md:pb-28">
@@ -26,7 +35,9 @@ export default function ContactPage() {
             A few questions about your business. It takes about two minutes.
           </p>
           <div className="mt-10">
-            <ContactForm />
+            <Suspense fallback={<ContactForm />}>
+              <PrefilledForm searchParams={searchParams} />
+            </Suspense>
           </div>
         </div>
 

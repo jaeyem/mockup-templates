@@ -22,7 +22,7 @@ function from(): string {
   return process.env.RESEND_FROM_EMAIL || `${site.name} <onboarding@resend.dev>`;
 }
 
-/** Emails Kennely about a new inquiry. Returns false if email isn't configured or sending failed. */
+/** Emails the studio (ADMIN_EMAIL) about a new inquiry. Returns false if email isn't configured or sending failed. */
 export async function sendInquiryNotification(inquiry: Inquiry): Promise<boolean> {
   const resend = client();
   const to = process.env.ADMIN_EMAIL;
@@ -74,7 +74,7 @@ export async function sendInquiryAutoReply(inquiry: Inquiry): Promise<boolean> {
   const text = [
     `Hi ${firstName},`,
     "",
-    `Thanks for getting in touch about ${inquiry.businessName}. Your message arrived and I'll reply personally, usually within one business day.`,
+    `Thanks for getting in touch about ${inquiry.businessName}. Your message arrived and we'll reply personally, usually within one business day.`,
     "",
     "If anything changes in the meantime, just reply to this email.",
     "",
@@ -86,7 +86,7 @@ export async function sendInquiryAutoReply(inquiry: Inquiry): Promise<boolean> {
     from: from(),
     to: inquiry.email,
     ...(process.env.ADMIN_EMAIL ? { replyTo: process.env.ADMIN_EMAIL } : {}),
-    subject: "Thanks, I've got your message",
+    subject: "Thanks, we've got your message",
     text,
     html: text
       .split("\n\n")

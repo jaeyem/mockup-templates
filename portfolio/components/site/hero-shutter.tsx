@@ -6,15 +6,15 @@ const ROLL_DELAY = 0.45;
 const ROLL_DURATION = 1.25;
 const LIVE_AT = ROLL_DELAY + ROLL_DURATION + 0.1;
 
-const menu = [
-  { item: "Pandesal, bag of 10", price: "$5.00" },
-  { item: "Ensaymada", price: "$3.50" },
-  { item: "Sourdough loaf", price: "$8.00" },
+const services = [
+  { name: "Leak repair", note: "Same day" },
+  { name: "Drain cleaning", note: "Same day" },
+  { name: "Water heaters", note: "Next day" },
 ];
 
 /**
- * The hero's one orchestrated moment: a small business's website sits behind a roll-up
- * shutter. On load the shutter unlatches and rolls up, and the status flips from
+ * The hero's one orchestrated moment: a plumber's website sits behind a roll-up garage
+ * door. On load the door unlatches and rolls up, and the status flips from
  * "Not online" to "Live". Transform and opacity only.
  */
 export function HeroShutter() {
@@ -24,17 +24,14 @@ export function HeroShutter() {
   return (
     <div
       role="img"
-      aria-label="Illustration: a bakery's website behind a closed shop shutter. The shutter rolls up and the site goes live."
+      aria-label="Illustration: a plumber's website behind a closed garage door. The door rolls up and the site goes live."
       className="relative"
     >
       <noscript>
         <style>{`.shutter,.chip-off{display:none}.chip-on{opacity:1!important;transform:none!important}`}</style>
       </noscript>
 
-      <div
-        aria-hidden
-        className="overflow-hidden rounded-screen border border-ink bg-ink shadow-[0_24px_48px_-24px_rgba(20,33,61,0.45)]"
-      >
+      <div aria-hidden className="overflow-hidden rounded-screen border border-ink bg-ink">
         {/* Browser bar */}
         <div className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
           <div className="flex gap-1.5" aria-hidden>
@@ -43,7 +40,7 @@ export function HeroShutter() {
             <span className="size-2.5 rounded-full bg-ink-soft" />
           </div>
           <div className="min-w-0 flex-1 truncate rounded-full bg-ink-soft px-3 py-1 text-sm text-steel-light">
-            rosasbakery.com
+            reyesplumbing.com
           </div>
           <div className="grid text-sm font-semibold">
             <motion.span
@@ -68,40 +65,46 @@ export function HeroShutter() {
         </div>
 
         {/* Viewport */}
-        <div className="relative aspect-[4/3.7] overflow-hidden bg-[#fff8ee] sm:aspect-[16/11]">
-          {/* The bakery's own site. Its colors and serif are the client's brand, not mine. */}
-          <div className="absolute inset-0 flex flex-col p-4 font-[ui-serif,Georgia,serif] text-[#3b2417] sm:p-6">
-            <div className="flex items-center justify-between">
-              <span className="text-lg font-bold sm:text-xl">Rosa&apos;s Bakery</span>
-              <span className="hidden gap-4 font-sans text-sm text-[#6b4a35] sm:flex">
-                <span>Menu</span>
-                <span>Order</span>
-                <span>Visit</span>
+        <div className="relative aspect-[4/3.7] overflow-hidden bg-white sm:aspect-[16/11]">
+          {/* The plumber's own site. Its red and navy are the client's brand, not the studio's. */}
+          <div className="absolute inset-0 flex flex-col text-[#12263f]">
+            <div className="flex items-center justify-between border-b border-[#e3e8ef] px-4 py-2.5 sm:px-6 sm:py-3">
+              <span className="flex items-center gap-2 text-base font-bold sm:text-lg">
+                <span className="grid size-6 place-items-center rounded-full bg-[#12263f] sm:size-7">
+                  <Drop className="h-3 fill-white sm:h-3.5" />
+                </span>
+                Reyes Plumbing
+              </span>
+              <span className="rounded-full bg-[#c8102e] px-2.5 py-1 text-xs font-bold text-white sm:px-3 sm:text-sm">
+                (555) 014-2290
               </span>
             </div>
 
-            <div className="mt-4 grid flex-1 grid-cols-5 items-center gap-4 sm:mt-6">
+            <div className="grid flex-1 grid-cols-5 items-center gap-4 bg-[#f3f6fa] px-4 sm:px-6">
               <div className="col-span-3">
-                <p className="text-[1.35rem] leading-[1.1] font-bold sm:text-[2rem]">
-                  Fresh bread from 5am, every day.
+                <p className="text-[1.35rem] leading-[1.08] font-extrabold tracking-tight sm:text-[2.1rem]">
+                  Burst pipe? We&apos;re on our way.
                 </p>
-                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-4">
-                  <span className="rounded-full bg-[#7a3b1d] px-3 py-1.5 font-sans text-xs font-semibold text-[#fff8ee] sm:text-sm">
-                    Order for pickup
+                <p className="mt-2 text-xs text-[#3d5170] sm:text-sm">Licensed plumbers, open 24 hours.</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
+                  <span className="rounded-md bg-[#c8102e] px-3 py-1.5 text-xs font-bold text-white sm:text-sm">
+                    Call now
                   </span>
-                  <span className="font-sans text-xs text-[#6b4a35] sm:text-sm">Open today until 6pm</span>
+                  <span className="rounded-md border-2 border-[#12263f] px-3 py-1 text-xs font-bold sm:text-sm">
+                    Get a quote
+                  </span>
                 </div>
               </div>
               <div className="col-span-2">
-                <Loaf />
+                <Wrench />
               </div>
             </div>
 
-            <ul className="mt-3 grid grid-cols-1 gap-1 border-t border-[#ead9c3] pt-3 font-sans text-xs sm:grid-cols-3 sm:gap-3 sm:text-sm">
-              {menu.map((m, i) => (
-                <li key={m.item} className={`flex justify-between gap-2 ${i > 0 ? "max-sm:hidden" : ""}`}>
-                  <span>{m.item}</span>
-                  <span className="font-semibold">{m.price}</span>
+            <ul className="grid grid-cols-1 gap-1 px-4 py-3 text-xs sm:grid-cols-3 sm:gap-4 sm:px-6 sm:text-sm">
+              {services.map((m, i) => (
+                <li key={m.name} className={`flex justify-between gap-2 ${i > 0 ? "max-sm:hidden" : ""}`}>
+                  <span className="font-semibold">{m.name}</span>
+                  <span className="text-[#3d5170]">{m.note}</span>
                 </li>
               ))}
             </ul>
@@ -135,7 +138,7 @@ export function HeroShutter() {
               <div className="absolute top-1.5 left-1/2 h-2 w-16 -translate-x-1/2 rounded-sm bg-[#5d6874]" />
             </div>
             {/* Taped note */}
-            <div className="absolute top-[30%] left-1/2 w-[62%] max-w-64 -translate-x-1/2 -rotate-2 bg-paper px-4 py-3 text-center shadow-[0_2px_0_rgba(20,33,61,0.15)]">
+            <div className="absolute top-[30%] left-1/2 w-[62%] max-w-64 -translate-x-1/2 -rotate-2 bg-paper px-4 py-3 text-center shadow-[0_2px_0_rgba(10,18,48,0.15)]">
               <span className="absolute -top-2 left-1/2 h-4 w-14 -translate-x-1/2 rotate-3 bg-signal/70" />
               <p className="font-[ui-serif,Georgia,serif] text-base leading-snug text-ink sm:text-lg">
                 Sorry, we&apos;re not online yet.
@@ -148,20 +151,29 @@ export function HeroShutter() {
   );
 }
 
-function Loaf() {
+function Drop({ className = "" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 160 110" className="w-full" aria-hidden>
-      <ellipse cx="80" cy="96" rx="70" ry="9" fill="#ead9c3" />
-      <path d="M12 78c0-36 30-62 68-62s68 26 68 62c0 10-8 16-18 16H30c-10 0-18-6-18-16z" fill="#c98a4b" />
-      <path
-        d="M22 74c2-28 27-50 58-50s56 22 58 50"
-        fill="none"
-        stroke="#e3b17a"
-        strokeWidth="6"
-        strokeLinecap="round"
-        opacity=".6"
-      />
-      <path d="M52 36l14 20M78 30l12 22M104 36l10 20" stroke="#8f5527" strokeWidth="5" strokeLinecap="round" />
+    <svg viewBox="0 0 12 16" className={className} aria-hidden>
+      <path d="M6 0C6 0 0 6.6 0 10a6 6 0 0012 0C12 6.6 6 0 6 0z" />
+    </svg>
+  );
+}
+
+function Wrench() {
+  return (
+    <svg viewBox="0 0 160 130" className="w-full" aria-hidden>
+      {/* Pipe elbow */}
+      <path d="M14 34h62a30 30 0 0130 30v62" fill="none" stroke="#c3ccd8" strokeWidth="26" />
+      <path d="M14 34h62a30 30 0 0130 30v62" fill="none" stroke="#dfe5ed" strokeWidth="14" />
+      <rect x="8" y="16" width="14" height="36" rx="3" fill="#9aa6b8" />
+      <rect x="88" y="112" width="36" height="14" rx="3" fill="#9aa6b8" />
+      {/* Wrench */}
+      <g transform="rotate(-38 104 52)">
+        <rect x="58" y="45" width="82" height="14" rx="7" fill="#12263f" />
+        <path d="M132 34a20 20 0 100 36l-2-10h-10V44h10z" fill="#12263f" />
+      </g>
+      {/* Drip */}
+      <path d="M44 62c0 0-7 8-7 12a7 7 0 0014 0c0-4-7-12-7-12z" fill="#c8102e" />
     </svg>
   );
 }

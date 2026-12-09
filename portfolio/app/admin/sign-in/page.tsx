@@ -17,7 +17,7 @@ const errors: Record<string, string> = {
 
 export default function SignInPage({ searchParams }: PageProps<"/admin/sign-in">) {
   return (
-    <main className="grid min-h-dvh place-items-center bg-daylight p-6">
+    <main className="grid min-h-dvh place-items-center bg-concrete p-6">
       <div className="w-full max-w-sm">
         <h1 className="type-display text-5xl">Admin</h1>
         <Suspense fallback={<div className="mt-8 h-24" />}>

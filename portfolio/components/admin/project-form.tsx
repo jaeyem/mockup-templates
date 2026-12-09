@@ -46,7 +46,7 @@ export function ProjectForm({ project }: { project?: Project }) {
       title: project?.title ?? "",
       slug: project?.slug ?? "",
       summary: project?.summary ?? "",
-      content: project?.content ?? "## The problem\n\n\n## What I built\n\n\n## Key features\n\n- \n\n## Results\n\n",
+      content: project?.content ?? "## The problem\n\n\n## What we built\n\n\n## Key features\n\n- \n\n## Results\n\n",
       category: (project?.category as FormValues["category"]) ?? "Website",
       techStack: project?.techStack.join(", ") ?? "",
       coverImage: project?.coverImage ?? "",

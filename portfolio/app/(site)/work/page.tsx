@@ -7,7 +7,7 @@ import { getPublishedProjects } from "@/lib/db/queries";
 export const metadata: Metadata = {
   title: "Work",
   description:
-    "Websites and web apps I've built, from booking systems to online shops. See the problem, the build and the result.",
+    "Websites and web apps StudioVertix has built, from booking systems to online shops. See the problem, the build and the result.",
   alternates: { canonical: "/work" },
 };
 
@@ -18,7 +18,7 @@ export default async function WorkPage() {
       <section className="container-page pt-12 pb-20 md:pt-20 md:pb-28">
         <h1 className="type-display text-[clamp(3rem,8vw,5.5rem)]">Work</h1>
         <p className="measure mt-4 text-lg text-slate md:text-xl">
-          Sites and apps I&apos;ve built. Each one starts with the problem the business had and ends with what changed.
+          Sites and apps we&apos;ve built. Each one starts with the problem the business had and ends with what changed.
         </p>
         <div className="mt-10">
           <WorkGrid projects={projects} />

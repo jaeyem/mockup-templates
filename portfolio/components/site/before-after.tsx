@@ -8,11 +8,11 @@ const copy = {
   heading: "What a customer sees when they look you up",
   before: {
     label: "Without a website",
-    text: "They find your name and a phone number. The bakery down the street shows its menu and an order button, so that's where they go.",
+    text: "They find your name and a phone number. The plumber down the road shows services, hours and a book-online button, so that's who they call.",
   },
   after: {
     label: "With a website",
-    text: "Your menu, your hours and an order button are right there in the results. They don't have to call. They just buy from you.",
+    text: "Your services, your hours and a call button are right there in the results. They don't have to guess. They call you.",
   },
 };
 
@@ -115,7 +115,7 @@ function Caption({
 function Phone({ children, screenClassName = "" }: { children: ReactNode; screenClassName?: string }) {
   return (
     <div
-      className={`mx-auto max-w-[19rem] rounded-[2.2rem] bg-ink p-2.5 shadow-[0_24px_48px_-24px_rgba(20,33,61,0.5)] ${screenClassName ? "w-fit md:w-full" : "w-full"}`}
+      className={`mx-auto max-w-[19rem] rounded-[2.2rem] bg-ink p-2.5 ${screenClassName ? "w-fit md:w-full" : "w-full"}`}
     >
       <div
         className={`relative aspect-[9/16.5] overflow-hidden rounded-[1.7rem] bg-paper ${screenClassName}`}
@@ -134,7 +134,7 @@ function SearchBar() {
         <circle cx="8.5" cy="8.5" r="5.5" />
         <path d="M13 13l4 4" strokeLinecap="round" />
       </svg>
-      bakery near me
+      plumber near me
     </div>
   );
 }
@@ -142,7 +142,7 @@ function SearchBar() {
 function Stars({ rating, count }: { rating: string; count: number }) {
   return (
     <p className="text-[0.75rem] text-slate">
-      <span className="font-semibold text-ink">{rating}</span> <span className="text-signal-deep">★★★★★</span> ({count})
+      <span className="font-semibold text-ink">{rating}</span> <span className="text-[#d99a00]">★★★★★</span> ({count})
     </p>
   );
 }
@@ -163,16 +163,16 @@ function ResultsBefore() {
     <div className="flex h-full flex-col gap-3 p-4">
       <SearchBar />
       <div className="rounded-lg border border-steel-light p-3">
-        <p className="text-[0.95rem] font-semibold">Main Street Bakehouse</p>
+        <p className="text-[0.95rem] font-semibold">Main Street Plumbing</p>
         <Stars rating="4.4" count={58} />
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <Chip tone="go">Order online</Chip>
+          <Chip tone="go">Book online</Chip>
           <Chip>Website</Chip>
-          <Chip>Menu</Chip>
+          <Chip>Call</Chip>
         </div>
       </div>
       <div className="rounded-lg border border-steel-light p-3">
-        <p className="text-[0.95rem] font-semibold">Rosa&apos;s Bakery</p>
+        <p className="text-[0.95rem] font-semibold">Reyes Plumbing</p>
         <Stars rating="4.8" count={23} />
         <div className="mt-2 flex flex-wrap gap-1.5">
           <Chip tone="missing">No website</Chip>
@@ -193,29 +193,31 @@ function ResultsAfter() {
     <div className="flex h-full flex-col gap-3 p-4">
       <SearchBar />
       <div className="rounded-lg border-2 border-awning p-3">
-        <p className="text-[0.95rem] font-semibold">Rosa&apos;s Bakery</p>
+        <p className="text-[0.95rem] font-semibold">Reyes Plumbing</p>
         <Stars rating="4.8" count={23} />
-        <p className="mt-1 text-[0.75rem] font-semibold text-awning">Open until 6pm</p>
+        <p className="mt-1 text-[0.75rem] font-semibold text-awning">Open 24 hours</p>
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <Chip tone="go">Order online</Chip>
+          <Chip tone="go">Book online</Chip>
           <Chip>Website</Chip>
-          <Chip>Menu</Chip>
+          <Chip>Call</Chip>
         </div>
       </div>
-      <div className="flex-1 overflow-hidden rounded-lg bg-[#fff8ee] p-3 font-[ui-serif,Georgia,serif] text-[#3b2417]">
-        <p className="text-[0.8rem] font-bold">Rosa&apos;s Bakery</p>
-        <p className="mt-2 text-[1.05rem] leading-tight font-bold">Fresh bread from 5am, every day.</p>
-        <span className="mt-2 inline-block rounded-full bg-[#7a3b1d] px-2.5 py-1 font-sans text-[0.7rem] font-semibold text-[#fff8ee]">
-          Order for pickup
+      <div className="flex-1 overflow-hidden rounded-lg bg-[#f3f6fa] p-3 text-[#12263f]">
+        <p className="text-[0.8rem] font-bold">Reyes Plumbing</p>
+        <p className="mt-2 text-[1.05rem] leading-tight font-extrabold tracking-tight">
+          Burst pipe? We&apos;re on our way.
+        </p>
+        <span className="mt-2 inline-block rounded-md bg-[#c8102e] px-2.5 py-1 text-[0.7rem] font-bold text-white">
+          Call now
         </span>
-        <ul className="mt-3 space-y-1 border-t border-[#ead9c3] pt-2 font-sans text-[0.72rem]">
+        <ul className="mt-3 space-y-1 border-t border-[#dfe5ed] pt-2 text-[0.72rem]">
           <li className="flex justify-between">
-            <span>Pandesal, bag of 10</span>
-            <span className="font-semibold">$5.00</span>
+            <span>Leak repair</span>
+            <span className="font-semibold">Same day</span>
           </li>
           <li className="flex justify-between">
-            <span>Ensaymada</span>
-            <span className="font-semibold">$3.50</span>
+            <span>Drain cleaning</span>
+            <span className="font-semibold">Same day</span>
           </li>
         </ul>
       </div>

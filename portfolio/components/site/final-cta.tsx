@@ -2,7 +2,7 @@ import { ButtonLink } from "@/components/ui/button";
 
 export function FinalCta({
   heading = "Let's get your business online.",
-  text = "Tell me a little about your business. I'll reply with a clear price and timeline, free and with no obligation.",
+  text = "Tell us a little about your business. We'll reply with a clear price and timeline, free and with no obligation.",
   cta = "Get a free quote",
 }: {
   heading?: string;

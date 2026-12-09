@@ -26,7 +26,7 @@ export const inquirySchema = z.object({
   message: z
     .string()
     .trim()
-    .min(10, "Tell me a little more, at least a sentence.")
+    .min(10, "Tell us a little more, at least a sentence.")
     .max(4000, "Keep the message under 4,000 characters."),
   /** Honeypot: hidden from people, filled in by bots. */
   website: z.string().max(500).optional(),

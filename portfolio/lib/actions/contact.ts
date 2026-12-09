@@ -13,7 +13,7 @@ export type ContactResult =
 
 const MIN_FILL_MS = 3000;
 
-const fallbackContact = site.publicEmail ? ` You can also email me at ${site.publicEmail}.` : "";
+const fallbackContact = site.publicEmail ? ` You can also email us at ${site.publicEmail}.` : "";
 
 export async function submitInquiry(input: InquiryInput): Promise<ContactResult> {
   const parsed = inquirySchema.safeParse(input);
@@ -68,7 +68,7 @@ export async function submitInquiry(input: InquiryInput): Promise<ContactResult>
     console.error("Saving inquiry failed:", error);
     return {
       ok: false,
-      message: `Your message couldn't be saved because of a problem on my side. Try again in a minute.${fallbackContact}`,
+      message: `Your message couldn't be saved because of a problem on our side. Try again in a minute.${fallbackContact}`,
     };
   }
 

@@ -1,14 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { VertexMark } from "@/components/site/logo";
 import { signOutAction } from "@/lib/actions/session";
 
 export default function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
+    <div className="min-h-dvh bg-concrete md:grid md:grid-cols-[15rem_1fr]">
       <aside className="on-dark flex flex-col gap-4 bg-ink p-4 text-paper md:sticky md:top-0 md:h-dvh md:gap-8 md:p-6">
         <div className="flex items-center justify-between">
-          <Link href="/admin" className="type-heading text-2xl">
+          <Link href="/admin" className="type-heading flex items-center gap-2.5 text-2xl">
+            <VertexMark className="h-5" />
             Admin
           </Link>
           <div className="flex gap-4 text-sm md:hidden">

@@ -1,7 +1,7 @@
 /**
  * PLACEHOLDER CONTENT.
  *
- * Every project and service here is a stand-in for Kennely to replace from /admin.
+ * Every project and service here is a stand-in to replace from /admin.
  * The seed script inserts it into Neon, and public pages show it when DATABASE_URL is
  * not set, so the site can be previewed before the database exists.
  *
@@ -35,7 +35,7 @@ export const seedProjects: NewProject[] = [
 
 Commuters waited at the roadside with no idea when the next jeepney would pass or whether it had room. Drivers had no way to find passengers along the route.
 
-## What I built
+## What we built
 
 A web app with two sides: commuters see jeepneys moving along their route in real time, and drivers share their location and open seats with one tap.
 
@@ -71,7 +71,7 @@ Add a real result here, such as how many commuters or drivers use it.`,
 
 Drawing names on paper meant someone always drew themselves, and nobody knew what anyone else wanted.
 
-## What I built
+## What we built
 
 A shared space where the organizer invites the family, the app draws names fairly, and each person keeps a wish list only their giver can see.
 
@@ -107,7 +107,7 @@ Add a real result here, such as how many families have used it.`,
 
 A PDF résumé couldn't show the student's design work. Recruiters needed to see the models, not read about them.
 
-## What I built
+## What we built
 
 A portfolio where each project opens into a 3D model visitors can rotate and zoom, next to the write-up of the engineering behind it.
 
@@ -143,7 +143,7 @@ Add a real result here, such as interviews or offers that came from it.`,
 
 The brand sold through marketplaces only, so it had no place of its own to show its full range or build trust.
 
-## What I built
+## What we built
 
 A brand site with a browsable catalog, detailed spec pages and clear links to buy from each store.
 
@@ -160,6 +160,20 @@ Add a real result here, such as visits or sales the site brought in.`,
 ];
 
 export const seedServices: NewService[] = [
+  {
+    name: "Ready-made design",
+    description:
+      "Pick one of our designs for your trade. We fill it with your name, services, photos and reviews, and put it live.",
+    features: [
+      "Choose from the designs on the Templates page",
+      "Your logo, colors, photos and wording",
+      "Call and quote buttons that reach you",
+      "Your own domain, connected for you",
+    ],
+    startingPrice: 500,
+    timeline: "About 1 week",
+    sortOrder: 0,
+  },
   {
     name: "Business website",
     description: "A clear, fast website that tells customers what you do, where you are and how to reach you.",

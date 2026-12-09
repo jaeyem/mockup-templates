@@ -1,8 +1,8 @@
-# Kennely Ray Bucang: portfolio and quote site
+# StudioVertix: website and quote site
 
-A portfolio for a developer who builds websites for businesses that don't have one yet. Its job is to turn a visit
-into a quote request. Visitors browse real work, see prices and the process, and send a short form. You manage
-everything from `/admin`.
+The site for StudioVertix, a web studio that builds websites for local businesses that don't have one yet. Its job is
+to turn a visit into a quote request. Visitors browse ready-made designs and past work, see prices and the process,
+and send a short form. You manage everything from `/admin`.
 
 The design rationale (palette, type, layout, motion) is in [DESIGN.md](DESIGN.md).
 
@@ -27,12 +27,14 @@ Everything below is placeholder content. It's labeled as such on the site.
 - [ ] **Projects**: the four seeded case studies (AgLugan, family gift exchange, 3D aeronautics portfolio,
       VertixHub). Replace the text, screenshots, tech list and live links in `/admin/projects`. The "Results" sections
       contain no numbers on purpose: add real ones.
+- [ ] **Template descriptions**: `lib/templates.ts`. Check they match how you'd describe each design.
 - [ ] **Services and prices**: `/admin/services`. Seed prices are guesses in USD. To change currency, edit
       `currency` in `lib/site.ts`.
-- [ ] **About page**: your story and photo, in `app/(site)/about/page.tsx` (search for `PLACEHOLDER`).
+- [ ] **About page**: the studio's story and a photo, in `app/(site)/about/page.tsx` (search for `PLACEHOLDER`).
 - [ ] **Promises in the copy**: check that you're happy to stand behind "usually within one business day" (contact
-      page and auto-reply email) and the process steps in `components/site/process-steps.tsx`.
-- [ ] **Social links**: `site.social` in `lib/site.ts`.
+      page and auto-reply email), "about 1 week" for a ready-made design, and the process steps in
+      `components/site/process-steps.tsx`.
+- [ ] **Social links**: Facebook, Instagram and LinkedIn in `site.social` in `lib/site.ts`. Empty ones are hidden.
 - [ ] **Testimonials**: none are seeded, and the home page section stays hidden until you add a real one.
 
 ## Local setup
@@ -55,48 +57,67 @@ DATABASE_URL=pglite:./.pglite
 This runs a real Postgres in-process ([PGlite](https://pglite.dev)), stored in `./.pglite`. It's for local
 development only and is never deployed.
 
-**Option B: Neon.** Use your Neon connection string (see the next section).
+**Option B: Neon.** Use a Neon connection string (see the next section). Use a separate Neon branch, not the
+production database.
 
-Then create the tables, add the placeholder content and start the site:
+Then start the site:
 
 ```bash
-npm run db:migrate
-npm run db:seed
 npm run dev
 ```
 
-Open http://localhost:3000.
+Before starting, this creates the tables and, in a brand-new database, adds the placeholder content. Open
+http://localhost:3000.
 
 **Without any `DATABASE_URL`** the public pages still render using the placeholder content, so you can preview the
 design. The contact form and admin explain that no database is connected.
 
 ### Useful scripts
 
-| Command                       | What it does                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------ |
-| `npm run dev`                 | Development server                                                             |
-| `npm run build` / `npm start` | Production build and server                                                    |
-| `npm run typecheck`           | `tsc --noEmit`                                                                 |
-| `npm run lint`                | ESLint (Next.js rules and no `any`)                                            |
-| `npm run format`              | Prettier, with class sorting                                                   |
-| `npm run db:generate`         | Create a new migration after editing `lib/db/schema.ts`                        |
-| `npm run db:migrate`          | Apply migrations to the database in `DATABASE_URL`                             |
-| `npm run db:seed`             | Insert placeholder projects and services. Safe to re-run: it never overwrites. |
-| `npm run db:studio`           | Browse the database in Drizzle Studio                                          |
+| Command                       | What it does                                                                           |
+| ----------------------------- | -------------------------------------------------------------------------------------- |
+| `npm run dev`                 | Development server (copies the designs and updates the database first)                 |
+| `npm run sync-templates`      | Copy the designs from `templates/` without starting anything                           |
+| `npm run build` / `npm start` | Production build and server                                                            |
+| `npm run typecheck`           | `tsc --noEmit`                                                                         |
+| `npm run lint`                | ESLint (Next.js rules and no `any`)                                                    |
+| `npm run format`              | Prettier, with class sorting                                                           |
+| `npm run db:generate`         | Create a new migration after editing `lib/db/schema.ts`                                |
+| `npm run db:migrate`          | Apply new migrations; seed a brand-new database. Runs before every dev start and build |
+| `npm run db:seed`             | Add the placeholder projects and services by hand. Safe to re-run: it never overwrites |
+| `npm run db:studio`           | Browse the database in Drizzle Studio                                                  |
 
-## Neon setup
+## Ready-made designs (templates)
 
-1. Create a free account at [neon.tech](https://neon.tech) and create a project. Choose the region closest to your
-   Vercel region (Vercel's default is `iad1`, Washington D.C., so pick US East).
-2. In the project dashboard, choose **Connect**, keep **Pooled connection** on, and copy the connection string.
-3. Put it in `.env.local` as `DATABASE_URL`, then run:
+The designs live in the repository's `templates/` folder, next to this project. They aren't copied by hand:
 
-   ```bash
-   npm run db:migrate
-   npm run db:seed
-   ```
+- `scripts/sync-templates.mjs` runs before every `npm run dev` and `npm run build`. It copies `../templates/*.html`
+  into `public/previews/` (ignored by git), where the site serves them at `/previews/<name>.html`.
+- `lib/templates.ts` lists the designs shown on `/templates`, with the trade and a one-line description. The sync
+  fails the build if a design listed there has no HTML file, and warns about files that aren't listed yet.
+- Thumbnails are 1280×800 screenshots in `public/template-thumbs/<name>.jpg`.
 
-Tip: Neon branches are free. Create a `dev` branch for local work and keep `main` for production.
+To add a design: put `your-design.html` in `templates/`, save a 1280×800 screenshot of its first screen as
+`public/template-thumbs/your-design.jpg`, and add an entry to `lib/templates.ts`. Edits to an existing design's HTML
+show up on the next dev run or deploy.
+
+Each design has a preview page (`/templates/<name>`) with desktop and phone views. Its "Use this design" button opens
+the quote form with that design already chosen.
+
+## Database (Neon)
+
+The production database is the Neon database connected to the Vercel project. You don't need to create tables by
+hand: **every build runs `npm run db:migrate` first** (see `lib/db/migrate.ts`). It:
+
+- applies any migrations in `lib/db/migrations` that haven't run yet, and does nothing if there are none;
+- adds the placeholder projects and services only if the database has never been migrated before, so anything you
+  delete in the admin stays deleted;
+- reads the connection string from `DATABASE_URL`, which the Neon integration sets in Vercel. If you gave the
+  integration a custom prefix, the variable is called something else, such as `STORAGE_URL`. In that case, add a
+  `DATABASE_URL` variable with the same value.
+
+To work against Neon locally instead of the embedded database, create a branch in the Neon console (branches are free
+copies), copy its pooled connection string from **Connect**, and put it in `.env.local` as `DATABASE_URL`.
 
 ## Admin sign-in (Google)
 
@@ -117,39 +138,40 @@ page loads, inside every admin page, and inside every admin server action.
 
 1. Create an account at [resend.com](https://resend.com) and an API key. Put it in `RESEND_API_KEY`.
 2. Under **Domains**, add your domain and the DNS records Resend gives you.
-3. Set `RESEND_FROM_EMAIL`, for example `Kennely Ray Bucang <hello@yourdomain.com>`.
+3. Set `RESEND_FROM_EMAIL`, for example `StudioVertix <hello@yourdomain.com>`.
 
 Until a domain is verified, Resend only delivers to your own account, so you'll get notifications but clients won't
 get the auto-reply. Inquiries are always saved to the database first: an email failure never loses a lead.
 
 ## Deploy to Vercel
 
-1. Push this folder to a GitHub repository.
-2. In [Vercel](https://vercel.com/new), import the repository. The framework is detected automatically.
-3. **Storage**: add a **Neon** database from the Vercel Marketplace (this sets `DATABASE_URL`), or paste your existing
-   Neon string. Then add a **Blob** store (this sets `BLOB_READ_WRITE_TOKEN`).
+The site lives in the `portfolio/` folder of a larger repository, so Vercel has to be told to build from that folder.
+
+1. Push the repository to GitHub.
+2. In [Vercel](https://vercel.com/new), import the repository. Before deploying, next to **Root Directory** choose
+   **Edit**, select `portfolio` and continue. Vercel then detects Next.js and uses this folder's `package.json`. For an
+   existing project, the same setting is under **Settings → Build and Deployment → Root Directory**.
+   The repository root's `vercel.json` belongs to the static templates and is ignored by this project. Leave
+   **Include files outside the root directory in the Build Step** turned on (it is by default): the build copies the
+   designs from the repository's `templates/` folder.
+3. **Storage**: connect the **Neon** database (already done if it shows under **Storage**; it sets `DATABASE_URL`), and
+   add a **Blob** store (this sets `BLOB_READ_WRITE_TOKEN`).
 4. **Environment variables**: add `NEXT_PUBLIC_SITE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
    `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and, optionally, `NEXT_PUBLIC_CONTACT_EMAIL`.
-5. Run the migrations against the production database once, from your machine:
-
-   ```bash
-   DATABASE_URL="your production string" npm run db:migrate
-   DATABASE_URL="your production string" npm run db:seed
-   ```
-
-6. **Deploy**. Then add your domain under **Settings → Domains**, update `NEXT_PUBLIC_SITE_URL`, add the production
+5. **Deploy**. The build log shows `db:migrate: created the tables in a new database` on the first deploy and
+   `database is up to date` after that. Then add your domain under **Settings → Domains**, update `NEXT_PUBLIC_SITE_URL`, add the production
    redirect URI in Google Cloud, and redeploy.
-7. **Analytics**: enable **Analytics** and **Speed Insights** in the Vercel project. The components are already in the
+6. **Analytics**: enable **Analytics** and **Speed Insights** in the Vercel project. The components are already in the
    layout.
 
-After schema changes later: edit `lib/db/schema.ts`, run `npm run db:generate`, commit the new file in
-`lib/db/migrations/`, and run `npm run db:migrate` against each database.
+After schema changes later: edit `lib/db/schema.ts`, run `npm run db:generate` and commit the new file in
+`lib/db/migrations/`. The next deploy applies it.
 
 ## How it's built
 
 ```
 app/
-  (site)/            public pages: home, work, work/[slug], services, about, contact
+  (site)/            public pages: home, templates, templates/[slug], work, work/[slug], services, about, contact
   admin/(panel)/     dashboard, inquiries, projects, services, testimonials (signed in)
   admin/sign-in/     sign-in page
   api/auth/          Auth.js routes
@@ -164,11 +186,14 @@ lib/
   actions/           server actions (contact, projects, services, testimonials, inquiries, upload)
   validation.ts      Zod schemas shared by forms and actions
   site.ts            name, currency, form options
+  templates.ts       the ready-made designs shown on /templates
+scripts/
+  sync-templates.mjs copies ../templates into public/previews before dev and build
 auth.ts, proxy.ts    Auth.js config and the /admin guard
 ```
 
 - **Caching.** Public data is read through `"use cache"` functions tagged `projects`, `services` and
-  `testimonials`. Admin saves call `updateTag`, so the public site updates immediately with no rebuild.
+  `testimonials`. Admin saves call `updateTag`, so the public site updates within a second or so, with no rebuild.
 - **Spam and abuse.** The contact form has a hidden honeypot field and drops submissions made faster than a person
   could type. Each IP (stored only as a salted hash) is limited to 3 inquiries per 15 minutes, counted in Postgres,
   so the limit holds across serverless instances.

@@ -43,3 +43,6 @@ next-env.d.ts
 # local PGlite database
 /.pglite
 !.env.example
+
+# copied from ../templates by scripts/sync-templates.mjs
+/public/previews

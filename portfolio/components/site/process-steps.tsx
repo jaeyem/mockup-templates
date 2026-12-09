@@ -10,11 +10,11 @@ export const processSteps = [
   },
   {
     title: "Design and build",
-    text: "I share progress as I go so you can give feedback early. Nothing goes live until you're happy with it.",
+    text: "From one of our designs or from scratch. We share progress as we go, and nothing goes live until you're happy with it.",
   },
   {
     title: "Launch and handover",
-    text: "I put the site live, connect your domain and show you how to update it yourself.",
+    text: "We put the site live, connect your domain and show you how to update it yourself.",
   },
 ];
 

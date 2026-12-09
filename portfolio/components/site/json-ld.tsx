@@ -12,35 +12,19 @@ export function JsonLd({ data }: { data: Record<string, Json> }) {
   );
 }
 
-export function personAndBusinessJsonLd(): Record<string, Json> {
-  const sameAs = (Object.values(site.social) as string[]).filter((v) => v && v !== "https://github.com/");
+export function businessJsonLd(): Record<string, Json> {
+  const sameAs = (Object.values(site.social) as string[]).filter(Boolean);
   return {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Person",
-        "@id": `${site.url}/#person`,
-        name: site.name,
-        jobTitle: site.role,
-        url: site.url,
-        ...(site.publicEmail ? { email: `mailto:${site.publicEmail}` } : {}),
-        ...(sameAs.length ? { sameAs } : {}),
-      },
-      {
-        "@type": "ProfessionalService",
-        "@id": `${site.url}/#business`,
-        name: `${site.name}, web development`,
-        description: site.description,
-        url: site.url,
-        founder: { "@id": `${site.url}/#person` },
-        serviceType: [
-          "Website design and development",
-          "Web app development",
-          "Online booking systems",
-          "Online shops",
-        ],
-        areaServed: "Worldwide",
-      },
-    ],
+    "@type": "ProfessionalService",
+    "@id": `${site.url}/#business`,
+    name: site.name,
+    description: site.description,
+    url: site.url,
+    logo: `${site.url}/icon.svg`,
+    ...(site.publicEmail ? { email: site.publicEmail } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+    serviceType: ["Website design and development", "Website templates", "Online booking systems", "Online shops"],
+    areaServed: "Worldwide",
   };
 }

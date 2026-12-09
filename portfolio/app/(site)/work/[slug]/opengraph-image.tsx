@@ -20,14 +20,14 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        background: "#14213d",
+        background: "#0a1230",
         color: "#ffffff",
         padding: "64px 72px",
         fontFamily: "sans-serif",
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, color: "#d9dee4" }}>
-        <div style={{ width: 18, height: 18, borderRadius: 9, background: "#17795e" }} />
+      <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, color: "#dcdfe4" }}>
+        <div style={{ width: 18, height: 18, borderRadius: 9, background: "#0a7a44" }} />
         {category}
       </div>
       <div
@@ -44,7 +44,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 30 }}>
         <span>{site.name}</span>
         <span
-          style={{ background: "#ffc425", color: "#14213d", padding: "12px 24px", borderRadius: 8, fontWeight: 700 }}
+          style={{ background: "#ff5b14", color: "#0a1230", padding: "12px 24px", borderRadius: 8, fontWeight: 700 }}
         >
           Case study
         </span>

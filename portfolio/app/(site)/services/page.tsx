@@ -3,19 +3,20 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { FinalCta } from "@/components/site/final-cta";
 import { PriceBoard } from "@/components/site/price-board";
 import { ProcessSteps } from "@/components/site/process-steps";
+import { TextLink } from "@/components/ui/button";
 import { getServices } from "@/lib/db/queries";
 
 export const metadata: Metadata = {
   title: "Services and prices",
   description:
-    "Business websites, online booking, online shops and custom web apps. What each one includes, how long it takes and what it costs.",
+    "Ready-made designs, business websites, online booking, online shops and custom web apps. What each one includes, how long it takes and what it costs.",
   alternates: { canonical: "/services" },
 };
 
 const included = [
   {
     title: "Works on every phone",
-    text: "Most of your customers will see your site on a phone first, so that's where I start.",
+    text: "Most of your customers will see your site on a phone first, so that's where we start.",
   },
   {
     title: "Found on Google",
@@ -27,7 +28,7 @@ const included = [
   },
   {
     title: "You can update it",
-    text: "Change prices, photos and opening hours yourself. I'll show you how at handover.",
+    text: "Change prices, photos and opening hours yourself. We'll show you how at handover.",
   },
 ];
 
@@ -41,13 +42,16 @@ export default async function ServicesPage() {
           These are starting prices. After a short call you get a fixed quote, so you know the full cost before anything
           is built.
         </p>
+        <TextLink href="/templates" className="mt-4">
+          Browse the ready-made designs
+        </TextLink>
       </section>
 
       <section aria-label="Packages" className="container-page pb-20 md:pb-28">
         <PriceBoard services={services} showFeatures headingLevel={2} />
       </section>
 
-      <section aria-labelledby="included-heading" className="bg-paper">
+      <section aria-labelledby="included-heading" className="bg-concrete">
         <div className="container-page py-20 md:py-28">
           <h2 id="included-heading" className="type-display text-4xl md:text-5xl">
             Included with every project
@@ -74,7 +78,7 @@ export default async function ServicesPage() {
 
       <FinalCta
         heading="Not sure which one you need?"
-        text="Describe your business and what you'd like customers to be able to do. I'll recommend the simplest option that works."
+        text="Describe your business and what you'd like customers to be able to do. We'll recommend the simplest option that works."
       />
     </PageTransition>
   );

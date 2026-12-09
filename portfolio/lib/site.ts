@@ -1,10 +1,8 @@
 /** Site-wide settings. Edit these, not the components. */
 export const site = {
-  name: "Kennely Ray Bucang",
-  shortName: "Kennely Ray",
-  role: "Full-stack developer",
+  name: "StudioVertix",
   description:
-    "I build websites and web apps for businesses that don't have one yet, so customers can find you, see what you offer and book or buy online.",
+    "StudioVertix builds websites for local businesses that don't have one yet. Start from a ready-made design or get one built around how you work, so customers can find you, call you and book online.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   /** Shown on the contact page and in the footer. Leave empty to hide it. */
   publicEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
@@ -12,7 +10,8 @@ export const site = {
   currency: { code: "USD", locale: "en-US" },
   /** Links shown in the footer. Leave a value empty to hide it. */
   social: {
-    github: "https://github.com/",
+    facebook: "",
+    instagram: "",
     linkedin: "",
   },
 } as const;
@@ -32,6 +31,7 @@ export const businessTypes = [
 
 export const needsOptions = [
   "A website for my business",
+  "One of your ready-made designs",
   "Online booking or appointments",
   "An online shop",
   "A custom web app",

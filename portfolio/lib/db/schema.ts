@@ -58,8 +58,11 @@ export const templates = pgTable(
     previewImage: text("preview_image").notNull(),
     /** A tall, full-page screenshot at phone width, shown in the phone frame. Optional. */
     mobilePreviewImage: text("mobile_preview_image"),
-    /** The page opened by "Live preview", like /previews/plumbing.html. */
-    livePreviewUrl: text("live_preview_url").notNull(),
+    /**
+     * Where "Live preview" goes. Empty: the template's own demo page (/previews/<slug>.html), shown in /preview/<slug>.
+     * A path like /previews/other.html: that demo page instead. An https:// address: that site, in a new tab.
+     */
+    livePreviewUrl: text("live_preview_url").notNull().default(""),
     /** The address shown in the carousel's browser bar. Display only. */
     previewUrlLabel: varchar("preview_url_label", { length: 120 }).notNull().default(""),
     /** Hex colour for the glow and shadow behind the preview, like #2AA3D8. */
@@ -86,8 +89,8 @@ export const pricingPackages = pgTable("pricing_packages", {
   summary: text("summary").notNull().default(""),
   /** Whole US dollars. */
   priceUsd: integer("price_usd").notNull(),
-  /** Whole Philippine pesos. Null hides the peso price. */
-  pricePhp: integer("price_php"),
+  /** Whole Australian dollars, shown as "≈ A$…" under the US price. Null hides it. */
+  priceAud: integer("price_aud"),
   /** Shows "From" before the price, for work that's quoted per project. */
   isFromPrice: boolean("is_from_price").notNull().default(false),
   billing: billing("billing").notNull().default("one_time"),
@@ -115,7 +118,7 @@ export const faqs = pgTable("faqs", {
   sortOrder: integer("sort_order").notNull().default(0),
 });
 
-export type Socials = { facebook?: string; instagram?: string; linkedin?: string; tiktok?: string };
+export type Socials = { facebook?: string; instagram?: string; linkedin?: string; github?: string; tiktok?: string };
 
 /** One row (id 1): settings the admin can change without a deploy. */
 export const siteSettings = pgTable("site_settings", {
@@ -124,6 +127,21 @@ export const siteSettings = pgTable("site_settings", {
   availabilityText: varchar("availability_text", { length: 80 }).notNull().default("Available for projects"),
   contactEmail: varchar("contact_email", { length: 254 }).notNull().default(""),
   socials: jsonb("socials").$type<Socials>().notNull().default({}),
+  /** IANA time zone for the "Our time" clock in the footer, like Asia/Manila or America/New_York. */
+  timeZone: varchar("time_zone", { length: 64 }).notNull().default("Asia/Manila"),
+});
+
+/** The people behind the studio, shown on /about and in the home page's about section. */
+export const teamMembers = pgTable("team_members", {
+  id: serial("id").primaryKey(),
+  name: varchar("name", { length: 120 }).notNull(),
+  role: varchar("role", { length: 80 }).notNull().default("Developer"),
+  /** A 4:5 portrait, like /team/name.jpg or an uploaded image. */
+  photo: text("photo"),
+  /** One line in their own words. Optional. */
+  shortBio: varchar("short_bio", { length: 200 }).notNull().default(""),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isVisible: boolean("is_visible").notNull().default(true),
 });
 
 export const inquiries = pgTable(
@@ -164,6 +182,8 @@ export type NewTestimonial = typeof testimonials.$inferInsert;
 export type Faq = typeof faqs.$inferSelect;
 export type NewFaq = typeof faqs.$inferInsert;
 export type SiteSettings = typeof siteSettings.$inferSelect;
+export type TeamMember = typeof teamMembers.$inferSelect;
+export type NewTeamMember = typeof teamMembers.$inferInsert;
 export type Inquiry = typeof inquiries.$inferSelect;
 export type NewInquiry = typeof inquiries.$inferInsert;
 export type InquiryStatus = (typeof inquiryStatus.enumValues)[number];

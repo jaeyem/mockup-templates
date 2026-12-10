@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/lib/db/client";
 import { tags } from "@/lib/db/queries";
 import { templates } from "@/lib/db/schema";
+import { externalPreviewWorks, previewTarget } from "@/lib/previews";
 import { templateSchema, type TemplateInput } from "@/lib/validation";
 import { adminAction, isUniqueViolation, zodFailure, type ActionResult } from "./result";
 
@@ -19,6 +20,17 @@ export async function saveTemplate(id: number | null, input: TemplateInput): Pro
     const parsed = templateSchema.safeParse(input);
     if (!parsed.success) return zodFailure(parsed.error);
     const d = { ...parsed.data, mobilePreviewImage: parsed.data.mobilePreviewImage || null };
+    // A published template must have a preview that works, so no "Live preview" button leads nowhere.
+    if (d.isPublished) {
+      const problem = await previewProblem(d.slug, d.livePreviewUrl);
+      if (problem) {
+        return {
+          ok: false,
+          message: "Preview missing. Fix the live preview address, or untick “Show on the website” and save it hidden for now.",
+          fieldErrors: { livePreviewUrl: problem },
+        };
+      }
+    }
     const db = await getDb();
     let previousSlug: string | undefined;
     try {
@@ -43,6 +55,20 @@ export async function saveTemplate(id: number | null, input: TemplateInput): Pro
     refresh(d.slug, previousSlug);
     redirect(`/admin/templates?saved=${encodeURIComponent(d.name)}`);
   });
+}
+
+/** Why a template's preview won't work, or null when it does. */
+async function previewProblem(slug: string, url: string): Promise<string | null> {
+  const target = previewTarget({ slug, livePreviewUrl: url });
+  if (target.kind === "internal") return null;
+  if (target.kind === "external") {
+    return (await externalPreviewWorks(target.href))
+      ? null
+      : "Preview missing: that address didn't load. Check that it opens in a browser.";
+  }
+  return url
+    ? `Preview missing: there's no ${url}. Add the HTML file to templates/ and deploy.`
+    : `Preview missing: there's no demo page for "${slug}". Add templates/${slug}.html and deploy, or enter another address.`;
 }
 
 export async function deleteTemplate(id: number): Promise<ActionResult> {

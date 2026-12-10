@@ -22,6 +22,7 @@ import {
   getPublishedTemplates,
   getServices,
   getSettings,
+  getTeam,
   getVisibleTestimonials,
 } from "@/lib/db/queries";
 import { topBlur } from "@/lib/blur";
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
 const CAROUSEL_LIMIT = 8;
 
 export default async function HomePage() {
-  const [projects, featured, templates, services, pricing, faqs, settings, testimonials] = await Promise.all([
+  const [projects, featured, templates, services, pricing, faqs, settings, testimonials, members] = await Promise.all([
     getPublishedProjects(),
     getFeaturedProjects(4),
     getPublishedTemplates(),
@@ -45,7 +46,9 @@ export default async function HomePage() {
     getFaqs(),
     getSettings(),
     getVisibleTestimonials(),
+    getTeam(),
   ]);
+  const team = await Promise.all(members.map(async (m) => ({ ...m, blur: await topBlur(m.photo, 0.8) })));
 
   // Blurred tops of the screenshots, shown in each frame until the real image loads.
   const carousel = await Promise.all(
@@ -78,7 +81,7 @@ export default async function HomePage() {
       <ServicesList services={services} />
       <Pricing packages={pricing} />
       <Process />
-      <AboutTeaser />
+      <AboutTeaser team={team} />
       <FaqSection faqs={faqs} />
       <ClosingCta email={settings.contactEmail} />
     </PageTransition>

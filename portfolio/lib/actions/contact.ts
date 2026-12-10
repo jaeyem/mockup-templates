@@ -7,6 +7,7 @@ import { getSettings } from "@/lib/db/queries";
 import { inquiries, pricingPackages, templates } from "@/lib/db/schema";
 import { sendInquiryAutoReply, sendInquiryNotification } from "@/lib/email";
 import { getIpHash, isRateLimited } from "@/lib/rate-limit";
+import { applyRetention } from "@/lib/retention";
 import { inquirySchema, type InquiryInput } from "@/lib/validation";
 
 export type ContactResult =
@@ -98,7 +99,12 @@ export async function submitInquiry(input: InquiryInput): Promise<ContactResult>
   // The inquiry is saved, so email problems never fail the submission. Send after responding.
   const context = { packageName, templateName };
   after(async () => {
-    await Promise.allSettled([sendInquiryNotification(saved, context), sendInquiryAutoReply(saved)]);
+    await Promise.allSettled([
+      sendInquiryNotification(saved, context),
+      sendInquiryAutoReply(saved),
+      // Clear expired spam-check hashes and old inquiries, as the privacy policy says.
+      applyRetention(db),
+    ]);
   });
 
   return { ok: true };

@@ -14,6 +14,7 @@ const groups = [
     { href: "/admin/services", label: "Services" },
     { href: "/admin/pricing", label: "Pricing" },
     { href: "/admin/testimonials", label: "Testimonials" },
+    { href: "/admin/team", label: "Team" },
     { href: "/admin/faqs", label: "FAQ" },
   ],
   [{ href: "/admin/settings", label: "Settings" }],

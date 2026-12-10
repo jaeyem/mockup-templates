@@ -166,6 +166,6 @@ export function applyDemo(site, demo) {
   // No invented ratings or reviews, and the footer credits the studio.
   if ("rating" in out) out.rating = { value: "", count: "", url: "" };
   if ("reviews" in out) out.reviews = [];
-  if ("studio" in out) out.studio = "StudioVertix";
+  if ("studio" in out) out.studio = "AI Vertix";
   return out;
 }

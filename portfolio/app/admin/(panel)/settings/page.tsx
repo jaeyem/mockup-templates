@@ -27,8 +27,10 @@ export default async function SettingsPage() {
             facebook: s.socials.facebook ?? "",
             instagram: s.socials.instagram ?? "",
             linkedin: s.socials.linkedin ?? "",
+            github: s.socials.github ?? "",
             tiktok: s.socials.tiktok ?? "",
           },
+          timeZone: s.timeZone,
         }}
       />
     </>

@@ -1,11 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import type { Template } from "@/lib/db/schema";
+import { previewTarget } from "@/lib/previews";
 import { formatPrice } from "@/lib/site";
 
-/** A template in a browser frame (the top of its full-page screenshot), with name, trade and price. */
+/**
+ * A template in a browser frame (the top of its full-page screenshot), with name, trade and price.
+ * The whole card opens the template's page; "Live preview" sits above that link and opens the demo.
+ */
 export function TemplateTile({ template, headingLevel = 2 }: { template: Template; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
+  const preview = previewTarget(template);
   return (
     <article className="group relative">
       <div className="overflow-hidden rounded-card border border-line bg-surface">
@@ -35,7 +41,22 @@ export function TemplateTile({ template, headingLevel = 2 }: { template: Templat
           {formatPrice(template.startingPrice)}
         </p>
       </div>
-      <p className="mt-1 text-base text-muted">{template.businessType}</p>
+      <div className="mt-1 flex items-baseline justify-between gap-4">
+        <p className="text-base text-muted">{template.businessType}</p>
+        {preview.kind === "missing" ? (
+          <span className="shrink-0 text-sm text-muted">Preview coming soon</span>
+        ) : (
+          <Link
+            href={preview.href}
+            aria-label={`Live preview of ${template.name}${preview.kind === "external" ? " (opens in a new tab)" : ""}`}
+            {...(preview.kind === "external" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="relative z-10 -my-2.5 inline-flex shrink-0 items-center gap-1 py-2.5 text-base font-medium underline decoration-line-strong underline-offset-[6px] transition-colors hover:decoration-accent"
+          >
+            Live preview
+            {preview.kind === "external" && <ArrowUpRight aria-hidden strokeWidth={2} className="size-4" />}
+          </Link>
+        )}
+      </div>
     </article>
   );
 }

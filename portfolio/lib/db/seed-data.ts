@@ -9,7 +9,15 @@
  * There are deliberately no testimonials and no client counts: the trust row and the
  * testimonials stay hidden until real ones are added.
  */
-import type { NewFaq, NewPricingPackage, NewProject, NewService, NewTemplate, SiteSettings } from "./schema";
+import type {
+  NewFaq,
+  NewPricingPackage,
+  NewProject,
+  NewService,
+  NewTeamMember,
+  NewTemplate,
+  SiteSettings,
+} from "./schema";
 
 /**
  * No projects are seeded: the work page only shows real client projects. Add each case study
@@ -160,9 +168,9 @@ export const seedTemplates: NewTemplate[] = templateRows.map((t, i) => ({
   startingPrice: 300,
   previewImage: `/template-shots/${t.slug}.jpg`,
   mobilePreviewImage: `/template-shots-mobile/${t.slug}.jpg`,
-  previewUrlLabel: `studiovertix.com/templates/${t.slug}`,
   accentColor: templateAccents[t.slug] ?? "#ff6b2c",
-  livePreviewUrl: `/previews/${t.slug}.html`,
+  // Empty: "Live preview" opens this template's own demo page at /preview/<slug>.
+  livePreviewUrl: "",
   sortOrder: i + 1,
   isPublished: true,
 }));
@@ -205,7 +213,6 @@ export const seedPricing: NewPricingPackage[] = [
     name: "Starter",
     summary: "A new business getting online for the first time.",
     priceUsd: 300,
-    pricePhp: null,
     isFromPrice: false,
     billing: "one_time",
     features: [
@@ -224,7 +231,6 @@ export const seedPricing: NewPricingPackage[] = [
     name: "Business",
     summary: "For businesses that want to update the site themselves and take bookings.",
     priceUsd: 650,
-    pricePhp: null,
     isFromPrice: false,
     billing: "one_time",
     features: [
@@ -242,7 +248,6 @@ export const seedPricing: NewPricingPackage[] = [
     name: "Custom web app",
     summary: "For tools built around how your business works.",
     priceUsd: 1200,
-    pricePhp: null,
     isFromPrice: true,
     billing: "one_time",
     features: [
@@ -257,9 +262,8 @@ export const seedPricing: NewPricingPackage[] = [
   },
   {
     name: "Care plan",
-    summary: "Optional, for any package. Cancel any month.",
+    summary: "Optional, for any package. Cancel any time with 30 days' notice.",
     priceUsd: 25,
-    pricePhp: null,
     isFromPrice: false,
     billing: "monthly",
     features: [
@@ -323,4 +327,23 @@ export const defaultSettings: SiteSettings = {
   availabilityText: "Available for projects",
   contactEmail: "",
   socials: {},
+  timeZone: "Asia/Manila",
 };
+
+/** The founders. Photos are 4:5 portraits in public/team/, replaceable from admin → Team. */
+export const seedTeam: NewTeamMember[] = [
+  {
+    name: "Kennely Ray Bucang",
+    role: "Developer",
+    photo: "/team/kennely-ray-bucang.jpg",
+    shortBio: "",
+    sortOrder: 1,
+  },
+  {
+    name: "Jan Michael Villanueva",
+    role: "Developer",
+    photo: "/team/jan-michael-villanueva.jpg",
+    shortBio: "",
+    sortOrder: 2,
+  },
+];

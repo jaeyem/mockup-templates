@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useEffect, useRef, type RefObject } from "react";
 import type { Template } from "@/lib/db/schema";
 import { easeOut } from "@/lib/motion";
+import { previewTarget } from "@/lib/previews";
+import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 export type PreviewMode = "desktop" | "mobile";
@@ -189,6 +191,7 @@ export function TemplateFrame({
   const viewport = useRef<HTMLDivElement>(null);
   const shot = useRef<HTMLDivElement>(null);
   const pill = useRef<HTMLSpanElement>(null);
+  const target = previewTarget(t);
   const phone = mode === "mobile" && Boolean(t.mobilePreviewImage);
   const src = phone ? t.mobilePreviewImage! : t.previewImage;
   usePreviewScroll(viewport, shot, src, playing, interactive);
@@ -230,7 +233,7 @@ export function TemplateFrame({
           </span>
           <span className="mx-auto flex h-7 w-[min(26rem,62%)] items-center justify-center gap-1.5 rounded-full bg-raised px-3 text-xs text-muted">
             <LockIcon />
-            <span className="truncate">{t.previewUrlLabel || `studiovertix.com/templates/${t.slug}`}</span>
+            <span className="truncate">{t.previewUrlLabel || `${site.host}/preview/${t.slug}`}</span>
           </span>
           <span className="w-12" />
         </motion.div>
@@ -267,20 +270,25 @@ export function TemplateFrame({
             />
           )}
         </div>
-        {interactive && (
+        {/* Clicking the screenshot opens the live preview too. Hidden from the keyboard and screen readers:
+            the "Live preview" button beside it is the same link. */}
+        {target.kind !== "missing" && (
           <Link
-            href={`/templates/${t.slug}`}
+            href={target.href}
             tabIndex={-1}
             aria-hidden
             className="absolute inset-0 z-10 cursor-pointer"
             prefetch={false}
+            {...(target.kind === "external" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
-            <span
-              ref={pill}
-              className="pointer-events-none absolute top-0 left-0 rounded-full bg-fg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-canvas opacity-0 shadow-lg transition-opacity duration-200 group-hover/frame:opacity-100"
-            >
-              Open live preview
-            </span>
+            {interactive && (
+              <span
+                ref={pill}
+                className="pointer-events-none absolute top-0 left-0 rounded-full bg-fg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-canvas opacity-0 shadow-lg transition-opacity duration-200 group-hover/frame:opacity-100"
+              >
+                Open live preview
+              </span>
+            )}
           </Link>
         )}
       </motion.div>

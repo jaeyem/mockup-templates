@@ -16,6 +16,7 @@ const socials = [
   ["facebook", "Facebook"],
   ["instagram", "Instagram"],
   ["linkedin", "LinkedIn"],
+  ["github", "GitHub"],
   ["tiktok", "TikTok"],
 ] as const;
 
@@ -76,13 +77,27 @@ export function SettingsForm({ initial }: { initial: FormValues }) {
         <FieldShell
           id="contactEmail"
           label="Public email"
-          hint="Shown in the footer and on the contact page. Leave empty to use janmichael@studiovertix.com. Inquiries are always emailed to the INQUIRY_EMAIL inbox."
+          hint="Shown in the footer and on the contact page. Leave empty to use the address in lib/site.ts. Inquiries are always emailed to the INQUIRY_EMAIL inbox."
           error={errors.contactEmail?.message}
         >
           <input
             {...register("contactEmail")}
             {...fieldAria("contactEmail", { hasHint: true, error: errors.contactEmail?.message })}
             type="email"
+            className={adminInput}
+          />
+        </FieldShell>
+        <FieldShell
+          id="timeZone"
+          label="Our time zone"
+          hint="For the “Our time” clock in the footer. A name like Asia/Manila, America/New_York or Australia/Sydney."
+          error={errors.timeZone?.message}
+        >
+          <input
+            {...register("timeZone")}
+            {...fieldAria("timeZone", { hasHint: true, error: errors.timeZone?.message })}
+            autoComplete="off"
+            spellCheck={false}
             className={adminInput}
           />
         </FieldShell>

@@ -18,6 +18,7 @@ import {
 } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
+import { LivePreviewLink } from "@/components/site/live-preview-link";
 import { formatPrice } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { ModeToggle, Odometer, TemplateFrame, type CarouselTemplate, type PreviewMode } from "./template-frame";
@@ -231,7 +232,11 @@ function Deck({ templates }: { templates: CarouselTemplate[] }) {
                 aria-roledescription="slide"
                 aria-label={`Template ${i + 1} of ${total}: ${t.name}`}
                 inert={i !== active}
-                className="tc-slide absolute inset-0 grid grid-cols-[minmax(0,30fr)_minmax(0,68fr)] content-center gap-x-[2.5vw]"
+                // Only the slide in front takes clicks; the ones stacked behind it and those still moving don't.
+                className={cn(
+                  "tc-slide absolute inset-0 grid grid-cols-[minmax(0,30fr)_minmax(0,68fr)] content-center gap-x-[2.5vw]",
+                  i !== active && "pointer-events-none",
+                )}
               >
                 {/* Info: the number sits level with the top of the frame, the details with its bottom. */}
                 <div className="flex min-h-0 flex-col justify-between gap-8 py-1">
@@ -269,11 +274,9 @@ function Deck({ templates }: { templates: CarouselTemplate[] }) {
                       <Price t={t} />
                     </Line>
                     <Line>
-                      <div className="flex flex-wrap gap-3 pt-1">
+                      <div className="relative z-10 flex flex-wrap gap-3 pt-1">
                         <ButtonLink href={`/contact?template=${t.slug}`}>Use this template</ButtonLink>
-                        <ButtonLink href={`/templates/${t.slug}`} variant="secondary">
-                          Live preview
-                        </ButtonLink>
+                        <LivePreviewLink template={t} />
                       </div>
                     </Line>
                     {t.mobilePreviewImage && (
@@ -317,11 +320,14 @@ function Deck({ templates }: { templates: CarouselTemplate[] }) {
           {/* Progress rail */}
           <nav aria-label="Choose a template" className="flex w-8 shrink-0 items-center justify-center">
             <div className="relative">
-              <span aria-hidden className="absolute top-3.5 bottom-3.5 left-[calc(50%-0.5px)] w-px bg-line" />
+              <span
+                aria-hidden
+                className="pointer-events-none absolute top-3.5 bottom-3.5 left-[calc(50%-0.5px)] w-px bg-line"
+              />
               <span
                 aria-hidden
                 data-rail-fill
-                className="absolute top-3.5 bottom-3.5 left-[calc(50%-0.5px)] w-px bg-fg"
+                className="pointer-events-none absolute top-3.5 bottom-3.5 left-[calc(50%-0.5px)] w-px bg-fg"
                 style={{ transform: "scaleY(0)", transformOrigin: "50% 0%" }}
               />
               <ol className="relative flex flex-col gap-1.5">
@@ -451,13 +457,11 @@ function Stack({ templates }: { templates: CarouselTemplate[] }) {
                 <Price t={t} />
               </Line>
               <Line index={3}>
-                <div className="flex gap-3 pt-2">
+                <div className="relative z-10 flex gap-3 pt-2">
                   <ButtonLink href={`/contact?template=${t.slug}`} className="flex-1">
                     Use this template
                   </ButtonLink>
-                  <ButtonLink href={`/templates/${t.slug}`} variant="secondary" className="flex-1">
-                    Preview
-                  </ButtonLink>
+                  <LivePreviewLink template={t} label="Preview" className="flex-1" />
                 </div>
               </Line>
             </div>
@@ -492,9 +496,7 @@ function List({ templates }: { templates: CarouselTemplate[] }) {
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
             <ButtonLink href={`/contact?template=${t.slug}`}>Use this template</ButtonLink>
-            <ButtonLink href={`/templates/${t.slug}`} variant="secondary">
-              Live preview
-            </ButtonLink>
+            <LivePreviewLink template={t} />
           </div>
         </li>
       ))}

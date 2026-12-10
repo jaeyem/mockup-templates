@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { requireAdminPage } from "@/lib/auth";
 import { listTemplates } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
+import { previewTarget } from "@/lib/previews";
 import { formatPrice } from "@/lib/site";
 
 /** Admin is private and per-request: navigations may block on the session check. */
@@ -39,7 +40,14 @@ export default async function AdminListPage({ searchParams }: PageProps<"/admin/
             href: `/admin/templates/${r.id}`,
             title: r.name,
             meta: `${r.businessType}, from ${formatPrice(r.startingPrice)}`,
-            badge: <VisibilityBadge on={r.isPublished} />,
+            badge:
+              previewTarget(r).kind === "missing" ? (
+                <span className="rounded-full bg-danger px-2.5 py-0.5 text-sm font-semibold text-canvas">
+                  Preview missing
+                </span>
+              ) : (
+                <VisibilityBadge on={r.isPublished} />
+              ),
           }))}
         />
       )}

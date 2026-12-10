@@ -1,4 +1,4 @@
-import type { Faq, PricingPackage, SiteSettings } from "@/lib/db/schema";
+import type { Faq, PricingPackage, SiteSettings, TeamMember } from "@/lib/db/schema";
 import { site } from "@/lib/site";
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
@@ -50,7 +50,10 @@ export function businessJsonLd(settings: SiteSettings, packages: PricingPackage[
     ...(settings.contactEmail ? { email: settings.contactEmail } : {}),
     ...(sameAs.length ? { sameAs } : {}),
     serviceType: ["Website design and development", "Website templates", "Web applications", "Online booking"],
-    areaServed: "Worldwide",
+    areaServed: [
+      { "@type": "Country", name: "United States" },
+      { "@type": "Country", name: "Australia" },
+    ],
     ...(packages.length
       ? {
           hasOfferCatalog: {
@@ -60,6 +63,28 @@ export function businessJsonLd(settings: SiteSettings, packages: PricingPackage[
           },
         }
       : {}),
+  };
+}
+
+/** The about page: the studio and the people in it. */
+export function aboutJsonLd(team: TeamMember[]): Record<string, Json> {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    url: `${site.url}/about`,
+    about: {
+      "@type": "Organization",
+      "@id": `${site.url}/#business`,
+      name: site.name,
+      url: site.url,
+      founder: team.map((m) => ({
+        "@type": "Person",
+        name: m.name,
+        jobTitle: m.role,
+        ...(m.photo ? { image: m.photo.startsWith("/") ? `${site.url}${m.photo}` : m.photo } : {}),
+        worksFor: { "@id": `${site.url}/#business` },
+      })),
+    },
   };
 }
 

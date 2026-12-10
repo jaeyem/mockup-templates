@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import { PageTransition } from "@/components/motion/page-transition";
 import { ClosingCta } from "@/components/home/closing-cta";
 import { Process } from "@/components/home/process";
-import { VertexMark } from "@/components/site/logo";
+import { JsonLd, aboutJsonLd } from "@/components/site/json-ld";
 import { PageIntro } from "@/components/site/page-intro";
+import { FounderCard } from "@/components/site/team";
 import { Testimonials } from "@/components/site/testimonials";
-import { getSettings, getVisibleTestimonials } from "@/lib/db/queries";
+import { topBlur } from "@/lib/blur";
+import { getSettings, getTeam, getVisibleTestimonials } from "@/lib/db/queries";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
-  description: `${site.name} is a small web studio that builds websites and web apps for businesses getting online for the first time.`,
+  description: `${site.name} is a small team of developers building websites and web apps for small businesses in the US and Australia.`,
   alternates: { canonical: "/about" },
 };
 
@@ -24,8 +26,8 @@ const principles = [
     text: "We explain choices in terms of your customers, not technology. The price is fixed in writing before we start.",
   },
   {
-    title: "You own everything",
-    text: "Your domain, your hosting account, your content. If you ever leave, you take it all with you.",
+    title: "You own your site",
+    text: "Your domain, your hosting account, your content. Once it's paid for, the finished site is yours to keep or move.",
   },
   {
     title: "Made to last",
@@ -34,49 +36,62 @@ const principles = [
 ];
 
 export default async function AboutPage() {
-  const [settings, testimonials] = await Promise.all([getSettings(), getVisibleTestimonials()]);
+  const [settings, testimonials, members] = await Promise.all([getSettings(), getVisibleTestimonials(), getTeam()]);
+  const team = await Promise.all(members.map(async (m) => ({ ...m, blur: await topBlur(m.photo, 0.8) })));
+
   return (
     <PageTransition>
+      <JsonLd data={aboutJsonLd(members)} />
       <PageIntro title="About">
-        {site.name} is a small web studio for businesses that don&apos;t have a website yet, or have one that no longer
-        works for them.
+        {site.name} is a small team of developers. We build websites for small businesses in the United States and
+        Australia.
       </PageIntro>
 
       <section aria-labelledby="story-heading" className="container-page pb-[var(--section)]">
-        <div className="grid gap-10 lg:grid-cols-12 lg:items-start">
-          {/* PLACEHOLDER: swap this frame for a real photo of the studio or team. */}
-          <div
-            className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-card border border-line bg-surface lg:col-span-5"
-            role="img"
-            aria-label="Photo placeholder for the StudioVertix team"
-          >
-            <VertexMark className="h-16 opacity-80" />
-            <p className="absolute bottom-4 left-4 text-sm text-muted">Team photo goes here (placeholder)</p>
-          </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <h2 id="story-heading" className="type-heading text-4xl">
-              Why we started
-            </h2>
-            {/* PLACEHOLDER story: replace with the studio's real one. */}
-            <div className="measure mt-6 space-y-4 text-lg text-muted">
-              <p>
-                Walk down any main street and you&apos;ll find great businesses that are almost invisible online: a café
-                with a queue out the door and no menu on Google, a salon booked through text messages, a repair shop
-                that only exists on a flyer.
-              </p>
-              <p>
-                Most of them aren&apos;t short of customers who&apos;d find them. They&apos;re short of a website that
-                was quick to make, cheap to run and easy to change. That&apos;s what we build.
-              </p>
-              <p className="text-sm">(Placeholder story: replace it with your own.)</p>
+        <div className="grid gap-x-16 gap-y-14 lg:grid-cols-12 lg:items-start">
+          {team.length > 0 && (
+            <div className="lg:col-span-5">
+              <h2 className="sr-only">The team</h2>
+              <ul className="grid max-w-[34rem] grid-cols-1 gap-8 min-[460px]:grid-cols-2 min-[460px]:gap-5">
+                {team.map((m, i) => (
+                  <li key={m.id} className="max-w-[17rem]">
+                    <FounderCard member={m} priority={i < 2} />
+                  </li>
+                ))}
+              </ul>
             </div>
+          )}
+
+          <div className={team.length > 0 ? "lg:col-span-6 lg:col-start-7 lg:pt-2" : "lg:col-span-8"}>
+            <h2 id="story-heading" className="type-heading text-4xl">
+              Why we started {site.name}
+            </h2>
+            <div className="measure mt-6 space-y-5 text-lg text-muted">
+              <p>
+                We&apos;ve always loved building websites and web apps. But we noticed something: a lot of what we built
+                just sat there, unused. Building for the sake of building wasn&apos;t productive, and it wasn&apos;t
+                helping anyone.
+              </p>
+              <p>
+                So we turned it around. Now we build websites for businesses that actually need them: real sites for
+                real customers, doing real work every day. Every project we take on gets used, and that&apos;s what
+                keeps us building.
+              </p>
+            </div>
+            <p className="measure mt-10 border-t border-line pt-6 text-lg">
+              <span className="font-medium">How we work: </span>
+              <span className="text-muted">
+                we&apos;re a small team, so you talk directly to the developers building your site. The price is clear
+                and agreed in writing before we start, with no surprises later.
+              </span>
+            </p>
           </div>
         </div>
       </section>
 
       <section aria-labelledby="principles-heading" className="container-page pb-[var(--section)]">
         <h2 id="principles-heading" className="type-heading text-4xl">
-          How we work
+          What you can count on
         </h2>
         <ul className="mt-10 grid gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-2">
           {principles.map((p) => (

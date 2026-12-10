@@ -148,7 +148,7 @@ export function TemplateForm({ template }: { template?: Template }) {
         <FieldShell
           id="previewUrlLabel"
           label="Address in the browser bar"
-          hint="Display only, like studiovertix.com/templates/plumbing. Empty uses that pattern."
+          hint="Display only. Empty shows this site's address and /preview/<slug>."
           error={err("previewUrlLabel")}
         >
           <input
@@ -190,7 +190,7 @@ export function TemplateForm({ template }: { template?: Template }) {
         <FieldShell
           id="livePreviewUrl"
           label="Live preview address"
-          hint="A file in public/previews, like /previews/plumbing.html, or an https:// address."
+          hint="Leave empty to use this template's own demo page (templates/<slug>.html). Or another demo page, like /previews/plumbing.html, or an https:// address, which opens in a new tab. A published template needs a preview that works."
           error={err("livePreviewUrl")}
         >
           <input

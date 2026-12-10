@@ -1,0 +1,19 @@
+{
+  "generatedBy": "scripts/sync-templates.mjs",
+  "demos": [
+    "auto-repair",
+    "auto-repair-2",
+    "cleaning-services",
+    "cleaning-services-2",
+    "electrician",
+    "electrician-2",
+    "hvac",
+    "hvac-2",
+    "landscaping",
+    "landscaping-2",
+    "plumbing",
+    "plumbing-2",
+    "roofing",
+    "roofing-2"
+  ]
+}

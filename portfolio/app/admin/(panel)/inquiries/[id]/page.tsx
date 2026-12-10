@@ -10,6 +10,7 @@ import { deleteInquiry } from "@/lib/actions/inquiries";
 import { requireAdminPage } from "@/lib/auth";
 import { getInquiryById } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
+import { site } from "@/lib/site";
 
 /** Admin is private and per-request: navigations may block on the session check. */
 export const instant = false;
@@ -64,7 +65,7 @@ export default async function InquiryPage({ params }: PageProps<"/admin/inquirie
     ] as [string, React.ReactNode][]
   ).filter(([, v]) => Boolean(v));
 
-  const subject = q.businessName ? `Your website for ${q.businessName}` : "Your project with StudioVertix";
+  const subject = q.businessName ? `Your website for ${q.businessName}` : `Your project with ${site.name}`;
 
   return (
     <>

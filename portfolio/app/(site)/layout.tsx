@@ -19,7 +19,12 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer email={settings.contactEmail} socials={settings.socials} />
+      <Footer
+        email={settings.contactEmail}
+        socials={settings.socials}
+        availability={settings.availabilityOn ? settings.availabilityText : null}
+        timeZone={settings.timeZone}
+      />
       <MobileCta />
     </SmoothScroll>
   );

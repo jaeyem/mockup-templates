@@ -29,6 +29,20 @@
       "when": 1796915548136,
       "tag": "0003_template_carousel",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796926222845,
+      "tag": "0004_team_and_preview",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796926227311,
+      "tag": "0005_drop_peso_price",
+      "breakpoints": true
     }
   ]
 }

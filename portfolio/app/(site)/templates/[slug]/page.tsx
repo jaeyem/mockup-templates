@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, Check } from "lucide-react";
 import { PageTransition } from "@/components/motion/page-transition";
+import { LivePreviewLink } from "@/components/site/live-preview-link";
 import { TemplatePreview } from "@/components/site/template-preview";
 import { TemplateTile } from "@/components/site/template-tile";
 import { ButtonLink } from "@/components/ui/button";
 import { getPublishedTemplate, getPublishedTemplates } from "@/lib/db/queries";
+import { previewTarget } from "@/lib/previews";
 import { formatPrice } from "@/lib/site";
 
 const EMPTY_SLUG = "__none__";
@@ -59,6 +62,7 @@ async function TemplateDetail({ params }: { params: PageProps<"/templates/[slug]
 
   const sameType = all.filter((t) => t.businessType === template.businessType && t.id !== template.id);
   const others = (sameType.length ? sameType : all.filter((t) => t.id !== template.id)).slice(0, 3);
+  const preview = previewTarget(template);
 
   return (
     <>
@@ -87,20 +91,32 @@ async function TemplateDetail({ params }: { params: PageProps<"/templates/[slug]
               <ButtonLink href={`/contact?template=${template.slug}`} size="lg">
                 Use this template
               </ButtonLink>
-              <ButtonLink href={template.livePreviewUrl} target="_blank" rel="noopener" variant="secondary" size="lg">
-                Open full screen
-                <ArrowUpRight aria-hidden strokeWidth={2} className="size-4" />
-                <span className="sr-only"> (opens in a new tab)</span>
-              </ButtonLink>
+              <LivePreviewLink template={template} size="lg" />
             </div>
           </div>
         </div>
 
         <div className="mt-14">
-          <TemplatePreview src={template.livePreviewUrl} title={`Live preview of the ${template.name} template`} />
+          {preview.kind === "internal" ? (
+            <TemplatePreview src={preview.src} title={`Live preview of the ${template.name} template`} />
+          ) : (
+            // Not framed: an outside site may refuse to be shown in a frame, and a missing demo has nothing to show.
+            <div className="relative h-[min(78dvh,52rem)] overflow-y-auto rounded-card border border-line bg-surface">
+              <Image
+                src={template.previewImage}
+                alt={`Screenshot of the ${template.name} template`}
+                width={1280}
+                height={5600}
+                sizes="(min-width: 1280px) 1200px, 100vw"
+                className="h-auto w-full"
+              />
+            </div>
+          )}
         </div>
         <p className="mt-4 text-base text-muted">
-          A working preview. Buttons and forms don&apos;t send anything, and text in brackets is where your details go.
+          {preview.kind === "internal"
+            ? "A working preview with a made-up business. Buttons and forms don’t send anything."
+            : "A screenshot of the template."}
         </p>
 
         {template.features.length > 0 && (

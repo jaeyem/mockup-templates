@@ -232,7 +232,7 @@ export function ContactForm({
                     </Select>
                   )}
                 </Field>
-                <Field label="Budget" optional error={errors.budgetRange}>
+                <Field label="Budget (USD)" optional error={errors.budgetRange}>
                   {(p) => (
                     <Select {...p} {...register("budgetRange")}>
                       <option value="">Choose one</option>
@@ -282,6 +282,16 @@ export function ContactForm({
             </Button>
             <p className="text-sm text-muted">Free, and there&apos;s no obligation.</p>
           </div>
+          <p className="text-sm text-muted">
+            By sending this, you agree to our{" "}
+            <Link
+              href="/privacy"
+              className="text-fg underline decoration-line-strong underline-offset-4 hover:decoration-accent"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
         </motion.form>
       )}
     </AnimatePresence>

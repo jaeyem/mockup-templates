@@ -1,38 +1,24 @@
-import { VertexMark } from "@/components/site/logo";
+import { TeamAvatars, type TeamCardMember } from "@/components/site/team";
 import { TextLink } from "@/components/ui/button";
 
-/**
- * About, in short. PLACEHOLDER: the photo frame waits for a real photo of the studio or team
- * (put it in public/ and swap the frame for an <Image>).
- */
-export function AboutTeaser() {
+/** About, in short: the founders' faces, the story in one line, and the way to the full page. */
+export function AboutTeaser({ team }: { team: TeamCardMember[] }) {
   return (
     <section aria-labelledby="about-heading" className="container-page section">
-      <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
-        <div
-          className="relative grid aspect-[4/5] place-items-center overflow-hidden rounded-card border border-line bg-surface lg:col-span-5"
-          role="img"
-          aria-label="Photo placeholder for the StudioVertix team"
-        >
-          <VertexMark className="h-16 opacity-80" />
-          <p className="absolute bottom-4 left-4 text-sm text-muted">Team photo goes here (placeholder)</p>
-        </div>
-        <div className="lg:col-span-6 lg:col-start-7">
-          <h2 id="about-heading" className="type-heading text-4xl">
-            A small studio that answers its own messages.
+      <div className="grid gap-10 border-t border-line pt-12 lg:grid-cols-12 lg:items-end lg:pt-16">
+        <div className="lg:col-span-7">
+          <h2 id="about-heading" className="type-heading max-w-[18ch] text-4xl">
+            A small team that answers its own messages.
           </h2>
-          <div className="measure mt-6 space-y-4 text-muted">
-            <p>
-              StudioVertix started with a simple idea: plenty of good businesses still can&apos;t be found online, and
-              most web agencies are too expensive or too slow for them.
-            </p>
-            <p>
-              So we keep it small and direct. You talk to the people building your site, the price is fixed before we
-              start, and you own everything when we&apos;re done.
-            </p>
-          </div>
-          <TextLink href="/about" className="mt-8 inline-block">
-            More about the studio
+        </div>
+        <div className="lg:col-span-5">
+          <TeamAvatars team={team} />
+          <p className="measure mt-6 text-lg text-muted">
+            We kept building projects nobody used, so now we only build websites that businesses actually need, and
+            use every day.
+          </p>
+          <TextLink href="/about" className="mt-6 inline-block">
+            Meet the team
           </TextLink>
         </div>
       </div>

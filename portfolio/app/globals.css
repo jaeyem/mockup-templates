@@ -230,6 +230,37 @@ html.lenis body {
 .prose-case strong {
   color: var(--color-fg);
 }
+/* The footer's oversized name: quiet, edge to edge, letters rising in once (footer-parts.tsx). */
+.footer-wordmark p {
+  font-size: 38.6cqw;
+  /* Solid, not see-through: the letters overlap a little and would show darker seams. */
+  color: color-mix(in oklab, var(--color-fg) 13%, var(--color-canvas));
+}
+.footer-wordmark[data-armed] span {
+  transform: translateY(105%);
+  transition: transform 1100ms var(--ease-out) calc(var(--i, 0) * 55ms);
+}
+.footer-wordmark[data-armed][data-shown] span {
+  transform: none;
+}
+
+/* "The short version" at the top of the privacy policy and terms. */
+.prose-case .short-version {
+  border: 1px solid color-mix(in oklab, var(--color-accent) 50%, var(--color-line));
+  background: color-mix(in oklab, var(--color-accent) 6%, var(--color-surface));
+  border-radius: var(--radius-card);
+  padding: 1.4em 1.6em 1.5em;
+}
+.prose-case .short-version h2 {
+  margin-top: 0;
+  font-size: var(--text-xl);
+}
+.prose-case .short-version > * + * {
+  margin-top: 0.8em;
+}
+.prose-case .short-version + h2 {
+  margin-top: 1.8em;
+}
 
 /* Route transitions (React <ViewTransition>). Transform and opacity only. */
 ::view-transition-old(.page-exit) {

@@ -1,0 +1,1 @@
+ALTER TABLE "pricing_packages" DROP COLUMN "price_php";

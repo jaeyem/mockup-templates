@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { ButtonLink, TextLink } from "@/components/ui/button";
 import type { PricingPackage } from "@/lib/db/schema";
-import { formatPeso, formatPrice, site } from "@/lib/site";
+import { formatAud, formatPrice, site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function Price({ p, size = "lg" }: { p: PricingPackage; size?: "lg" | "md" }) {
@@ -19,10 +19,11 @@ function Price({ p, size = "lg" }: { p: PricingPackage; size?: "lg" | "md" }) {
         </span>
         <span className="text-muted">{p.billing === "monthly" ? "a month" : "one time"}</span>
       </p>
-      {p.pricePhp != null && (
+      {p.priceAud != null && (
         <p className="nums mt-2 text-sm text-muted">
-          About {formatPeso(p.pricePhp)}
+          ≈ {formatAud(p.priceAud)}
           {p.billing === "monthly" ? " a month" : ""}
+          <span className="sr-only"> (approximate price in Australian dollars)</span>
         </p>
       )}
     </div>

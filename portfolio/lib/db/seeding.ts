@@ -9,11 +9,20 @@ import {
   seedPricing,
   seedProjects,
   seedServices,
+  seedTeam,
   seedTemplates,
 } from "./seed-data";
 
 /** Tables that get placeholder content. Testimonials are left out on purpose: never seed quotes nobody said. */
-export const seededTables = ["projects", "templates", "services", "pricing_packages", "faqs", "site_settings"] as const;
+export const seededTables = [
+  "projects",
+  "templates",
+  "services",
+  "pricing_packages",
+  "faqs",
+  "site_settings",
+  "team_members",
+] as const;
 export type SeededTable = (typeof seededTables)[number];
 
 async function isEmpty(db: Database, table: PgTable) {
@@ -61,6 +70,7 @@ export async function seedDatabase(
   if (want.has("services")) await fillIfEmpty("Services", schema.services, seedServices);
   if (want.has("pricing_packages")) await fillIfEmpty("Pricing packages", schema.pricingPackages, seedPricing);
   if (want.has("faqs")) await fillIfEmpty("FAQs", schema.faqs, seedFaqs);
+  if (want.has("team_members")) await fillIfEmpty("Team members", schema.teamMembers, seedTeam);
 
   if (want.has("site_settings")) {
     await db
@@ -69,7 +79,7 @@ export async function seedDatabase(
       .onConflictDoNothing({ target: schema.siteSettings.id });
     log("Settings ready");
   }
-  log("Everything seeded except the templates is placeholder content: replace it from /admin.");
+  log("Everything seeded except the templates and the team is placeholder content: replace it from /admin.");
 }
 
 /**

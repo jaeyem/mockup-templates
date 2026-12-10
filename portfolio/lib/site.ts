@@ -1,19 +1,26 @@
-/** The studio inbox: new inquiries are emailed here, and it's the public address until one is set in admin → Settings. */
+/**
+ * The studio inbox: new inquiries are emailed here, and it's the public address until one is set in admin → Settings.
+ * The privacy and terms pages use it too (lib/legal.ts), unless PRIVACY_EMAIL is set.
+ */
 const studioEmail = "janmichael@studiovertix.com";
 
 /** Site-wide constants. Things the owner changes often (availability, email, socials) live in admin → Settings. */
 export const site = {
-  name: "StudioVertix",
+  name: "AI Vertix",
   role: "Websites and web apps for growing businesses",
   description:
-    "StudioVertix builds websites and web apps for businesses that don't have one yet. Fast, made for phones and built to bring customers. Simple prices from $300.",
+    "AI Vertix builds websites and web apps for small businesses in the US and Australia. Fast, made for phones and built to bring customers. Simple prices from US$300.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  /** The address without https://, like "www.example.com". Shown in the carousel's browser bar. */
+  get host(): string {
+    return new URL(this.url).host;
+  },
   /** Public email used until one is saved in admin → Settings, and in demo mode. */
   fallbackEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || studioEmail,
   /** Where new inquiries from the contact form are sent. */
   inquiryEmail: process.env.INQUIRY_EMAIL || studioEmail,
   /** Payment terms shown under the pricing. */
-  paymentTerms: "Half to start, half at launch. The price is fixed in writing before any work begins.",
+  paymentTerms: "Half to start, half before launch. Prices are in US dollars and fixed in writing before any work begins.",
 } as const;
 
 /** What we build with, shown under the statement on the home page. */
@@ -112,14 +119,15 @@ export const budgetRanges = [
 export const timelines = ["As soon as possible", "Within a month", "In 1 to 3 months", "Just exploring"] as const;
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const php = new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", maximumFractionDigits: 0 });
+const aud = new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD", maximumFractionDigits: 0 });
 
 /** Whole US dollars, like "$650". */
 export function formatPrice(amount: number): string {
   return usd.format(amount);
 }
 
-/** Whole pesos, like "₱37,000". */
-export function formatPeso(amount: number): string {
-  return php.format(amount);
+/** Whole Australian dollars, always marked as A$, like "A$460". */
+export function formatAud(amount: number): string {
+  // en-AU writes "$460"; spell out which dollar, since US prices sit right beside it.
+  return `A${aud.format(amount).replace(/^A?$/, "$")}`;
 }

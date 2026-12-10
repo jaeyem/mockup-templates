@@ -97,12 +97,15 @@ export const templateSchema = z.object({
     .trim()
     .regex(/^#[0-9a-fA-F]{6}$/, "Use a six-digit hex colour, like #2AA3D8.")
     .transform((v) => v.toLowerCase()),
+  /** Empty for the template's own demo page; /previews/<file>.html for another one; https:// for an outside site. */
   livePreviewUrl: z
     .string()
     .trim()
-    .min(1, "Enter the preview address, like /previews/plumbing.html.")
     .max(500)
-    .refine((v) => v.startsWith("/") || /^https:\/\//.test(v), "Use a path starting with / or an https:// address."),
+    .refine(
+      (v) => v === "" || /^\/previews\/[a-z0-9-]+\.html$/.test(v) || (/^https:\/\//.test(v) && URL.canParse(v)),
+      "Leave it empty, use a demo page like /previews/plumbing.html, or an https:// address.",
+    ),
   sortOrder,
   isPublished: z.boolean(),
 });
@@ -120,7 +123,7 @@ export const pricingSchema = z.object({
   name: z.string().trim().min(1, "Enter a name.").max(80),
   summary: z.string().trim().max(200),
   priceUsd: z.number().int().min(0).max(10_000_000),
-  pricePhp: z.number().int().min(0).max(1_000_000_000).nullable(),
+  priceAud: z.number().int().min(0).max(10_000_000).nullable(),
   isFromPrice: z.boolean(),
   billing: z.enum(["one_time", "monthly"]),
   features: shortList,
@@ -147,6 +150,16 @@ export const testimonialSchema = z.object({
 });
 export type TestimonialInput = z.infer<typeof testimonialSchema>;
 
+export const teamMemberSchema = z.object({
+  name: z.string().trim().min(1, "Enter their name.").max(120),
+  role: z.string().trim().min(1, "Enter their role, like Developer.").max(80),
+  photo: imagePath,
+  shortBio: z.string().trim().max(200, "Keep it to one line, under 200 characters."),
+  sortOrder,
+  isVisible: z.boolean(),
+});
+export type TeamMemberInput = z.infer<typeof teamMemberSchema>;
+
 const socialUrl = optionalUrl;
 export const settingsSchema = z.object({
   availabilityOn: z.boolean(),
@@ -156,7 +169,26 @@ export const settingsSchema = z.object({
     .trim()
     .max(254)
     .refine((v) => v === "" || z.email().safeParse(v).success, "Enter an email address like name@example.com."),
-  socials: z.object({ facebook: socialUrl, instagram: socialUrl, linkedin: socialUrl, tiktok: socialUrl }),
+  socials: z.object({
+    facebook: socialUrl,
+    instagram: socialUrl,
+    linkedin: socialUrl,
+    github: socialUrl,
+    tiktok: socialUrl,
+  }),
+  timeZone: z
+    .string()
+    .trim()
+    .min(1, "Enter a time zone, like Asia/Manila.")
+    .max(64)
+    .refine((v) => {
+      try {
+        new Intl.DateTimeFormat("en", { timeZone: v });
+        return true;
+      } catch {
+        return false;
+      }
+    }, "Use a time zone name like Asia/Manila, America/New_York or Australia/Sydney."),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
 

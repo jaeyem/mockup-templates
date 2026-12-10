@@ -13,6 +13,7 @@
  */
 import { config } from "dotenv";
 import { sql } from "drizzle-orm";
+import { applyRetention } from "../retention";
 import { connect, type Database } from "./connect";
 import { removeRetiredPlaceholders, seedDatabase, seededTables, type SeededTable } from "./seeding";
 
@@ -62,6 +63,11 @@ async function main() {
     await seedDatabase(db, (m) => console.log(`db:migrate: ${m}`), created);
   }
   if (before.has("projects")) await removeRetiredPlaceholders(db, (m) => console.log(`db:migrate: ${m}`));
+  // The retention periods promised in the privacy policy (lib/legal.ts).
+  const { ipCleared, inquiriesDeleted } = await applyRetention(db);
+  if (ipCleared || inquiriesDeleted) {
+    console.log(`db:migrate: retention: cleared ${ipCleared} spam-check hashes, deleted ${inquiriesDeleted} old inquiries.`);
+  }
   process.exit(0);
 }
 

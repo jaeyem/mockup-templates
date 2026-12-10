@@ -8,6 +8,7 @@ import {
   projects,
   services,
   siteSettings,
+  teamMembers,
   templates,
   testimonials,
   type InquiryStatus,
@@ -138,5 +139,14 @@ export async function getFaqById(id: number) {
 /** The settings row as stored (no fallbacks), or null before the first save. */
 export async function getStoredSettings() {
   const [row] = await (await getDb()).select().from(siteSettings).where(eq(siteSettings.id, 1)).limit(1);
+  return row ?? null;
+}
+
+export async function listTeam() {
+  return (await getDb()).select().from(teamMembers).orderBy(asc(teamMembers.sortOrder), asc(teamMembers.id));
+}
+
+export async function getTeamMemberById(id: number) {
+  const [row] = await (await getDb()).select().from(teamMembers).where(eq(teamMembers.id, id)).limit(1);
   return row ?? null;
 }

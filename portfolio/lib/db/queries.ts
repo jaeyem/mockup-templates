@@ -9,6 +9,7 @@ import {
   projects,
   services,
   siteSettings,
+  teamMembers,
   templates,
   testimonials,
   type Faq,
@@ -16,10 +17,19 @@ import {
   type Project,
   type Service,
   type SiteSettings,
+  type TeamMember,
   type Template,
   type Testimonial,
 } from "./schema";
-import { defaultSettings, seedFaqs, seedPricing, seedProjects, seedServices, seedTemplates } from "./seed-data";
+import {
+  defaultSettings,
+  seedFaqs,
+  seedPricing,
+  seedProjects,
+  seedServices,
+  seedTeam,
+  seedTemplates,
+} from "./seed-data";
 
 export const tags = {
   projects: "projects",
@@ -31,6 +41,7 @@ export const tags = {
   faqs: "faqs",
   settings: "settings",
   testimonials: "testimonials",
+  team: "team",
 } as const;
 
 /* Demo mode: without DATABASE_URL, public pages show the seed content so the site can be previewed. */
@@ -69,7 +80,7 @@ const demoTemplates: Template[] = seedTemplates.map((t, i) => ({
   mobilePreviewImage: t.mobilePreviewImage ?? null,
   previewUrlLabel: t.previewUrlLabel ?? "",
   accentColor: t.accentColor ?? "#ff6b2c",
-  livePreviewUrl: t.livePreviewUrl,
+  livePreviewUrl: t.livePreviewUrl ?? "",
   sortOrder: t.sortOrder ?? 0,
   isPublished: t.isPublished ?? true,
   createdAt: demoDate,
@@ -89,7 +100,7 @@ const demoPricing: PricingPackage[] = seedPricing.map((p, i) => ({
   name: p.name,
   summary: p.summary ?? "",
   priceUsd: p.priceUsd,
-  pricePhp: p.pricePhp ?? null,
+  priceAud: p.priceAud ?? null,
   isFromPrice: p.isFromPrice ?? false,
   billing: p.billing ?? "one_time",
   features: p.features ?? [],
@@ -103,6 +114,16 @@ const demoFaqs: Faq[] = seedFaqs.map((f, i) => ({
   question: f.question,
   answer: f.answer,
   sortOrder: f.sortOrder ?? 0,
+}));
+
+const demoTeam: TeamMember[] = seedTeam.map((m, i) => ({
+  id: i + 1,
+  name: m.name,
+  role: m.role ?? "Developer",
+  photo: m.photo ?? null,
+  shortBio: m.shortBio ?? "",
+  sortOrder: m.sortOrder ?? 0,
+  isVisible: m.isVisible ?? true,
 }));
 
 /* Projects */
@@ -245,4 +266,19 @@ export async function getVisibleTestimonials(): Promise<PublicTestimonial[]> {
     .leftJoin(projects, eq(testimonials.projectId, projects.id))
     .where(eq(testimonials.isVisible, true))
     .orderBy(asc(testimonials.id));
+}
+
+/* Team */
+
+/** Visible team members, in order. */
+export async function getTeam(): Promise<TeamMember[]> {
+  "use cache";
+  cacheTag(tags.team);
+  cacheLife("days");
+  if (!hasDatabase()) return demoTeam;
+  return (await getDb())
+    .select()
+    .from(teamMembers)
+    .where(eq(teamMembers.isVisible, true))
+    .orderBy(asc(teamMembers.sortOrder), asc(teamMembers.id));
 }

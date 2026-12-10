@@ -2,6 +2,8 @@
 // so the site can show them at /previews/<slug>.html. Runs before `npm run dev` and `npm run build`.
 // The copies get the made-up sample business from template-demo.mjs instead of [BUSINESS NAME]-style fields.
 // Fails if a template seeded in lib/db/seed-data.ts has no HTML file or no screenshot.
+// Also writes lib/template-demos.json, the list of demo pages that exist. The site and the admin check it,
+// so a "Live preview" button never points at a page that isn't there.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -85,4 +87,8 @@ if (noMobileShot.length) {
 if (unseeded.length) {
   console.warn(`sync-templates: copied but not in the seed (add them in Admin → Templates): ${unseeded.join(", ")}`);
 }
+// The demo pages that exist, for lib/previews.ts. Sorted so the file only changes when the list does.
+const manifest = { generatedBy: "scripts/sync-templates.mjs", demos: [...available].sort() };
+writeFileSync(join(root, "lib", "template-demos.json"), JSON.stringify(manifest, null, 2) + "\n");
+
 console.log(`sync-templates: copied ${files.length} designs to public/previews`);

@@ -48,10 +48,10 @@ export function Hero({ testimonials, hasProjects }: { testimonials: PublicTestim
         {/* The wordmark is the headline. From md up it spans the full width (sized in container units, so it
             fits exactly); on phones it breaks into two lines. Each half rises out of its own line box, clipped top and bottom
             only: the tight tracking pushes the round of the "o" and the arm of the "x" past the box's sides. */}
-        <span className="type-display flex flex-wrap text-[clamp(5.25rem,27vw,8rem)] md:flex-nowrap md:text-[25.8cqw]">
+        <span className="type-display flex flex-wrap gap-x-[0.22em] text-[clamp(5.25rem,27vw,8rem)] md:flex-nowrap md:text-[37.5cqw]">
           <span className="overflow-x-visible overflow-y-clip pb-[0.06em]">
-            <span className="rise-line">Studio</span>
-          </span>
+            <span className="rise-line">AI</span>
+          </span>{" "}
           <span className="overflow-x-visible overflow-y-clip pb-[0.06em]">
             <span className="rise-line" style={delay(90)}>
               Vertix

@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { saveTemplate } from "@/lib/actions/templates";
 import type { Template } from "@/lib/db/schema";
@@ -33,12 +33,17 @@ export function TemplateForm({ template }: { template?: Template }) {
       features: template?.features.join("\n") ?? "",
       startingPrice: template?.startingPrice ?? 300,
       previewImage: template?.previewImage ?? "",
+      mobilePreviewImage: template?.mobilePreviewImage ?? "",
+      previewUrlLabel: template?.previewUrlLabel ?? "",
+      accentColor: template?.accentColor ?? "#ff6b2c",
       livePreviewUrl: template?.livePreviewUrl ?? "",
       sortOrder: template?.sortOrder ?? 0,
       isPublished: template?.isPublished ?? true,
     },
   });
   const err = (k: keyof FormValues) => errors[k]?.message;
+  const accent = useWatch({ control, name: "accentColor" });
+  const validAccent = /^#[0-9a-fA-F]{6}$/.test(accent ?? "") ? accent : "#ff6b2c";
 
   const onSubmit = (v: z.output<typeof formSchema>) => {
     setServerError(null);
@@ -123,6 +128,64 @@ export function TemplateForm({ template }: { template?: Template }) {
           />
         )}
       />
+      <Controller
+        control={control}
+        name="mobilePreviewImage"
+        render={({ field, fieldState }) => (
+          <ImageInput
+            label="Phone screenshot (optional)"
+            value={field.value}
+            onChange={field.onChange}
+            error={fieldState.error?.message}
+          />
+        )}
+      />
+      <p className="-mt-3 text-sm text-muted">
+        A full-page screenshot at phone width (390 px, taken at 2×). It turns on the Desktop / Mobile switch in the home
+        page carousel. Keep it under about 11,000 px tall.
+      </p>
+      <div className="grid gap-6 sm:grid-cols-[1fr_14rem]">
+        <FieldShell
+          id="previewUrlLabel"
+          label="Address in the browser bar"
+          hint="Display only, like studiovertix.com/templates/plumbing. Empty uses that pattern."
+          error={err("previewUrlLabel")}
+        >
+          <input
+            {...register("previewUrlLabel")}
+            {...fieldAria("previewUrlLabel", { hasHint: true, error: err("previewUrlLabel") })}
+            className={adminInput}
+          />
+        </FieldShell>
+        <FieldShell
+          id="accentColor"
+          label="Accent colour"
+          hint="The glow behind the preview. Six-digit hex."
+          error={err("accentColor")}
+        >
+          <div className="flex items-center gap-3">
+            <Controller
+              control={control}
+              name="accentColor"
+              render={({ field }) => (
+                <input
+                  type="color"
+                  aria-label="Pick the accent colour"
+                  value={validAccent}
+                  onChange={(e) => field.onChange(e.target.value)}
+                  className="h-11 w-12 shrink-0 cursor-pointer rounded-field border border-line-strong bg-surface p-1"
+                />
+              )}
+            />
+            <input
+              {...register("accentColor")}
+              {...fieldAria("accentColor", { hasHint: true, error: err("accentColor") })}
+              spellCheck={false}
+              className={adminInput}
+            />
+          </div>
+        </FieldShell>
+      </div>
       <div className="grid gap-6 sm:grid-cols-[1fr_10rem]">
         <FieldShell
           id="livePreviewUrl"

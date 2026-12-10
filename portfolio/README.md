@@ -148,6 +148,13 @@ The template HTML lives in the repository's `templates/` folder, next to this pr
   scrolls inside a browser frame, plus a 1280×800 thumbnail in `public/template-thumbs/`. To regenerate one, open
   `/previews/<slug>.html` (the filled copy, not the source file) at 1280×800 with reduced motion, scroll to the bottom
   so everything loads, then take a full-page screenshot and save it as a JPEG (quality around 75).
+- The carousel's phone view uses `public/template-shots-mobile/<slug>.jpg`: a full-page shot at 390 px wide and 2×
+  density, cut off at 5500 CSS px tall (taller images go past what the AVIF and WebP encoders accept). Fixed bars at
+  the bottom of the template should be unpinned before shooting, or they show up halfway down. The sync script warns
+  about seeded templates with no mobile shot; those just hide the Desktop/Mobile switch.
+- Each template also has an accent colour (the frame's glow and shadow, the active rail dot) and the address shown
+  in the fake browser bar. Both are set in the admin. Migration `0003_template_carousel` adds these columns and fills
+  them for the seeded templates.
 
 To add a template: put `your-slug.html` in `templates/`, add `public/template-shots/your-slug.jpg` (or upload the
 screenshot in the admin instead), then create it in `/admin/templates` with the preview address
@@ -229,7 +236,11 @@ scripts/sync-templates.mjs
   pins and scroll position picks the slide; it settles on the nearest slide when scrolling stops and releases after
   the last. The rail buttons and arrow keys move between slides, and "Skip templates" jumps past it. Below `lg` it's
   a vertical scroll-snap stack with no pinning; with reduced motion it's a plain list. The mode is chosen by CSS media
-  queries, so server and client render the same markup.
+  queries, so server and client render the same markup. The deck is one GSAP timeline scrubbed by one pinned
+  ScrollTrigger. Lenis runs off GSAP's ticker (`components/motion/smooth-scroll.tsx`), so the two never disagree about
+  the scroll position. Snapping uses Lenis's scroll direction, not GSAP's own: GSAP reads the last tiny steps of the
+  Lenis ease as scrolling backwards and would pull the deck back a slide. The browser frame and the counter are in
+  `components/home/template-frame.tsx`.
 - **Motion** animates only `transform` and `opacity`, using the tokens in `lib/motion.ts` (150, 300 and 600 ms; one
   ease-out curve; one spring). The FAQ accordion is the one exception: it animates height, because there's no
   transform-only way to push the rest of the list down as an answer opens.

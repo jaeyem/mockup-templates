@@ -90,6 +90,13 @@ export const templateSchema = z.object({
   features: shortList,
   startingPrice: z.number().int().min(0).max(1_000_000),
   previewImage: imagePath.refine((v) => v !== "", "Add a full-page screenshot."),
+  mobilePreviewImage: imagePath,
+  previewUrlLabel: z.string().trim().max(120),
+  accentColor: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Use a six-digit hex colour, like #2AA3D8.")
+    .transform((v) => v.toLowerCase()),
   livePreviewUrl: z
     .string()
     .trim()

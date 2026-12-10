@@ -145,6 +145,19 @@ html.lenis body {
 }
 
 /* A template screenshot scrolling slowly inside its frame. The frame is a size container. */
+/* Template carousel. The desktop deck hides every slide but the first until GSAP has placed them;
+   the phone stack reveals each card's lines once it scrolls into view. */
+.tc-stage:not([data-ready]) .tc-slide + .tc-slide {
+  visibility: hidden;
+}
+[data-index] .reveal-line {
+  transform: translateY(150%);
+  transition: transform 700ms var(--ease-out) calc(var(--i, 0) * 60ms);
+}
+[data-index][data-shown] .reveal-line {
+  transform: none;
+}
+
 .shot-frame {
   container-type: size;
 }

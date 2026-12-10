@@ -76,6 +76,12 @@ if (noShot.length) {
   console.error(`sync-templates: seeded templates with no public/template-shots/<slug>.jpg: ${noShot.join(", ")}`);
   process.exit(1);
 }
+const noMobileShot = seeded.filter((slug) => !existsSync(join(root, "public", "template-shots-mobile", `${slug}.jpg`)));
+if (noMobileShot.length) {
+  console.warn(
+    `sync-templates: no public/template-shots-mobile/<slug>.jpg for ${noMobileShot.join(", ")} (the carousel's Mobile view)`,
+  );
+}
 if (unseeded.length) {
   console.warn(`sync-templates: copied but not in the seed (add them in Admin → Templates): ${unseeded.join(", ")}`);
 }

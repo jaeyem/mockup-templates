@@ -119,13 +119,12 @@ Desktop (1280)
 │ [View our work] [Get in touch]                                Made for phones first                        │
 │ (avatar stack: only with real testimonials)                   Built to bring customers to your door        │
 ├ work strip: ◂ [shot] [shot] [shot] [shot] [shot] ▸  (slow marquee, pauses on hover)                        ┤
-│ A website is where most customers meet you first...  (big statement)                                      │
-│ (Next.js 4) (TypeScript 4) (PostgreSQL 2) ...  tags with live counts                                      │
-│ What we do │ Who it's for │ What you get                                                                   │
 ├ TEMPLATE CAROUSEL (pinned, see below)                                                                      ┤
-│ Selected work                                              All projects                                    │
+│ What we build with: big statement, then tech tags in four groups (front end, back end, databases, tools)   │
+│ What we do │ Who it's for │ What you get                                                                   │
+│ Selected work (shown once there are client projects)       All projects                                    │
 │ ┌ 01 / 04  Web app ───────────┬──────────── big image ─────────┐                                           │
-│ │ AgLugan, one-line result     │                                │  (cards stack as you scroll)             │
+│ │ Project, one-line result     │                                │  (cards stack as you scroll)             │
 │ │ tags   stat   [View case study]                               │                                           │
 ├ Services: big words (left) │ image panel that follows the hovered service (right)                         ┤
 │ Pricing: Starter (most popular) │ Business │ Custom web app, then the care plan as an add-on row          │
@@ -156,31 +155,38 @@ Mobile (360)
 ## Template carousel
 
 ```
-Desktop: the section pins; each scroll step changes the slide. It snaps, so it never stops halfway.
-┌────────────────────────────────────────────────────────────────────────────┐
-│ Ready-made templates                                  Skip templates       │
-│                                                                    ● 01    │
-│ 03 / 08                         ┌ ● ● ●  browser frame ──────────────┐  ○ │
-│ Plumbing                        │                                    │  ○ │
-│ Template name                   │  full-page screenshot scrolls      │  ○ │
-│ One or two lines of description │  slowly from top to bottom         │  ○ │
-│ (Quote form) (Reviews) (Hours)  │                                    │  ○ │
-│ From $300                       │                                    │  ○ │
-│ [Live preview] [Use this template]                                   │  ○ │
-│                                 └────────────────────────────────────┘     │
-└────────────────────────────────────────────────────────────────────────────┘
-Outgoing slide: moves up, scales to 0.96 and fades. Incoming rises from below. Text first, then the image.
-Keys: ↑ and ↓ while the carousel has focus. Rail dots are buttons. Released after the last slide.
+Intro (not pinned): heading, one line, "Skip templates" and "Browse all templates".
 
-Mobile: no pinning. A swipe stack with scroll-snap-type: y mandatory, one template per screen.
+Desktop, 1024 px and up: one pinned stage, 94vw wide (max 1680 px), 100vh of scroll per slide.
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ 03 / 08 (odometer)    ┌ ● ● ●   🔒 studiovertix.com/templates/slug ─────────┐   ● │
+│                       │                                                     │   ● │
+│ Electrical            │  full-page screenshot scrolls top → bottom → top    │   ◉ │
+│ Template name         │  (15 s a pass, pauses at each end, hover pauses,    │   ○ │
+│ Two or three lines    │  wheel scrolls it, "Open live preview" pill)        │   ○ │
+│ (tags)                │                                                     │   ○ │
+│ From $300             │   ░ accent glow behind, accent-tinted shadow ░      │   ○ │
+│ [Use this] [Preview]  │                                                     │   ○ │
+│ [Desktop | Mobile]    └─────────────────────────────────────────────────────┘     │
+└──────────────────────────────────────────────────────────────────────────────────┘
+ info ≈ 30%              frame ≈ 68%                                           rail
+Deck stack: the outgoing frame sinks back (scale 0.9, up 8%, tilt 6°, 40% opacity) and the one before it
+fades out. The incoming frame rises from below (scale 0.94 → 1, tilt -8° → 0). Text lines leave upward
+through their masks, then the new lines rise in, staggered. Glows cross-fade on opacity only.
+Snap: lands on the next slide in the scroll direction once a fifth of the way there, so it never rests halfway.
+Keys: ↑ ↓ PageUp PageDown while the stage is on screen. Rail dots are buttons. Released after the last slide.
+Desktop | Mobile morphs the browser frame into a phone frame (Motion layout animation).
+
+Under 1024 px: no pinning. A scroll-snap stack of cards 85svh tall, phone frame by default,
+fixed counter pill, text reveal and glow; no tilt and no pill.
 ┌──────────────────────┐
-│ 03 / 08         Skip │
-│ ┌ browser frame ────┐│
-│ │ screenshot scrolls ││
-│ └───────────────────┘│
+│ ┌──────┐   03 / 08   │
+│ │phone │             │
+│ │frame │             │
+│ └──────┘             │
 │ Plumbing, name       │
-│ tags     From $300   │
-│ [Preview] [Use this] │
+│ From $300            │
+│ [Use this] [Preview] │
 └──────────────────────┘
 Reduced motion: a plain list of template cards.
 ```

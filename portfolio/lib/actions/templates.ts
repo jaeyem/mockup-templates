@@ -18,7 +18,7 @@ export async function saveTemplate(id: number | null, input: TemplateInput): Pro
   return adminAction(async () => {
     const parsed = templateSchema.safeParse(input);
     if (!parsed.success) return zodFailure(parsed.error);
-    const d = parsed.data;
+    const d = { ...parsed.data, mobilePreviewImage: parsed.data.mobilePreviewImage || null };
     const db = await getDb();
     let previousSlug: string | undefined;
     try {

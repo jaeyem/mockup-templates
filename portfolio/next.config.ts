@@ -13,8 +13,10 @@ const nextConfig: NextConfig = {
   // PGlite is the local-development database only. Keep it out of server bundles and deployments.
   serverExternalPackages: ["@electric-sql/pglite"],
   outputFileTracingExcludes: { "*": ["node_modules/@electric-sql/**"] },
-  // Share images read screenshots from public/ at request time, so ship those files with them.
+  // Share images and the home page read screenshots from public/ at request time, so ship those files with them.
   outputFileTracingIncludes: {
+    // The home page makes blurred placeholders from the template screenshots when it re-renders.
+    "/": ["./public/template-shots/*.jpg", "./public/template-shots-mobile/*.jpg"],
     "/opengraph-image": ["./public/template-shots/plumbing.jpg"],
     "/**/opengraph-image*": ["./public/template-shots/*.jpg"],
   },

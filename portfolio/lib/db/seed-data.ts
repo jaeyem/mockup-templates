@@ -134,10 +134,34 @@ const templateRows: Omit<NewTemplate, "previewImage" | "livePreviewUrl" | "start
   },
 ];
 
+/**
+ * Glow and shadow colour behind each preview in the carousel: the template's own brand colour,
+ * brightened where needed so it reads on the near-black page. Migration 0003 sets the same values.
+ */
+export const templateAccents: Record<string, string> = {
+  plumbing: "#2aa3d8",
+  "plumbing-2": "#facc15",
+  roofing: "#e07a1f",
+  "roofing-2": "#2e9e5b",
+  electrician: "#6d63f0",
+  "electrician-2": "#3b6ef5",
+  hvac: "#5b8def",
+  "hvac-2": "#e05a2b",
+  landscaping: "#a3e635",
+  "landscaping-2": "#5fa37a",
+  "cleaning-services": "#14b8a6",
+  "cleaning-services-2": "#60a5fa",
+  "auto-repair": "#e03131",
+  "auto-repair-2": "#f59e0b",
+};
+
 export const seedTemplates: NewTemplate[] = templateRows.map((t, i) => ({
   ...t,
   startingPrice: 300,
   previewImage: `/template-shots/${t.slug}.jpg`,
+  mobilePreviewImage: `/template-shots-mobile/${t.slug}.jpg`,
+  previewUrlLabel: `studiovertix.com/templates/${t.slug}`,
+  accentColor: templateAccents[t.slug] ?? "#ff6b2c",
   livePreviewUrl: `/previews/${t.slug}.html`,
   sortOrder: i + 1,
   isPublished: true,

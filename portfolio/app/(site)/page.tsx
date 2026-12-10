@@ -24,6 +24,7 @@ import {
   getSettings,
   getVisibleTestimonials,
 } from "@/lib/db/queries";
+import { topBlur } from "@/lib/blur";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -46,6 +47,15 @@ export default async function HomePage() {
     getVisibleTestimonials(),
   ]);
 
+  // Blurred tops of the screenshots, shown in each frame until the real image loads.
+  const carousel = await Promise.all(
+    templates.slice(0, CAROUSEL_LIMIT).map(async (t) => ({
+      ...t,
+      blur: await topBlur(t.previewImage, 1.6),
+      mobileBlur: await topBlur(t.mobilePreviewImage, 0.45),
+    })),
+  );
+
   // The strip shows real client project covers first (once there are any), then template screenshots.
   const covers = projects.filter((p) => p.coverImage).map((p) => ({ src: p.coverImage!, alt: p.title }));
   const marquee: MarqueeItem[] = [
@@ -60,9 +70,9 @@ export default async function HomePage() {
 
       <Hero testimonials={testimonials} hasProjects={projects.length > 0} />
       <WorkMarquee items={marquee} />
+      <TemplateCarousel templates={carousel} totalCount={templates.length} />
       <Statement />
       <IntroColumns />
-      <TemplateCarousel templates={templates.slice(0, CAROUSEL_LIMIT)} totalCount={templates.length} />
       <SelectedWork projects={featured} total={projects.length} />
       <Testimonials items={testimonials} />
       <ServicesList services={services} />

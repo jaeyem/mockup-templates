@@ -56,8 +56,14 @@ export const templates = pgTable(
     startingPrice: integer("starting_price").notNull(),
     /** A tall, full-page screenshot. It scrolls inside the preview frame. */
     previewImage: text("preview_image").notNull(),
+    /** A tall, full-page screenshot at phone width, shown in the phone frame. Optional. */
+    mobilePreviewImage: text("mobile_preview_image"),
     /** The page opened by "Live preview", like /previews/plumbing.html. */
     livePreviewUrl: text("live_preview_url").notNull(),
+    /** The address shown in the carousel's browser bar. Display only. */
+    previewUrlLabel: varchar("preview_url_label", { length: 120 }).notNull().default(""),
+    /** Hex colour for the glow and shadow behind the preview, like #2AA3D8. */
+    accentColor: varchar("accent_color", { length: 7 }).notNull().default("#ff6b2c"),
     sortOrder: integer("sort_order").notNull().default(0),
     isPublished: boolean("is_published").notNull().default(true),
     ...timestamps,

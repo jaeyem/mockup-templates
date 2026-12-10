@@ -1,9 +1,12 @@
 // Copies the ready-made designs from the repository's `templates/` folder into `public/previews/`,
 // so the site can show them at /previews/<slug>.html. Runs before `npm run dev` and `npm run build`.
+// The copies get the made-up sample business from template-demo.mjs instead of [BUSINESS NAME]-style fields.
 // Fails if a template seeded in lib/db/seed-data.ts has no HTML file or no screenshot.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { runInNewContext } from "node:vm";
+import { applyDemo, templateDemo } from "./template-demo.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(root, "..", "templates");
@@ -21,7 +24,38 @@ if (!existsSync(source)) {
 const files = readdirSync(source).filter((f) => f.endsWith(".html"));
 rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
-for (const f of files) copyFileSync(join(source, f), join(target, f));
+
+/** The template with its SITE block filled with sample content, or null if it can't be filled. */
+function withDemo(html, slug) {
+  const demo = templateDemo[slug.replace(/-2$/, "")];
+  const start = html.indexOf("const SITE = {");
+  const end = html.indexOf("};", start) + 2;
+  if (!demo || start === -1 || end < start) return null;
+  const sandbox = {};
+  runInNewContext(html.slice(start, end).replace("const SITE =", "SITE ="), sandbox);
+  const site = applyDemo(sandbox.SITE, demo);
+  return (
+    html.slice(0, start) +
+    `const SITE = ${JSON.stringify(site, null, 2)};` +
+    html
+      .slice(end)
+      // Photo spots without a photo: a plain tinted panel instead of a "Photo: …" label.
+      .replace('placeholder("Photo: " + alt,', 'placeholder("",')
+      .replace(
+        /Preview website made for (<strong[^>]*>\$\{esc\(SITE\.name\)\}<\/strong>) – not yet live/,
+        "Template demo: $1 is a made-up business",
+      )
+      .replace("Website preview by ${esc(SITE.studio)}", "Template by ${esc(SITE.studio)}")
+  );
+}
+
+for (const f of files) {
+  const slug = f.replace(/\.html$/, "");
+  const html = readFileSync(join(source, f), "utf8");
+  const filled = withDemo(html, slug);
+  if (!filled) console.warn(`sync-templates: no sample content for ${slug}, copied as is`);
+  writeFileSync(join(target, f), filled ?? html);
+}
 
 // The seeded templates: the slugs between `const templateRows` and `seedTemplates`.
 const seed = readFileSync(join(root, "lib", "db", "seed-data.ts"), "utf8");

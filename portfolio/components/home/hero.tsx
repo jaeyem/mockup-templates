@@ -40,17 +40,19 @@ function TrustRow({ people }: { people: PublicTestimonial[] }) {
   );
 }
 
-export function Hero({ testimonials }: { testimonials: PublicTestimonial[] }) {
+/** `hasProjects`: with no client case studies yet, the first button points at the templates instead of /work. */
+export function Hero({ testimonials, hasProjects }: { testimonials: PublicTestimonial[]; hasProjects: boolean }) {
   return (
     <section className="container-page pt-[clamp(2.5rem,5vw,4.5rem)] pb-[clamp(3rem,5vw,4.5rem)]">
       <h1 className="@container">
         {/* The wordmark is the headline. From md up it spans the full width (sized in container units, so it
-            fits exactly); on phones it breaks into two lines. Each half rises out of its own line box. */}
+            fits exactly); on phones it breaks into two lines. Each half rises out of its own line box, clipped top and bottom
+            only: the tight tracking pushes the round of the "o" and the arm of the "x" past the box's sides. */}
         <span className="type-display flex flex-wrap text-[clamp(5.25rem,27vw,8rem)] md:flex-nowrap md:text-[25.8cqw]">
-          <span className="overflow-hidden pb-[0.06em]">
+          <span className="overflow-x-visible overflow-y-clip pb-[0.06em]">
             <span className="rise-line">Studio</span>
           </span>
-          <span className="overflow-hidden pb-[0.06em]">
+          <span className="overflow-x-visible overflow-y-clip pb-[0.06em]">
             <span className="rise-line" style={delay(90)}>
               Vertix
             </span>
@@ -68,8 +70,8 @@ export function Hero({ testimonials }: { testimonials: PublicTestimonial[] }) {
             {site.role}.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center md:mt-10">
-            <ButtonLink href="/work" size="lg" className="rise" style={delay(420)}>
-              View our work
+            <ButtonLink href={hasProjects ? "/work" : "/templates"} size="lg" className="rise" style={delay(420)}>
+              {hasProjects ? "View our work" : "Browse templates"}
             </ButtonLink>
             <ButtonLink href="/contact" size="lg" variant="secondary" className="rise" style={delay(480)}>
               Get in touch

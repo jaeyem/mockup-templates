@@ -1,8 +1,16 @@
-import { sql } from "drizzle-orm";
+import { and, eq, inArray, like, or, sql } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import type { Database } from "./connect";
 import * as schema from "./schema";
-import { defaultSettings, seedFaqs, seedPricing, seedProjects, seedServices, seedTemplates } from "./seed-data";
+import {
+  defaultSettings,
+  retiredPlaceholderProjects,
+  seedFaqs,
+  seedPricing,
+  seedProjects,
+  seedServices,
+  seedTemplates,
+} from "./seed-data";
 
 /** Tables that get placeholder content. Testimonials are left out on purpose: never seed quotes nobody said. */
 export const seededTables = ["projects", "templates", "services", "pricing_packages", "faqs", "site_settings"] as const;
@@ -25,7 +33,7 @@ export async function seedDatabase(
 ) {
   const want = new Set(tables);
 
-  if (want.has("projects")) {
+  if (want.has("projects") && seedProjects.length > 0) {
     const rows = await db
       .insert(schema.projects)
       .values(seedProjects)
@@ -62,4 +70,27 @@ export async function seedDatabase(
     log("Settings ready");
   }
   log("Everything seeded except the templates is placeholder content: replace it from /admin.");
+}
+
+/**
+ * Deletes the placeholder case studies earlier versions seeded, and points services that used their
+ * screenshots at template thumbnails. Only touches a seeded project while it is still a placeholder
+ * (it has the placeholder note or placeholder images), so a rewritten one is kept. Safe to run every time.
+ */
+export async function removeRetiredPlaceholders(db: Database, log: (message: string) => void = console.log) {
+  const { slugs, contentMarker, imagePrefix, serviceImages } = retiredPlaceholderProjects;
+  const removed = await db
+    .delete(schema.projects)
+    .where(
+      and(
+        inArray(schema.projects.slug, slugs),
+        or(like(schema.projects.content, `%${contentMarker}%`), like(schema.projects.coverImage, `${imagePrefix}%`)),
+      ),
+    )
+    .returning({ slug: schema.projects.slug });
+  if (removed.length > 0) log(`Placeholder projects removed: ${removed.map((p) => p.slug).join(", ")}`);
+
+  for (const [from, to] of Object.entries(serviceImages)) {
+    await db.update(schema.services).set({ image: to }).where(eq(schema.services.image, from));
+  }
 }

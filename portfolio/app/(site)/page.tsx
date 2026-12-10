@@ -22,7 +22,6 @@ import {
   getPublishedTemplates,
   getServices,
   getSettings,
-  getTechCounts,
   getVisibleTestimonials,
 } from "@/lib/db/queries";
 import { site } from "@/lib/site";
@@ -36,7 +35,7 @@ export const metadata: Metadata = {
 const CAROUSEL_LIMIT = 8;
 
 export default async function HomePage() {
-  const [projects, featured, templates, services, pricing, faqs, settings, tech, testimonials] = await Promise.all([
+  const [projects, featured, templates, services, pricing, faqs, settings, testimonials] = await Promise.all([
     getPublishedProjects(),
     getFeaturedProjects(4),
     getPublishedTemplates(),
@@ -44,14 +43,14 @@ export default async function HomePage() {
     getPricing(),
     getFaqs(),
     getSettings(),
-    getTechCounts(),
     getVisibleTestimonials(),
   ]);
 
-  // The strip mixes project covers with template screenshots: all of it is our work.
+  // The strip shows real client project covers first (once there are any), then template screenshots.
+  const covers = projects.filter((p) => p.coverImage).map((p) => ({ src: p.coverImage!, alt: p.title }));
   const marquee: MarqueeItem[] = [
-    ...projects.filter((p) => p.coverImage).map((p) => ({ src: p.coverImage!, alt: p.title })),
-    ...templates.slice(0, 6).map((t) => ({ src: t.previewImage, alt: t.name })),
+    ...covers,
+    ...templates.slice(0, Math.max(6, 12 - covers.length)).map((t) => ({ src: t.previewImage, alt: t.name })),
   ];
 
   return (
@@ -59,9 +58,9 @@ export default async function HomePage() {
       <JsonLd data={businessJsonLd(settings, pricing)} />
       {faqs.length > 0 && <JsonLd data={faqJsonLd(faqs)} />}
 
-      <Hero testimonials={testimonials} />
+      <Hero testimonials={testimonials} hasProjects={projects.length > 0} />
       <WorkMarquee items={marquee} />
-      <Statement tech={tech} />
+      <Statement />
       <IntroColumns />
       <TemplateCarousel templates={templates.slice(0, CAROUSEL_LIMIT)} totalCount={templates.length} />
       <SelectedWork projects={featured} total={projects.length} />

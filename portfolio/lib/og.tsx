@@ -2,6 +2,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { extname, join } from "node:path";
 import { ImageResponse } from "next/og";
+import { markPath, markViewBox } from "@/lib/brand";
 import { site } from "@/lib/site";
 
 export const ogSize = { width: 1200, height: 630 };
@@ -58,8 +59,8 @@ export async function ogCard({ kicker, title, image }: { kicker: string; title: 
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 14, fontSize: 32, fontWeight: 600 }}>
-          <svg width="46" height="28" viewBox="0 0 40 24">
-            <path d="M0 24h26L40 0h-9l-9.33 16H4.67z" fill={color.accent} />
+          <svg width="46" height="38" viewBox={markViewBox}>
+            <path d={markPath} fill={color.accent} />
           </svg>
           {site.name}
         </div>

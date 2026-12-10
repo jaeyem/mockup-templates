@@ -1,7 +1,7 @@
 /**
  * PLACEHOLDER CONTENT.
  *
- * Projects, services, prices and FAQ answers here are stand-ins to replace from /admin.
+ * Services, prices and FAQ answers here are stand-ins to replace from /admin.
  * The templates are real: they're the HTML designs in the repository's templates/ folder.
  * Seeding inserts all of this into the database, and public pages show it when DATABASE_URL
  * isn't set, so the site can be previewed before a database exists.
@@ -11,153 +11,26 @@
  */
 import type { NewFaq, NewPricingPackage, NewProject, NewService, NewTemplate, SiteSettings } from "./schema";
 
-const placeholderNote =
-  "> **Placeholder case study.** This text is a stand-in. Replace it with the real story from the admin dashboard before launch.";
+/**
+ * No projects are seeded: the work page only shows real client projects. Add each case study
+ * from /admin → Projects when the project goes live.
+ */
+export const seedProjects: NewProject[] = [];
 
-function caseStudy(parts: { problem: string; solution: string; features: string[]; results: string }) {
-  return `${placeholderNote}
-
-## The problem
-
-${parts.problem}
-
-## The solution
-
-${parts.solution}
-
-## Key features
-
-${parts.features.map((f) => `- ${f}`).join("\n")}
-
-## Results
-
-${parts.results}`;
-}
-
-export const seedProjects: NewProject[] = [
-  {
-    slug: "aglugan",
-    title: "AgLugan",
-    summary:
-      "A ride-hailing app for jeepneys, so commuters can see which jeepney is coming and where it is. (Placeholder summary)",
-    category: "Web app",
-    resultStat: "2 apps in one: riders and drivers",
-    techStack: ["Next.js", "TypeScript", "PostgreSQL", "Maps"],
-    platform: "Next.js",
-    coverImage: "/placeholders/aglugan-1.png",
-    gallery: [
-      { url: "/placeholders/aglugan-2.png", alt: "Placeholder: AgLugan route map screen" },
-      { url: "/placeholders/aglugan-3.png", alt: "Placeholder: AgLugan driver screen" },
-    ],
-    liveUrl: null,
-    isFeatured: true,
-    sortOrder: 1,
-    status: "published",
-    content: caseStudy({
-      problem:
-        "Commuters waited at the roadside with no idea when the next jeepney would pass or whether it had room. Drivers had no way to find passengers along the route.",
-      solution:
-        "A web app with two sides: commuters see jeepneys moving along their route in real time, and drivers share their location and open seats with one tap.",
-      features: [
-        "Live map of jeepneys on each route",
-        "Seat availability set by the driver",
-        "Works on low-end Android phones and slow connections",
-      ],
-      results: "Add a real result here, such as how many commuters or drivers use it.",
-    }),
-  },
-  {
-    slug: "family-gift-exchange",
-    title: "Family gift exchange",
-    summary:
-      "A web app that draws names for a family gift exchange and keeps everyone's wish list in one place. (Placeholder summary)",
-    category: "Web app",
-    resultStat: "1 tap to draw every name",
-    techStack: ["Next.js", "TypeScript", "PostgreSQL"],
-    platform: "Next.js",
-    coverImage: "/placeholders/family-gift-exchange-1.png",
-    gallery: [
-      { url: "/placeholders/family-gift-exchange-2.png", alt: "Placeholder: wish list screen" },
-      { url: "/placeholders/family-gift-exchange-3.png", alt: "Placeholder: name draw screen" },
-    ],
-    liveUrl: null,
-    isFeatured: true,
-    sortOrder: 2,
-    status: "published",
-    content: caseStudy({
-      problem: "Drawing names on paper meant someone always drew themselves, and nobody knew what anyone else wanted.",
-      solution:
-        "A shared space where the organizer invites the family, the app draws names fairly, and each person keeps a wish list only their giver can see.",
-      features: [
-        "Fair draw that never pairs someone with themselves or their partner",
-        "Private wish lists",
-        "Reminders before the exchange date",
-      ],
-      results: "Add a real result here, such as how many families have used it.",
-    }),
-  },
-  {
-    slug: "aeronautical-3d-portfolio",
-    title: "3D portfolio for an aeronautical engineering student",
-    summary:
-      "An interactive 3D portfolio that lets visitors turn and inspect aircraft models from the student's coursework. (Placeholder summary)",
-    category: "Website",
-    resultStat: "3D models that turn in the browser",
-    techStack: ["Next.js", "Three.js", "TypeScript"],
-    platform: "Next.js",
-    coverImage: "/placeholders/aeronautical-3d-portfolio-1.png",
-    gallery: [
-      { url: "/placeholders/aeronautical-3d-portfolio-2.png", alt: "Placeholder: 3D model viewer" },
-      { url: "/placeholders/aeronautical-3d-portfolio-3.png", alt: "Placeholder: project detail page" },
-    ],
-    liveUrl: null,
-    isFeatured: true,
-    sortOrder: 3,
-    status: "published",
-    content: caseStudy({
-      problem:
-        "A PDF résumé couldn't show the student's design work. Recruiters needed to see the models, not read about them.",
-      solution:
-        "A portfolio where each project opens into a 3D model visitors can rotate and zoom, next to the write-up of the engineering behind it.",
-      features: [
-        "Interactive 3D models that load quickly on phones",
-        "One page per project with drawings and notes",
-        "Simple contact form for recruiters",
-      ],
-      results: "Add a real result here, such as interviews or offers that came from it.",
-    }),
-  },
-  {
-    slug: "vertixhub",
-    title: "VertixHub",
-    summary:
-      "A brand website for a PC parts company, built to show the product range and send buyers to the right store. (Placeholder summary)",
-    category: "E-commerce",
-    resultStat: "Every product line on one site",
-    techStack: ["Next.js", "TypeScript", "Tailwind CSS"],
-    platform: "Next.js",
-    coverImage: "/placeholders/vertixhub-1.png",
-    gallery: [
-      { url: "/placeholders/vertixhub-2.png", alt: "Placeholder: VertixHub product page" },
-      { url: "/placeholders/vertixhub-3.png", alt: "Placeholder: VertixHub product list" },
-    ],
-    liveUrl: null,
-    isFeatured: true,
-    sortOrder: 4,
-    status: "published",
-    content: caseStudy({
-      problem:
-        "The brand sold through marketplaces only, so it had no place of its own to show its full range or build trust.",
-      solution: "A brand site with a browsable catalog, detailed spec pages and clear links to buy from each store.",
-      features: [
-        "Product catalog with filters by part type",
-        "Spec pages written for buyers, not engineers",
-        "Fast on mobile, where most shoppers browse",
-      ],
-      results: "Add a real result here, such as visits or sales the site brought in.",
-    }),
-  },
-];
+/**
+ * Placeholder case studies that earlier versions seeded. db:migrate deletes them from existing
+ * databases (only while they still carry the placeholder note or placeholder images).
+ */
+export const retiredPlaceholderProjects = {
+  slugs: ["aglugan", "family-gift-exchange", "aeronautical-3d-portfolio", "vertixhub"],
+  contentMarker: "> **Placeholder case study.**",
+  imagePrefix: "/placeholders/",
+  /** Service images that pointed at those projects' screenshots, and what replaces them. */
+  serviceImages: {
+    "/placeholders/vertixhub-1.png": "/template-thumbs/cleaning-services.jpg",
+    "/placeholders/aglugan-1.png": "/template-thumbs/electrician-2.jpg",
+  } as Record<string, string>,
+};
 
 /** Real templates from the templates/ folder. First of each trade first, so the home carousel shows one of each. */
 const templateRows: Omit<NewTemplate, "previewImage" | "livePreviewUrl" | "startingPrice">[] = [
@@ -292,13 +165,13 @@ export const seedServices: NewService[] = [
   {
     name: "Online shops",
     description: "Sell your products online and take card payments, with orders sent straight to you.",
-    image: "/placeholders/vertixhub-1.png",
+    image: "/template-thumbs/cleaning-services.jpg",
     sortOrder: 4,
   },
   {
     name: "Custom web apps",
     description: "Tools built around how you work: a customer portal, an order system or a staff dashboard.",
-    image: "/placeholders/aglugan-1.png",
+    image: "/template-thumbs/electrician-2.jpg",
     sortOrder: 5,
   },
 ];

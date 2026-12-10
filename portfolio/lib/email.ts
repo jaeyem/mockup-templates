@@ -24,11 +24,11 @@ function from(): string {
 
 export type InquiryContext = { packageName: string | null; templateName: string | null };
 
-/** Emails the studio (ADMIN_EMAIL) about a new inquiry. Returns false if email isn't configured or sending failed. */
+/** Emails the studio inbox (site.inquiryEmail) about a new inquiry. Returns false if email isn't configured or sending failed. */
 export async function sendInquiryNotification(inquiry: Inquiry, context: InquiryContext): Promise<boolean> {
   const resend = client();
-  const to = process.env.ADMIN_EMAIL;
-  if (!resend || !to) return false;
+  const to = site.inquiryEmail;
+  if (!resend) return false;
 
   // Only the answers the person actually gave.
   const rows = (
@@ -90,7 +90,7 @@ export async function sendInquiryAutoReply(inquiry: Inquiry): Promise<boolean> {
   const { error } = await resend.emails.send({
     from: from(),
     to: inquiry.email,
-    ...(process.env.ADMIN_EMAIL ? { replyTo: process.env.ADMIN_EMAIL } : {}),
+    replyTo: site.inquiryEmail,
     subject: "Thanks, we've got your message",
     text,
     html: text

@@ -54,14 +54,18 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
 
   if (projects.length === 0) {
     return (
-      <div className="rounded-card border border-dashed border-line-strong p-10">
-        <p className="type-heading text-2xl">Projects are on their way.</p>
-        <p className="mt-2 text-muted">
-          In the meantime, tell us about your business and we&apos;ll show you similar work on a call.
+      <div className="rounded-card border border-line bg-surface p-8 md:p-12">
+        <h2 className="type-heading text-3xl">Until then, open a template</h2>
+        <p className="measure mt-3 text-muted">
+          Each template is a complete site you can click through on a phone or a laptop. Pick one and we make it yours,
+          or tell us what you need and we build it from scratch.
         </p>
-        <ButtonLink href="/contact" className="mt-6">
-          Start a project
-        </ButtonLink>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <ButtonLink href="/templates">Browse templates</ButtonLink>
+          <ButtonLink href="/contact" variant="secondary">
+            Start a project
+          </ButtonLink>
+        </div>
       </div>
     );
   }

@@ -27,9 +27,9 @@ are in [DESIGN.md](DESIGN.md).
 
 Placeholder content is labeled as such on the site. Everything here is editable in `/admin` unless a file is named.
 
-- [ ] **Projects** (`/admin/projects`): the four seeded case studies (AgLugan, family gift exchange, aeronautical 3D
-      portfolio, VertixHub). Replace the text, screenshots and links. Each has a **Result** field shown in orange on
-      its case card: the seeds use non-numeric placeholders on purpose. Only put a number there if you measured it.
+- **Projects** (`/admin/projects`): none are seeded, so `/work` says client projects are on the way and points to the
+  templates, and the home page leaves out the selected-work section. Add a case study when a client project goes live.
+  Its **Result** field is shown in orange on the case card: only put a number there if you measured it.
 - [ ] **Prices** (`/admin/pricing`): Starter $300, Business $650, Custom web app from $1,200, Care plan $25/month.
       The peso amounts are optional; fill them in or leave them empty. The payment terms line is `paymentTerms` in
       `lib/site.ts`.
@@ -116,7 +116,10 @@ and put it in `.env.local`.
 
 1. notes which content tables already exist;
 2. applies the migrations in `lib/db/migrations` that haven't run yet (nothing, if none are pending);
-3. adds placeholder content **only to tables that step 2 created**.
+3. adds placeholder content **only to tables that step 2 created**;
+4. deletes the four placeholder case studies earlier versions seeded (AgLugan, family gift exchange, aeronautical
+   3D portfolio, VertixHub), but only while they still carry the placeholder note or placeholder screenshots, and
+   moves services that used those screenshots onto template thumbnails.
 
 So a brand-new database gets all the placeholder content; an existing database that gains a new table (as when this
 redesign added `templates`, `pricing_packages`, `faqs` and `site_settings`) gets content for that table only; and
@@ -134,11 +137,17 @@ The template HTML lives in the repository's `templates/` folder, next to this pr
 - `scripts/sync-templates.mjs` runs before every dev start and build. It copies `../templates/*.html` into
   `public/previews/` (ignored by git), served at `/previews/<slug>.html`. It fails the build if a seeded template has
   no HTML file or no screenshot, and warns about HTML files that aren't seeded.
+- The copies are filled with a made-up sample business per trade from `scripts/template-demo.mjs` (name, phone in
+  the fictional 555-01xx range, services, hours, areas), so the showcase shows no `[BUSINESS NAME]`-style fields. The
+  source files in `templates/` keep those fields for client work. Ratings and reviews are left empty, so those
+  sections stay hidden: no invented reviews. Photo spots without a photo show a plain tinted panel. Each preview's
+  top bar says the business is made up.
 - The list shown on the site comes from the `templates` table (`/admin/templates`). The first eight by sort order
   appear in the home page carousel.
 - Each template has a full-page screenshot in `public/template-shots/<slug>.jpg`, 1280 px wide, which the carousel
-  scrolls inside a browser frame. To regenerate one, open the HTML at 1280×800, take a full-page screenshot and save
-  it as a JPEG (quality around 80).
+  scrolls inside a browser frame, plus a 1280×800 thumbnail in `public/template-thumbs/`. To regenerate one, open
+  `/previews/<slug>.html` (the filled copy, not the source file) at 1280×800 with reduced motion, scroll to the bottom
+  so everything loads, then take a full-page screenshot and save it as a JPEG (quality around 75).
 
 To add a template: put `your-slug.html` in `templates/`, add `public/template-shots/your-slug.jpg` (or upload the
 screenshot in the admin instead), then create it in `/admin/templates` with the preview address
@@ -164,10 +173,13 @@ Any other account is refused. Access is checked by `proxy.ts`, inside every admi
 
 1. Create an API key at [resend.com](https://resend.com) and put it in `RESEND_API_KEY`.
 2. Under **Domains**, add your domain and its DNS records.
-3. Set `RESEND_FROM_EMAIL`, for example `StudioVertix <hello@yourdomain.com>`.
+3. Set `RESEND_FROM_EMAIL`, for example `StudioVertix <hello@studiovertix.com>`.
 
-Until a domain is verified, Resend only delivers to your own account: you get notifications, but senders don't get
-the confirmation. Inquiries are saved before any email is sent, so an email failure never loses a message.
+New inquiries are emailed to **janmichael@studiovertix.com** (set `INQUIRY_EMAIL` to change it), with the sender's
+address as reply-to. The confirmation sent to the client has the studio inbox as its reply-to.
+
+Until studiovertix.com is verified in Resend, Resend only delivers to the address on your Resend account, so neither
+the notifications nor the confirmations reach anyone else. Inquiries are saved before any email is sent, so an email failure never loses a message.
 
 ## Deploy to Vercel
 
@@ -180,7 +192,7 @@ The site lives in the `portfolio/` folder of a larger repository.
    templates and is ignored here.
 3. **Storage**: connect the Neon database (sets `DATABASE_URL`) and add a Blob store (sets `BLOB_READ_WRITE_TOKEN`).
 4. **Environment variables**: `NEXT_PUBLIC_SITE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
-   `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and optionally `NEXT_PUBLIC_CONTACT_EMAIL`.
+   `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and optionally `NEXT_PUBLIC_CONTACT_EMAIL` and `INQUIRY_EMAIL`.
 5. **Deploy.** The build log shows what `db:migrate` did: `database is up to date`, or which tables it created and
    seeded. Then add your domain, update `NEXT_PUBLIC_SITE_URL`, add the production redirect URI in Google Cloud, and
    redeploy.

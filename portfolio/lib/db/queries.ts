@@ -144,21 +144,6 @@ export async function getPublishedProject(slug: string): Promise<Project | null>
   return rows[0] ?? null;
 }
 
-export type TechCount = { name: string; count: number };
-
-/** How many published projects use each platform or technology, most used first. Real counts only. */
-export async function getTechCounts(): Promise<TechCount[]> {
-  const list = await getPublishedProjects();
-  const counts = new Map<string, number>();
-  for (const p of list) {
-    const names = new Set([p.platform, ...p.techStack].filter((v): v is string => Boolean(v)));
-    for (const name of names) counts.set(name, (counts.get(name) ?? 0) + 1);
-  }
-  return [...counts.entries()]
-    .map(([name, count]) => ({ name, count }))
-    .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
-}
-
 /* Templates */
 
 export async function getPublishedTemplates(): Promise<Template[]> {

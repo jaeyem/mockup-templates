@@ -16,7 +16,7 @@ const nextConfig: NextConfig = {
   // Share images read screenshots from public/ at request time, so ship those files with them.
   outputFileTracingIncludes: {
     "/opengraph-image": ["./public/template-shots/plumbing.jpg"],
-    "/**/opengraph-image*": ["./public/template-shots/*.jpg", "./public/placeholders/*"],
+    "/**/opengraph-image*": ["./public/template-shots/*.jpg"],
   },
   images: {
     formats: ["image/avif", "image/webp"],

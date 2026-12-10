@@ -1,3 +1,6 @@
+/** The studio inbox: new inquiries are emailed here, and it's the public address until one is set in admin → Settings. */
+const studioEmail = "janmichael@studiovertix.com";
+
 /** Site-wide constants. Things the owner changes often (availability, email, socials) live in admin → Settings. */
 export const site = {
   name: "StudioVertix",
@@ -5,11 +8,85 @@ export const site = {
   description:
     "StudioVertix builds websites and web apps for businesses that don't have one yet. Fast, made for phones and built to bring customers. Simple prices from $300.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
-  /** Used until an email is saved in admin → Settings, and in demo mode. */
-  fallbackEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
+  /** Public email used until one is saved in admin → Settings, and in demo mode. */
+  fallbackEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || studioEmail,
+  /** Where new inquiries from the contact form are sent. */
+  inquiryEmail: process.env.INQUIRY_EMAIL || studioEmail,
   /** Payment terms shown under the pricing. */
   paymentTerms: "Half to start, half at launch. The price is fixed in writing before any work begins.",
 } as const;
+
+/** What we build with, shown under the statement on the home page. */
+export const techStack = [
+  {
+    group: "Front end",
+    items: [
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "TypeScript",
+      "React",
+      "Next.js",
+      "Vue",
+      "Nuxt",
+      "Angular",
+      "Svelte",
+      "Astro",
+      "Tailwind CSS",
+      "Sass",
+      "Bootstrap",
+      "Vite",
+      "Redux",
+      "Motion",
+      "GSAP",
+      "Three.js",
+    ],
+  },
+  {
+    group: "Back end",
+    items: [
+      "Node.js",
+      "Express",
+      "NestJS",
+      "Python",
+      "Django",
+      "FastAPI",
+      "Flask",
+      "PHP",
+      "Laravel",
+      "Go",
+      "Java",
+      "Spring Boot",
+      "C# and .NET",
+      "REST APIs",
+      "GraphQL",
+      "WebSockets",
+    ],
+  },
+  {
+    group: "Databases",
+    items: ["PostgreSQL", "MySQL", "MongoDB", "SQLite", "Redis", "Supabase", "Firebase", "Prisma", "Drizzle"],
+  },
+  {
+    group: "Hosting, CMS and tools",
+    items: [
+      "Vercel",
+      "Netlify",
+      "AWS",
+      "Google Cloud",
+      "Cloudflare",
+      "Docker",
+      "Git and GitHub",
+      "WordPress",
+      "Shopify",
+      "WooCommerce",
+      "Sanity",
+      "Strapi",
+      "Stripe",
+      "Figma",
+    ],
+  },
+] as const;
 
 export const projectCategories = ["Website", "Web app", "E-commerce", "Booking system"] as const;
 export type ProjectCategory = (typeof projectCategories)[number];

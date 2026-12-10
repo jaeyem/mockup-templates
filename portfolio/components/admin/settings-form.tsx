@@ -76,7 +76,7 @@ export function SettingsForm({ initial }: { initial: FormValues }) {
         <FieldShell
           id="contactEmail"
           label="Public email"
-          hint="Shown in the footer and on the contact page. Leave empty to use NEXT_PUBLIC_CONTACT_EMAIL."
+          hint="Shown in the footer and on the contact page. Leave empty to use janmichael@studiovertix.com. Inquiries are always emailed to the INQUIRY_EMAIL inbox."
           error={errors.contactEmail?.message}
         >
           <input

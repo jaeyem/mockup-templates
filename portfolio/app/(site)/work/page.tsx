@@ -7,8 +7,7 @@ import { getPublishedProjects, getSettings } from "@/lib/db/queries";
 
 export const metadata: Metadata = {
   title: "Work",
-  description:
-    "Websites and web apps StudioVertix has built, from booking systems to online shops. See the problem, the build and the result.",
+  description: "Client projects by StudioVertix: the problem each business had, what we built and what changed.",
   alternates: { canonical: "/work" },
 };
 
@@ -17,7 +16,9 @@ export default async function WorkPage() {
   return (
     <PageTransition>
       <PageIntro title="Work">
-        Sites and apps we&apos;ve built. Each one starts with the problem the business had and ends with what changed.
+        {projects.length > 0
+          ? "Sites and apps we've built. Each one starts with the problem the business had and ends with what changed."
+          : "We're taking on our first client projects now. Each one gets a case study here when it goes live."}
       </PageIntro>
       <section aria-label="Projects" className="container-page pb-[var(--section)]">
         <WorkGrid projects={projects} />

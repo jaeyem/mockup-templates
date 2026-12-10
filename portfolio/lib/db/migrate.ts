@@ -6,6 +6,7 @@
  * - Adds placeholder content to each table this run creates: every table on a brand-new database,
  *   or only the new tables when an update adds some. Content you've deleted from the admin never
  *   comes back on a later deploy.
+ * - Removes the placeholder case studies earlier versions seeded (see retiredPlaceholderProjects).
  * - With no DATABASE_URL (demo mode) it does nothing.
  *
  *   npm run db:migrate
@@ -13,7 +14,7 @@
 import { config } from "dotenv";
 import { sql } from "drizzle-orm";
 import { connect, type Database } from "./connect";
-import { seedDatabase, seededTables, type SeededTable } from "./seeding";
+import { removeRetiredPlaceholders, seedDatabase, seededTables, type SeededTable } from "./seeding";
 
 config({ path: ".env.local", quiet: true });
 config({ quiet: true });
@@ -60,6 +61,7 @@ async function main() {
     console.log(`db:migrate: created ${created.join(", ")}. Adding placeholder content to them.`);
     await seedDatabase(db, (m) => console.log(`db:migrate: ${m}`), created);
   }
+  if (before.has("projects")) await removeRetiredPlaceholders(db, (m) => console.log(`db:migrate: ${m}`));
   process.exit(0);
 }
 

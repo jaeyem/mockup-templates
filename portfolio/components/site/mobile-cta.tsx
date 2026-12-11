@@ -11,7 +11,9 @@ const SHOW_AFTER_PX = 640;
 
 /**
  * Phones and tablets: "Start a project" pinned within thumb reach once the visitor has
- * scrolled past the hero. Hidden on the contact page, where the form already is.
+ * scrolled past the hero. Hidden on the contact page, where the form already is, and while a
+ * section marked `data-hides-mobile-cta` fills the middle of the screen (the template carousel,
+ * whose slides carry their own "Use this template" button).
  */
 export function MobileCta() {
   // The path is URL data: read it inside Suspense so per-request renders of dynamic routes don't fail.
@@ -26,6 +28,7 @@ function MobileCtaButton() {
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const [visible, setVisible] = useState(false);
+  const [covered, setCovered] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setVisible(window.scrollY > SHOW_AFTER_PX);
@@ -34,12 +37,34 @@ function MobileCtaButton() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const show = visible && pathname !== "/contact";
+  useEffect(() => {
+    const sections = document.querySelectorAll("[data-hides-mobile-cta]");
+    if (sections.length === 0) return;
+    const onScreen = new Set<Element>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) onScreen.add(e.target);
+          else onScreen.delete(e.target);
+        }
+        setCovered(onScreen.size > 0);
+      },
+      { rootMargin: "-40% 0px -40% 0px" }, // the middle fifth of the screen
+    );
+    sections.forEach((s) => io.observe(s));
+    return () => {
+      io.disconnect();
+      setCovered(false); // a new page starts uncovered
+    };
+  }, [pathname]);
+
+  const show = visible && !covered && pathname !== "/contact";
 
   return (
     <AnimatePresence>
       {show && (
-        <motion.div
+        <motion.aside
+          aria-label="Start a project"
           className="fixed inset-x-0 bottom-0 z-30 px-[var(--gutter)] pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
           initial={reduce ? { opacity: 0 } : { y: "120%" }}
           animate={reduce ? { opacity: 1 } : { y: 0 }}
@@ -49,7 +74,7 @@ function MobileCtaButton() {
           <ButtonLink href="/contact" size="lg" className="w-full shadow-[0_12px_40px_-8px_rgb(0_0_0/0.8)]">
             Start a project
           </ButtonLink>
-        </motion.div>
+        </motion.aside>
       )}
     </AnimatePresence>
   );

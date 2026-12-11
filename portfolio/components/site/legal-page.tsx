@@ -12,7 +12,7 @@ function TocList({ toc }: { toc: TocItem[] }) {
             href={`#${item.id}`}
             className="flex gap-3 rounded-field py-1.5 text-base text-muted transition-colors hover:text-fg"
           >
-            <span className="nums w-5 shrink-0 text-right text-sm leading-[1.6rem] text-line-strong">{i + 1}</span>
+            <span className="nums w-5 shrink-0 text-right text-sm leading-[1.6rem] text-muted">{i + 1}</span>
             {item.text}
           </a>
         </li>

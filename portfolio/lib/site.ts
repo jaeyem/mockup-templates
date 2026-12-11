@@ -20,7 +20,8 @@ export const site = {
   /** Where new inquiries from the contact form are sent. */
   inquiryEmail: process.env.INQUIRY_EMAIL || studioEmail,
   /** Payment terms shown under the pricing. */
-  paymentTerms: "Half to start, half before launch. Prices are in US dollars and fixed in writing before any work begins.",
+  paymentTerms:
+    "Half to start, half before launch. Prices are in US dollars and fixed in writing before any work begins.",
 } as const;
 
 /** What we build with, shown under the statement on the home page. */

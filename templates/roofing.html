@@ -479,7 +479,7 @@ const SITE = {
   ].filter(Boolean);
   const why = !whyPoints.length ? "" : `
   <section id="about" class="py-20 sm:py-28 bg-white border-y border-stone-200">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
       <div class="lg:col-span-5 relative">
         ${img(SITE.images.why, "Roofing crew working on a roof with safety harnesses", 900, 1100, "w-full h-auto rounded-[2rem] object-cover aspect-[4/5]")}
         ${has(SITE.certifications) ? `
@@ -543,12 +543,12 @@ const SITE = {
   const area = `
   <section id="area" class="relative py-20 sm:py-28 bg-ink text-white">
     ${peak(SITE.showProcess ? "#FAF7F2" : is247 ? "var(--accent)" : whyPoints.length ? "#FFFFFF" : "#FAF7F2")}
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 grid lg:grid-cols-12 gap-12">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12">
       <div class="lg:col-span-7">
         ${sectionHead(num(), "Service area", `Serving ${esc(cityShort)}${(SITE.serviceArea || []).filter(has).length > 1 ? " &amp; nearby" : ""}`, "", { dark: true })}
         ${has(SITE.serviceArea) ? `
         <p class="mt-8 font-display text-2xl sm:text-3xl font-bold leading-relaxed text-stone-300">
-          ${SITE.serviceArea.map((a) => `<span class="text-white">${esc(a)}</span>`).join(`<span class="text-copper-light mx-2" aria-hidden="true">/</span>`)}
+          ${SITE.serviceArea.map((a) => `<span class="text-white">${esc(a)}</span>`).join(`&nbsp;<span class="text-copper-light" aria-hidden="true">/</span> `)}
         </p>
         <p class="mt-6 text-stone-300">Not sure if you're in our area? <a href="${tel}" class="font-bold text-white underline underline-offset-4">Give us a call.</a></p>` : ""}
         ${has(SITE.mapEmbedUrl) ? `<iframe src="${esc(SITE.mapEmbedUrl)}" title="Map of the ${esc(SITE.name)} service area" class="mt-8 w-full h-72 rounded-3xl border border-white/10" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>` : ""}

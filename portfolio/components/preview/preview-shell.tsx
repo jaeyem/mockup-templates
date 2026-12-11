@@ -8,6 +8,7 @@ import { ChevronDown, ChevronUp, Monitor, RotateCw, Smartphone, Tablet, X } from
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { VertexMark } from "@/components/site/logo";
 import { ButtonLink } from "@/components/ui/button";
+import { cameFromSite } from "@/lib/nav-history";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -89,8 +90,7 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
   // Close: go back if the visitor came from this site, otherwise to the template's page.
   const close = (e: MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    const ref = document.referrer;
-    if (ref && new URL(ref).origin === window.location.origin && window.history.length > 1) {
+    if (cameFromSite()) {
       e.preventDefault();
       router.back();
     }
@@ -100,6 +100,9 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-canvas">
+      <h1 className="sr-only">
+        Live preview of {name}, a {businessType.toLowerCase()} website template
+      </h1>
       <AnimatePresence initial={false}>
         {barOpen && (
           <motion.div
@@ -121,7 +124,9 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
                 aria-label={`${site.name}, home`}
               >
                 <VertexMark className="h-5" />
-                <span className="type-heading hidden text-lg leading-none [word-spacing:0.1em] md:inline">{site.name}</span>
+                <span className="type-heading hidden text-lg leading-none [word-spacing:0.1em] md:inline">
+                  {site.name}
+                </span>
               </Link>
               <span aria-hidden className="mx-1 hidden h-6 w-px bg-line sm:block" />
               <p className="min-w-0 flex-1 truncate text-base">

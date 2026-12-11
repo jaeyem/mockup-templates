@@ -43,7 +43,11 @@ export function CopyEmail({ email }: { email: string }) {
         <span className="sr-only">Copy the email address</span>
       </button>
       <span className="sr-only" role="status">
-        {state === "copied" ? "Email address copied." : state === "failed" ? "Couldn't copy. Select the address instead." : ""}
+        {state === "copied"
+          ? "Email address copied."
+          : state === "failed"
+            ? "Couldn't copy. Select the address instead."
+            : ""}
       </span>
     </div>
   );

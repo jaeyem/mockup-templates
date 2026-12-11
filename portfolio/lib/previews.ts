@@ -25,7 +25,8 @@ export function previewTarget(t: { slug: string; livePreviewUrl: string }): Prev
   const url = t.livePreviewUrl.trim();
   if (/^https:\/\//.test(url)) return { kind: "external", href: url };
   const file = demoFile(t.slug, url);
-  if (file && available.has(file)) return { kind: "internal", href: `/preview/${t.slug}`, src: `/previews/${file}.html` };
+  if (file && available.has(file))
+    return { kind: "internal", href: `/preview/${t.slug}`, src: `/previews/${file}.html` };
   return { kind: "missing" };
 }
 

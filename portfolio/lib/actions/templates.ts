@@ -26,7 +26,8 @@ export async function saveTemplate(id: number | null, input: TemplateInput): Pro
       if (problem) {
         return {
           ok: false,
-          message: "Preview missing. Fix the live preview address, or untick “Show on the website” and save it hidden for now.",
+          message:
+            "Preview missing. Fix the live preview address, or untick “Show on the website” and save it hidden for now.",
           fieldErrors: { livePreviewUrl: problem },
         };
       }

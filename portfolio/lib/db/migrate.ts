@@ -66,7 +66,9 @@ async function main() {
   // The retention periods promised in the privacy policy (lib/legal.ts).
   const { ipCleared, inquiriesDeleted } = await applyRetention(db);
   if (ipCleared || inquiriesDeleted) {
-    console.log(`db:migrate: retention: cleared ${ipCleared} spam-check hashes, deleted ${inquiriesDeleted} old inquiries.`);
+    console.log(
+      `db:migrate: retention: cleared ${ipCleared} spam-check hashes, deleted ${inquiriesDeleted} old inquiries.`,
+    );
   }
   process.exit(0);
 }

@@ -40,7 +40,10 @@ export default async function TeamAdminPage({ searchParams }: PageProps<"/admin/
               <div className="relative h-15 w-12 shrink-0 overflow-hidden rounded-field border border-line bg-raised">
                 {m.photo && <Image src={m.photo} alt="" fill sizes="48px" className="object-cover" />}
               </div>
-              <Link href={`/admin/team/${m.id}`} className="min-w-0 flex-1 font-medium underline-offset-4 hover:underline">
+              <Link
+                href={`/admin/team/${m.id}`}
+                className="min-w-0 flex-1 font-medium underline-offset-4 hover:underline"
+              >
                 {m.name}
               </Link>
               <span className="text-sm text-muted">{m.role}</span>

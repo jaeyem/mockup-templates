@@ -1,8 +1,8 @@
-# StudioVertix: studio site and template showcase
+# AI Vertix: studio site and template showcase
 
-The site for StudioVertix, a web studio that builds websites and web apps for growing businesses. It shows selected
-work and the ready-made templates, states prices and the process up front, and turns a visit into a short message.
-Content is managed from `/admin`.
+The site for AI Vertix (formerly StudioVertix), a small web studio that builds websites and web apps for businesses in
+the US and Australia. It shows selected work and the ready-made templates with a live preview of each, states prices
+(in US dollars) and the process up front, and turns a visit into a short message. Content is managed from `/admin`.
 
 The design plan (concept, palette with contrast ratios, type, layout wireframes, motion tokens) and the self-critique
 are in [DESIGN.md](DESIGN.md).
@@ -22,6 +22,8 @@ are in [DESIGN.md](DESIGN.md).
 | Security  | Honeypot, minimum fill time, Postgres-backed rate limit (3 per 15 minutes per hashed IP)              |
 | Analytics | Vercel Analytics and Speed Insights (loaded only on Vercel)                                           |
 | Icons     | Lucide                                                                                                |
+| Legal     | MDX (`@next/mdx`, `rehype-slug`) in `content/legal/`                                                  |
+| Tests     | Playwright (`tests/`)                                                                                 |
 
 ## Before you launch: replace the placeholders
 
@@ -30,17 +32,23 @@ Placeholder content is labeled as such on the site. Everything here is editable 
 - **Projects** (`/admin/projects`): none are seeded, so `/work` says client projects are on the way and points to the
   templates, and the home page leaves out the selected-work section. Add a case study when a client project goes live.
   Its **Result** field is shown in orange on the case card: only put a number there if you measured it.
-- [ ] **Prices** (`/admin/pricing`): Starter $300, Business $650, Custom web app from $1,200, Care plan $25/month.
-      The peso amounts are optional; fill them in or leave them empty. The payment terms line is `paymentTerms` in
-      `lib/site.ts`.
+- [ ] **Prices** (`/admin/pricing`): Starter $300, Business $650, Custom web app from $1,200, Care plan $25/month, all
+      in US dollars. Each package has an optional **Price in A$**, shown as "≈ A$…" next to the US price; it's empty
+      until you fill it in (no exchange rate is assumed). The payment terms line is `paymentTerms` in `lib/site.ts`.
 - [ ] **FAQ** (`/admin/faqs`): eight seeded answers. Check every promise in them (timelines, revisions, hosting).
 - [ ] **Template descriptions and features** (`/admin/templates`).
 - [ ] **Services** (`/admin/services`): names, descriptions and images.
-- [ ] **About**: the studio's story and photo, in `app/(site)/about/page.tsx` and `components/home/about-teaser.tsx`
-      (search for `PLACEHOLDER`).
-- [ ] **Settings** (`/admin/settings`): availability badge, public email, social links. Empty links are hidden.
-- [ ] **Privacy and Terms**: `app/(site)/privacy/page.tsx` and `app/(site)/terms/page.tsx` are starting points, not
-      legal advice. Have them checked.
+- [ ] **Team** (`/admin/team`): the two founders, with photos in `public/team/`. The story on `/about` is in
+      `app/(site)/about/page.tsx`; the one-line version on the home page is in `components/home/about-teaser.tsx`.
+- [ ] **Settings** (`/admin/settings`): availability badge, public email, social links (GitHub included; empty links
+      are hidden) and **Our time zone**, which drives the clock in the footer. It's set to `Asia/Manila`; change it if
+      that's wrong.
+- [ ] **Privacy and Terms** (`content/legal/privacy.mdx`, `content/legal/terms.mdx`): plain-language drafts, not
+      legal advice. Fill in `[business location]` and `[jurisdiction]` in `lib/legal.ts`, have both checked, then set
+      `LEGAL_DRAFT=false` to remove the "Draft" note. Retention periods live in `lib/legal.ts` too, and
+      `lib/retention.ts` enforces them (see **Privacy housekeeping**).
+- [ ] **Email address**: the site still uses `janmichael@studiovertix.com`. Change `studioEmail` in `lib/site.ts`
+      (and the Resend domain) when the AI Vertix address exists.
 - [ ] **Testimonials** (`/admin/testimonials`): none are seeded. The section, and the avatar row in the hero, stay
       hidden until you add a real one with the client's permission.
 - [ ] **Promises in the copy**: "reply within one working day" (contact page, confirmation email) and "two weeks,
@@ -75,18 +83,19 @@ previewed. The contact form and admin say that no database is connected.
 
 ### Scripts
 
-| Command                       | What it does                                                             |
-| ----------------------------- | ------------------------------------------------------------------------ |
-| `npm run dev`                 | Development server (syncs templates and migrates first)                  |
-| `npm run build` / `npm start` | Production build and server (also syncs and migrates first)              |
-| `npm run sync-templates`      | Copy `../templates/*.html` into `public/previews/`                       |
-| `npm run typecheck`           | `tsc --noEmit`                                                           |
-| `npm run lint`                | ESLint                                                                   |
-| `npm run format`              | Prettier, with Tailwind class sorting                                    |
-| `npm run db:generate`         | Create a migration after editing `lib/db/schema.ts`                      |
-| `npm run db:migrate`          | Apply pending migrations and seed any table they create                  |
-| `npm run db:seed`             | Add the placeholder content by hand. Safe to re-run: it never overwrites |
-| `npm run db:studio`           | Browse the database in Drizzle Studio                                    |
+| Command                       | What it does                                                               |
+| ----------------------------- | -------------------------------------------------------------------------- |
+| `npm run dev`                 | Development server (syncs templates and migrates first)                    |
+| `npm run build` / `npm start` | Production build and server (also syncs and migrates first)                |
+| `npm run sync-templates`      | Copy `../templates/*.html` into `public/previews/`                         |
+| `npm run typecheck`           | `tsc --noEmit`                                                             |
+| `npm run test:e2e`            | Playwright tests against the production server (run `npm run build` first) |
+| `npm run lint`                | ESLint                                                                     |
+| `npm run format`              | Prettier, with Tailwind class sorting                                      |
+| `npm run db:generate`         | Create a migration after editing `lib/db/schema.ts`                        |
+| `npm run db:migrate`          | Apply pending migrations and seed any table they create                    |
+| `npm run db:seed`             | Add the placeholder content by hand. Safe to re-run: it never overwrites   |
+| `npm run db:studio`           | Browse the database in Drizzle Studio                                      |
 
 ## Database (Neon)
 
@@ -104,10 +113,11 @@ and put it in `.env.local`.
 | `projects`         | Case studies: summary, Markdown content, category, platform, tech stack, result, images      |
 | `templates`        | Showcase templates: business type, description, features, price, screenshot, preview address |
 | `services`         | Name, description, image, order                                                              |
-| `pricing_packages` | USD and optional PHP price, "from" flag, one-time or monthly, features, highlight            |
+| `pricing_packages` | USD price and optional A$ price, "from" flag, one-time or monthly, features, highlight       |
+| `team_members`     | Name, role, photo, short bio, order, shown or hidden (the founder cards on `/about`)         |
 | `testimonials`     | Real client quotes only, with optional photo and project link                                |
 | `faqs`             | Question, answer, order                                                                      |
-| `site_settings`    | One row: availability badge on/off and text, public email, social links                      |
+| `site_settings`    | One row: availability badge on/off and text, public email, social links, time zone           |
 | `inquiries`        | Contact form messages, with optional package and template, status, notes, read flag          |
 
 ### Migrations
@@ -119,13 +129,16 @@ and put it in `.env.local`.
 3. adds placeholder content **only to tables that step 2 created**;
 4. deletes the four placeholder case studies earlier versions seeded (AgLugan, family gift exchange, aeronautical
    3D portfolio, VertixHub), but only while they still carry the placeholder note or placeholder screenshots, and
-   moves services that used those screenshots onto template thumbnails.
+   moves services that used those screenshots onto template thumbnails;
+5. applies the retention rules (see **Privacy housekeeping**).
 
 So a brand-new database gets all the placeholder content; an existing database that gains a new table (as when this
 redesign added `templates`, `pricing_packages`, `faqs` and `site_settings`) gets content for that table only; and
 anything you've edited or deleted in existing tables is never touched. Migration `0002` also fills the new
 `platform`, `result_stat` and service `image` columns for the four placeholder projects and the original services,
-only where those are still empty.
+only where those are still empty. Migration `0004` adds `team_members` (seeded with the two founders), the A$ price
+and the time zone, makes an empty preview address mean "the built-in demo", and clears browser-bar labels that still
+said `studiovertix.com`. Migration `0005` drops the old peso price column.
 
 After a schema change: edit `lib/db/schema.ts`, run `npm run db:generate`, and commit the new file in
 `lib/db/migrations/`. The next deploy applies it.
@@ -135,8 +148,9 @@ After a schema change: edit `lib/db/schema.ts`, run `npm run db:generate`, and c
 The template HTML lives in the repository's `templates/` folder, next to this project.
 
 - `scripts/sync-templates.mjs` runs before every dev start and build. It copies `../templates/*.html` into
-  `public/previews/` (ignored by git), served at `/previews/<slug>.html`. It fails the build if a seeded template has
-  no HTML file or no screenshot, and warns about HTML files that aren't seeded.
+  `public/previews/` (ignored by git), served at `/previews/<slug>.html`, and writes the list of demos it copied to
+  `lib/template-demos.json`. It fails the build if a seeded template has no HTML file or no screenshot, and warns
+  about HTML files that aren't seeded.
 - The copies are filled with a made-up sample business per trade from `scripts/template-demo.mjs` (name, phone in
   the fictional 555-01xx range, services, hours, areas), so the showcase shows no `[BUSINESS NAME]`-style fields. The
   source files in `templates/` keep those fields for client work. Ratings and reviews are left empty, so those
@@ -153,12 +167,35 @@ The template HTML lives in the repository's `templates/` folder, next to this pr
   the bottom of the template should be unpinned before shooting, or they show up halfway down. The sync script warns
   about seeded templates with no mobile shot; those just hide the Desktop/Mobile switch.
 - Each template also has an accent colour (the frame's glow and shadow, the active rail dot) and the address shown
-  in the fake browser bar. Both are set in the admin. Migration `0003_template_carousel` adds these columns and fills
-  them for the seeded templates.
+  in the fake browser bar (empty shows `<your domain>/preview/<slug>`). Both are set in the admin.
 
 To add a template: put `your-slug.html` in `templates/`, add `public/template-shots/your-slug.jpg` (or upload the
-screenshot in the admin instead), then create it in `/admin/templates` with the preview address
-`/previews/your-slug.html`.
+screenshot in the admin instead), then create it in `/admin/templates` and leave the preview address empty.
+
+### Live preview
+
+Every "Live preview" button (home carousel, `/templates`, each template's page) opens **`/preview/<slug>`**: the demo
+full screen in a frame, with a slim bar to switch Desktop / Tablet / Mobile (on large screens), "Use this template",
+"Close preview" (back to where you were) and a button to hide the bar. These pages have no site header or footer
+(`app/(preview)/`). The frame shows a skeleton while the demo loads and swaps in the screenshot, with "Try again", if
+it hasn't loaded after 8 seconds. An unknown slug gets a designed 404.
+
+Where the preview goes is decided in one place, `lib/previews.ts`, from the template's **Live preview address**:
+
+| Address in the admin         | "Live preview" opens                                            |
+| ---------------------------- | --------------------------------------------------------------- |
+| empty                        | `/preview/<slug>`, framing `/previews/<slug>.html`              |
+| `/previews/other-name.html`  | `/preview/<slug>`, framing that file                            |
+| `https://…`                  | that site, in a new tab                                         |
+| a demo file that isn't there | nothing: the button reads "Preview coming soon" and is disabled |
+
+The admin refuses to publish a template whose preview is missing or whose external address doesn't answer, and the
+templates list marks it **Preview missing**. `/preview/*` and `/previews/*` may only be framed by this site
+(`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`; see `next.config.ts`).
+
+`tests/live-preview.spec.ts` clicks "Live preview" on the first and last carousel slide and the first and last
+`/templates` tile, at desktop and phone sizes, and checks the preview page and its demo load. Run it with
+`npm run build && npm run test:e2e` (it starts `npm start` on port 3200, or set `BASE_URL` to test a running server).
 
 "Use this template" opens `/contact?template=<slug>`, and the pricing buttons open `/contact?package=<id>`. The form
 arrives with that choice filled in, and the inquiry records it.
@@ -180,13 +217,25 @@ Any other account is refused. Access is checked by `proxy.ts`, inside every admi
 
 1. Create an API key at [resend.com](https://resend.com) and put it in `RESEND_API_KEY`.
 2. Under **Domains**, add your domain and its DNS records.
-3. Set `RESEND_FROM_EMAIL`, for example `StudioVertix <hello@studiovertix.com>`.
+3. Set `RESEND_FROM_EMAIL`, for example `AI Vertix <hello@studiovertix.com>`.
 
 New inquiries are emailed to **janmichael@studiovertix.com** (set `INQUIRY_EMAIL` to change it), with the sender's
 address as reply-to. The confirmation sent to the client has the studio inbox as its reply-to.
 
 Until studiovertix.com is verified in Resend, Resend only delivers to the address on your Resend account, so neither
-the notifications nor the confirmations reach anyone else. Inquiries are saved before any email is sent, so an email failure never loses a message.
+the notifications nor the confirmations reach anyone else. Inquiries are saved before any email is sent, so an email
+failure never loses a message.
+
+## Privacy housekeeping
+
+The Privacy Policy promises how long things are kept; `lib/retention.ts` keeps that promise, using the periods in
+`lib/legal.ts` (the policy reads the same numbers):
+
+- the hashed IP stored with an inquiry (for the rate limit) is cleared after 24 hours;
+- inquiries that didn't become projects (any status but "won") are deleted after 24 months.
+
+It runs after each contact-form submission and on every deploy (`db:migrate`). Requests about personal data go to
+`PRIVACY_EMAIL`, or the inquiry address if that's unset.
 
 ## Deploy to Vercel
 
@@ -199,11 +248,17 @@ The site lives in the `portfolio/` folder of a larger repository.
    templates and is ignored here.
 3. **Storage**: connect the Neon database (sets `DATABASE_URL`) and add a Blob store (sets `BLOB_READ_WRITE_TOKEN`).
 4. **Environment variables**: `NEXT_PUBLIC_SITE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
-   `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and optionally `NEXT_PUBLIC_CONTACT_EMAIL` and `INQUIRY_EMAIL`.
+   `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and optionally `NEXT_PUBLIC_CONTACT_EMAIL`, `INQUIRY_EMAIL`,
+   `PRIVACY_EMAIL` and `LEGAL_DRAFT=false` (once the legal pages are checked).
 5. **Deploy.** The build log shows what `db:migrate` did: `database is up to date`, or which tables it created and
    seeded. Then add your domain, update `NEXT_PUBLIC_SITE_URL`, add the production redirect URI in Google Cloud, and
    redeploy.
 6. Enable **Analytics** and **Speed Insights** in the project. The components are already in the layout.
+
+**Check which project serves this app.** The Vercel project `vertixstudios` (vertixstudios.vercel.app) currently
+deploys the repository root, which is the static template gallery (`index.html` and the root `vercel.json`), not
+this app: `/templates`, `/about` and `/preview/*` 404 there. Point that project's Root Directory at `portfolio`, or
+use the project that already does.
 
 ## How it's built
 
@@ -211,12 +266,18 @@ The site lives in the `portfolio/` folder of a larger repository.
 app/
   (site)/              home, work, work/[slug], templates, templates/[slug], pricing, services, about, contact,
                        privacy, terms
-  admin/(panel)/       overview, inquiries, projects, templates, services, pricing, testimonials, faqs, settings
+  (preview)/preview/[slug]   full-screen template preview: no site header or footer
+  admin/(panel)/       overview, inquiries, projects, templates, services, pricing, team, testimonials, faqs,
+                       settings
+content/legal/         privacy.mdx, terms.mdx
+mdx-components.tsx     heading anchors, links and "The short version" box for the legal pages
   sitemap.ts, robots.ts, opengraph-image.tsx, icon.svg, apple-icon.tsx
 components/
   home/                one file per home page section (hero, marquee, template carousel, pricing, process…)
   work/                case cards, project cover (shared-element transition), reveal image
-  site/                header, mobile menu, footer, contact form, template and project tiles
+  site/                header, mobile menu, footer, contact form, template and project tiles, live-preview link,
+                       team cards, legal page layout
+  preview/             the preview page's frame and bar
   admin/               admin forms and UI
   motion/              smooth scroll, page transition, reduced-motion hook
   ui/                  button, tag, accordion
@@ -227,7 +288,10 @@ lib/
   motion.ts            motion tokens (durations, easing, spring)
   og.tsx               the shared share-image card
   site.ts              name, role line, form options, price formatting
+  previews.ts          where each template's "Live preview" goes
+  legal.ts, retention.ts   legal settings and retention periods, and the job that applies them
 scripts/sync-templates.mjs
+tests/                 Playwright
 ```
 
 - **Caching.** Public reads are `"use cache"` functions tagged per content type (`projects`, `templates`, `pricing`,
@@ -245,6 +309,12 @@ scripts/sync-templates.mjs
   ease-out curve; one spring). The FAQ accordion is the one exception: it animates height, because there's no
   transform-only way to push the rest of the list down as an answer opens.
 - **Case studies** are Markdown. Raw HTML in them is ignored.
+- **Legal pages** are MDX files read at build time. The table of contents is built from their `##` headings
+  (`lib/legal-toc.ts`), every heading gets an anchor link, and "Last updated" and the effective date come from each
+  file's `meta` export.
+- **Footer** (`components/site/footer.tsx`): a call to action, three link columns and a contact column (email with a
+  Copy button, socials, availability), the oversized wordmark that rises once when it first scrolls into view, and a
+  bottom bar with the studio's local time (from the time zone setting) and a smooth back-to-top.
 - **SEO.** Per-page metadata and canonicals, generated share images (home, case studies, templates), a sitemap built
   from the database, and JSON-LD: `ProfessionalService` with an `Offer` per package, and `FAQPage` where the FAQ is
   shown.
@@ -256,5 +326,9 @@ scripts/sync-templates.mjs
   `AnimatePresence` exits don't fire reliably. Motion is still used inside pages.
 - **`middleware.ts` is `proxy.ts`**, as renamed in Next.js 16.
 - **Case-study content is Markdown, not MDX**, because it's stored in the database and edited in the admin.
+- **Template demos stay as HTML files framed at `/preview/<slug>`**, rather than being rebuilt as React pages. They
+  are the same files clients receive, so the preview shows exactly what they buy.
+- **No Turnstile/CAPTCHA**: spam is handled by the hidden field, the minimum fill time and the rate limit, and the
+  Privacy Policy describes only those.
 - **shadcn/ui**: the components are Radix primitives styled directly with the site's tokens (`components/ui/`),
   rather than generated through the shadcn CLI, so only the three that are used exist.

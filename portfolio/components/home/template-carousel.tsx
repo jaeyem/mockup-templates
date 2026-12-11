@@ -414,6 +414,7 @@ function Stack({ templates }: { templates: CarouselTemplate[] }) {
       <div
         ref={root}
         data-lenis-prevent
+        data-hides-mobile-cta
         className="h-[calc(100svh-var(--header-h))] snap-y snap-mandatory overflow-y-auto overscroll-y-contain"
         role="region"
         aria-roledescription="carousel"

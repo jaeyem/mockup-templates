@@ -14,8 +14,8 @@ export function AboutTeaser({ team }: { team: TeamCardMember[] }) {
         <div className="lg:col-span-5">
           <TeamAvatars team={team} />
           <p className="measure mt-6 text-lg text-muted">
-            We kept building projects nobody used, so now we only build websites that businesses actually need, and
-            use every day.
+            We kept building projects nobody used, so now we only build websites that businesses actually need, and use
+            every day.
           </p>
           <TextLink href="/about" className="mt-6 inline-block">
             Meet the team

@@ -400,7 +400,7 @@ const SITE = {
       <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
         <div class="max-w-2xl">${tag("Services")}${h2("Everything we can help with")}</div>
         ${GROUPS.length > 1 ? `
-        <div class="flex gap-1 p-1 rounded-xl bg-slate-100 overflow-x-auto self-start lg:self-auto" role="tablist" aria-label="Service categories">
+        <div class="flex flex-wrap max-w-full gap-1 p-1 rounded-xl bg-slate-100 self-start lg:self-auto" role="tablist" aria-label="Service categories">
           ${GROUPS.map((g, i) => `<button type="button" role="tab" id="tab-${g.key}" aria-controls="panel-${g.key}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" class="tab shrink-0 inline-flex items-center gap-2 rounded-lg px-4 py-2.5 font-semibold text-slate-600 hover:text-slate-900">${icon(g.icon, "w-4 h-4")}${g.title}</button>`).join("")}
         </div>` : ""}
       </div>

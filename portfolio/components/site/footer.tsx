@@ -99,7 +99,7 @@ export function Footer({
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-3 lg:grid-cols-12">
           {columns.map((col) => (
             <nav key={col.title} aria-labelledby={`footer-${col.title}`} className="lg:col-span-2">
-              <h2 id={`footer-${col.title}`} className="text-sm text-line-strong">
+              <h2 id={`footer-${col.title}`} className="text-sm text-muted">
                 {col.title}
               </h2>
               <ul className="mt-3 md:mt-4 md:space-y-1">
@@ -112,7 +112,7 @@ export function Footer({
             </nav>
           ))}
           <div className="col-span-2 md:col-span-3 lg:col-span-5 lg:col-start-8">
-            <h2 className="text-sm text-line-strong">Contact</h2>
+            <h2 className="text-sm text-muted">Contact</h2>
             <div className="mt-2 md:mt-3">
               {email && <CopyEmail email={email} />}
               {socialLinks.length > 0 && (

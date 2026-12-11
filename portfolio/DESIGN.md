@@ -1,11 +1,12 @@
-# Design plan: StudioVertix, after hours
+# Design plan: AI Vertix, after hours
 
 A complete redesign. The fleet-livery look (blue van panel, slanted lettering, light page) is retired.
 
 ## Subject, audience, job
 
-- **Subject:** StudioVertix, a small web studio that gets businesses with no website online: cafés, salons, clinics,
-  shops, trades and local brands. Clients start from a ready-made template or get something built for them.
+- **Subject:** AI Vertix (renamed from StudioVertix), a two-person web studio that gets businesses in the US and
+  Australia online: trades, cafés, salons, clinics, shops and local brands. Clients start from a ready-made template
+  or get something built for them. Prices are in US dollars, with an optional "≈ A$" beside them.
 - **Audience:** owner-operators. Not technical, usually on a phone, deciding on trust, clarity and price.
 - **Job:** in five seconds, say what we do, who it's for and that it's affordable. Then get one short message.
 
@@ -18,7 +19,7 @@ The brief points at ashishtewari.in. Studied at 1440px and 390px:
 | Very large, tightly tracked headings, with body text kept small and calm             | The illustrated portrait hero, the giant first name, the orange hero panel                   |
 | Pill buttons, quiet pill tags with a count next to them                              | The warm off-white page. The brief asks for near-black, so the whole tone is ours            |
 | Case cards: text column on the left, one big image on the right, a "01 / 07" counter | Monospace labels and code-style `<h1>` decorations: a developer tell our audience won't read |
-| A services list of big words beside an image panel                                   | The patterned border strips and the giant footer wordmark                                    |
+| A services list of big words beside an image panel                                   | The patterned border strips (the giant footer wordmark came back later, at the client's ask) |
 | Generous spacing, few elements per screen, a closing panel with a big headline       | Any of its copy, imagery or layout specifics                                                 |
 
 **Our own idea: "after hours".** A shop with its lights on after dark is the moment a business is easy to find. The
@@ -54,8 +55,8 @@ of control boundaries.
 
 One family: **Instrument Sans** (variable: weight 400–700, width 75–100).
 
-- **Why:** a clean, contemporary grotesk with the reference's editorial feel, plus a **width axis**. "StudioVertix"
-  is a long word, and at width 75 it can run huge across the hero without wrapping. Geist or Satoshi would need a
+- **Why:** a clean, contemporary grotesk with the reference's editorial feel, plus a **width axis**. At width 75 the
+  name runs huge across the hero (and the footer) without wrapping. Geist or Satoshi would need a
   second, condensed face for that.
 - **Display:** width 75, weight 600, tracking −0.045em, leading 0.9.
 - **Headings:** width 88, weight 600, tracking −0.03em.
@@ -111,9 +112,9 @@ Two deliberate exceptions:
 
 ```
 Desktop (1280)
-┌ [◢ StudioVertix]  Work Templates Services Pricing About Contact  (● Available for projects) [Start a project] ┐
+┌ [◢ AI Vertix]  Work Templates Services Pricing About Contact  (● Available for projects) [Start a project] ┐
 │                                                                                                            │
-│ STUDIOVERTIX  (display, width 75, runs the full width)                                                     │
+│ AI VERTIX  (display, width 75, runs the full width)                                                        │
 │ Websites and web apps                                         ─────────────────────────────                │
 │ for growing businesses.                                       Fast to load, even on slow signal            │
 │ [View our work] [Get in touch]                                Made for phones first                        │
@@ -129,17 +130,20 @@ Desktop (1280)
 ├ Services: big words (left) │ image panel that follows the hovered service (right)                         ┤
 │ Pricing: Starter (most popular) │ Business │ Custom web app, then the care plan as an add-on row          │
 │ Process: 1 Discover → 2 Design → 3 Build → 4 Launch, with timing                                          │
-│ About: photo │ short studio story                                                                         │
+│ About: overlapping founder photos, one-line story, Meet the team                                          │
 │ FAQ: heading left │ accordion right                                                                       │
 │                   ┌──────── ORANGE PANEL ────────┐                                                        │
 │                   │  Let's get you open online.   │                                                        │
 │                   │  [Start a project]  email     │                                                        │
 │                   └───────────────────────────────┘                                                        │
-└ footer: wordmark, links, socials, email, ©, Privacy, Terms, Back to top                                    ┘
+│ footer: "Have a project in mind?" [Start a project]                                                       │
+│         Studio │ Services │ Legal │ Contact: email [Copy], socials, availability                           │
+│         AI VERTIX  (oversized, dim, rises once)                                                           │
+└         © year · Serving clients in the US & Australia          Our time: 2:48 AM (GMT+8)   Back to top ↑  ┘
 
 Mobile (360)
-┌ [◢ StudioVertix]        [Menu] ┐   full-screen menu: big links, badge, Start a project
-│ STUDIO                         │
+┌ [◢ AI Vertix]        [Menu] ┐   full-screen menu: big links, badge, Start a project
+│ AI                             │
 │ VERTIX  (two lines)            │
 │ role line, CTAs stacked        │
 │ value points as a list         │
@@ -190,6 +194,24 @@ fixed counter pill, text reveal and glow; no tilt and no pill.
 └──────────────────────┘
 Reduced motion: a plain list of template cards.
 ```
+
+## Live preview, About, legal pages
+
+- **Preview page** (`/preview/<slug>`): the demo gets the whole screen. The only chrome is one floating pill bar,
+  dark like the site, so the lit demo stays the bright thing (principle 1). Device sizes sit in a segmented control
+  whose highlight slides between them; the frame settles with a short scale and fade when the size changes. The bar
+  can be hidden; a small round button brings it back. No site header or footer.
+- **About**: two small founder cards (4:5 photos, cropped mid-chest up with the face in the upper third, given one
+  shared warm, slightly flattened grade so two very different phone photos sit together). They sit beside the story
+  rather than above it, so the page reads as a studio with people in it, not a team page. Hover is a 1.03 zoom and
+  the border warming toward the accent; nothing moves on its own. Founder names appear only here; everywhere else
+  the copy says "we".
+- **Privacy and Terms**: one reading column at the body measure, "The short version" in a bordered box first, a
+  sticky table of contents on large screens and a collapsed "On this page" on phones. Headings show a "#" link on
+  hover or focus. The draft note uses the orange "sign" sparingly: a dot and a tinted border, not a filled panel.
+- **Footer**: the wordmark is the one big moment, drawn in a colour just above the background (13% of the text
+  colour) so it reads as texture, not a second headline. Its letters rise once, staggered, the first time it scrolls
+  into view, and not at all with reduced motion or if it's already on screen at load.
 
 ## Principles
 
@@ -251,3 +273,15 @@ nothing the sentences didn't. Orange in the first screen is now only on things y
 - The Starter package's seeded summary said "Most popular", which would contradict the badge as soon as another
   package was highlighted. It now says who the package is for.
 - FAQ answers keep their paragraphs.
+
+**Round 3 (live preview, About, legal, footer): weakest detail, fixed.** On phones, the floating "Start a project"
+bar sat directly under each template slide's own "Use this template" button: two orange pills, one above the other,
+doing nearly the same job. The bar now hides while the template carousel fills the middle of the screen (any section
+marked `data-hides-mobile-cta`) and comes back after it.
+
+Other fixes from that pass: footer column headings and the legal table-of-contents numbers were drawn in the divider
+colour and failed contrast (now the muted text colour); the preview page had no `h1` (it has a visually hidden one
+naming the template); the floating phone bar is now an `aside` landmark; and three template demos were wider than
+a 390 px phone (grid columns stretched by long content, a suburb list with no spaces to break at, a tab row that
+couldn't wrap). axe reports no violations on `/about`, `/privacy`, `/terms`, `/templates`, `/contact` and the
+preview pages at 1440 and 412 px.

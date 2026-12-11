@@ -10,6 +10,7 @@ import { MobileMenu } from "@/components/site/mobile-menu";
 import { ButtonLink } from "@/components/ui/button";
 import { instant, spring } from "@/lib/motion";
 import { isActive, navItems } from "@/lib/nav";
+import { markSitePage } from "@/lib/nav-history";
 import { cn } from "@/lib/utils";
 
 export type HeaderProps = { availability: string | null; email: string };
@@ -33,6 +34,7 @@ function HeaderWithPath(props: HeaderProps) {
 
 function HeaderView({ availability, email, pathname }: HeaderProps & { pathname: string | null }) {
   const reduce = useReducedMotion();
+  useEffect(markSitePage, []); // lets the preview page's Close go back instead of away
 
   // Past the first few pixels the bar turns to frosted glass. Only a layer's opacity changes.
   const [scrolled, setScrolled] = useState(false);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { TestimonialForm } from "@/components/admin/testimonial-form";
 import { AdminPageHeader, BackLink, NoDatabase } from "@/components/admin/ui";
-import { requireAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth/session";
 import { listProjects } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
 

@@ -4,18 +4,18 @@ import { site } from "@/lib/site";
 export const meta = {
   title: "Privacy Policy",
   description:
-    "What StudioVertix collects through this website, why, who processes it for us, and how to see or delete it.",
+    "What StudioVertix collects through this website and client accounts, why, who processes it for us, and how to download or delete it.",
   updated: "2026-12-11",
   effective: "2026-12-11",
 };
 
 <ShortVersion>
 
-- We only collect what you send us: your contact details and what you tell us about your project.
-- We use it to reply, quote and build your website. Nothing else.
+- We only collect what you send us: your contact details, what you tell us about your project and, if you have an account, what you add to it.
+- We use it to reply, quote, build your website and run your client dashboard. Nothing else.
 - We don't sell or share your personal information for advertising, and we don't use it to train AI models.
-- This website doesn't use tracking or advertising cookies. Our visitor statistics are cookieless.
-- You can ask us to show, correct, copy or delete what we hold about you, wherever you live. We answer within {legal.responseDays} days.
+- This website doesn't use tracking or advertising cookies. The only cookie keeps you signed in to your account.
+- With an account, you can download your data or delete your account yourself, from Settings. Anyone can also ask us to show, correct, copy or delete what we hold, wherever they live. We answer within {legal.responseDays} days.
 
 </ShortVersion>
 
@@ -35,6 +35,26 @@ We use it only to reply to you, answer your questions and prepare a quote.
 
 To keep out spam, the form also has a hidden field that only bots fill in, and it limits how many messages can be sent from one internet connection in a short time. For that limit we store a scrambled, one-way version of your internet (IP) address with your message. It can't be turned back into the address, and we delete it after {legal.retention.ipHashHours} hours.
 
+### When you create an account
+
+You can create an account to follow your project, or we invite you to one when your project starts. Your account holds:
+
+- **Your name and email address**, and your business name if you add it.
+- **Your password**, stored only as a scrambled, one-way code (a "hash"). We can't see or recover it; if you forget it, you set a new one.
+- **How you sign in**: with a password, a one-time link sent to your email, or Google. If you turn on two-factor authentication, we store the secret your authenticator app uses and your backup codes, both protected.
+- **A profile photo**, if you add one.
+- **What you add or receive in your dashboard**: project details and progress, files you upload or we share, messages between you and us (with their attachments), change and support requests, invoices, your saved templates, and your notification settings.
+
+We use it to run your account and your project: to show you where things stand, send the notifications you've chosen, and bill you.
+
+If you sent the contact form before creating an account with the same email address, we link that message to your account so you can see its status.
+
+### Keeping your account secure
+
+When you sign in, we keep a record of the session: the type of device and browser, its internet (IP) address, and when it was last used. You can see these under Devices in Settings and sign any of them out. Sessions end after 30 days without use, and expired ones are deleted.
+
+We also keep a short security log for your account: sign-ins, failed sign-in attempts, and changes like a new password or two-factor being turned on. It stores a scrambled, one-way version of the internet address and the browser name, never your password or sign-in links. We use it to spot and block attempts to break into accounts, for example by pausing sign-in for 15 minutes after repeated wrong passwords.
+
 ### Visitor statistics
 
 We use Vercel Web Analytics to count page visits and Vercel Speed Insights to measure how fast pages load. They don't use cookies and don't follow you to other websites. They record things like the page you visited, the site that sent you, your country, and your type of device and browser. Visits aren't tied to you as a person: the visitor count uses a scrambled value that changes every day.
@@ -45,24 +65,24 @@ If you email us, or we email each other about a project, we keep those emails in
 
 ### Your project materials
 
-If you become a client, you may send us your logo, text, photos and other files. We use them only to build and look after your website.
+If you become a client, you may send us your logo, text, photos and other files, by email or through your dashboard. We use them only to build and look after your website.
 
 ## What we don't do
 
 - We don't sell your personal information, and we don't "share" it for cross-site advertising.
 - We don't use tracking or advertising cookies, and there are no ads on this site.
 - We don't use your information or your project materials to train AI models.
-- We don't send marketing emails. If we ever start a newsletter, you'll only get it if you tick a box to sign up, and every email will have a way to unsubscribe.
+- We don't send marketing emails. Account emails are only about your account and project: confirming your email, sign-in links, password resets, and the notifications you can turn off in Settings. If we ever start a newsletter, you'll only get it if you tick a box to sign up, and every email will have a way to unsubscribe.
 
 ## Who processes data for us
 
 We use a few trusted services to run this website. Each one only gets what it needs to do its job:
 
 - **Vercel** hosts the website and provides the visitor statistics and speed measurements. [Vercel's privacy policy](https://vercel.com/legal/privacy-policy)
-- **Neon** runs our database, where contact form messages are stored. [Neon's privacy policy](https://neon.com/privacy-policy)
-- **Resend** sends the email that tells us about your message, and the confirmation email you receive. [Resend's privacy policy](https://resend.com/legal/privacy-policy)
-- **Vercel Blob** stores images we upload to the website, such as project screenshots and team photos. It's part of Vercel and covered by the same policy.
-- **Google** handles sign-in to our private admin area. This is only for our team; visitors never sign in. [Google's privacy policy](https://policies.google.com/privacy)
+- **Neon** runs our database, where contact form messages and account information are stored. [Neon's privacy policy](https://neon.com/privacy-policy)
+- **Resend** sends our emails: the note that tells us about your message, the confirmation you receive, and account emails such as sign-in links, password resets and notifications. [Resend's privacy policy](https://resend.com/legal/privacy-policy)
+- **Vercel Blob** stores files: images we put on the website, and the files, attachments and profile photos in client dashboards. It's part of Vercel and covered by the same policy. Dashboard files are only given out to the account they belong to and our team.
+- **Google**, only if you choose "Continue with Google". Google confirms who you are and tells us your name, email address and profile picture. We don't get your Google password or access to anything else in your Google account. [Google's privacy policy](https://policies.google.com/privacy)
 
 Our email inbox is with an email provider too. The website's fonts are served from this site itself, not from an outside font service.
 
@@ -76,14 +96,17 @@ These services store and process data in the United States and other countries w
 
 - **Inquiries that don't become a project:** deleted after {legal.retention.inquiryMonths} months.
 - **The scrambled internet address used for spam limits:** deleted after {legal.retention.ipHashHours} hours.
-- **Client records** (quotes, invoices and project emails): kept for up to {legal.retention.clientRecordYears} years after the project ends, because tax and accounting rules in the US and Australia require us to keep business records.
-- **Your project materials:** kept while we work on or look after your site, then deleted or returned when you ask.
+- **Your account:** kept while it's open. When you delete it, we delete your profile, projects, messages, files, requests, saved templates, notifications and security log straight away. Invoices stay (see client records), no longer linked to an account.
+- **Sign-in sessions:** end after 30 days without use, and are then deleted.
+- **The account security log:** deleted after {legal.retention.securityLogMonths} months, or when you delete your account.
+- **Client records** (quotes, invoices and project emails): kept for up to {legal.retention.clientRecordYears} years after the project ends, because tax and accounting rules in the US and Australia require us to keep business records. This includes the contact form message a project started from.
+- **Your project materials:** kept while we work on or look after your site, then deleted or returned when you ask, or when you delete your account.
 
 Deleted information can stay in our providers' backups for a short time before it's overwritten.
 
 ## Security
 
-The whole site uses HTTPS, so what you send is encrypted on its way to us. Only our team can see messages, through an admin area that needs a sign-in, and we use reputable providers that protect their systems.
+The whole site uses HTTPS, so what you send is encrypted on its way to us. Passwords are stored only as one-way hashes. Every page and file in a dashboard checks that it belongs to the signed-in account, so clients only ever see their own projects. Our team's admin area needs a password and an authenticator code, and two-factor authentication is available for every client account. Sign-in attempts are rate-limited, and we use reputable providers that protect their systems.
 
 No system is 100% secure, so we can't promise nothing will ever go wrong. If a security problem affects your information, we'll tell you promptly, explain what happened and what we're doing about it.
 
@@ -97,7 +120,9 @@ Wherever you live, you can ask us to:
 - give you a copy of it, and
 - stop sending you marketing emails (we don't send any today).
 
-Email <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a> and tell us what you'd like. We may ask you to confirm it's really you, and we'll respond within {legal.responseDays} days. It's free.
+**If you have an account,** you can do most of this yourself in Settings: change your name, email address and photo, use **Download my data** to get a copy of everything in your account as a file, and use **Delete account** to delete it.
+
+For anything else, email <a href={`mailto:${legal.contactEmail}`}>{legal.contactEmail}</a> and tell us what you'd like. We may ask you to confirm it's really you, and we'll respond within {legal.responseDays} days. It's free.
 
 **If you're in the United States:** we don't sell or share your personal information, and we honor these requests and opt-outs whichever state you live in.
 
@@ -109,11 +134,13 @@ This website is for businesses and isn't aimed at children under 16. We don't kn
 
 ## Cookies
 
-The public website doesn't set any cookies, and our visitor statistics work without them, so there's no cookie banner.
+Browsing the public website sets no cookies, and our visitor statistics work without them. The only cookies are strictly necessary for signing in, so there's no cookie banner:
 
-If you choose US or AU with the region switch, your browser remembers that choice (in its local storage) so prices stay in your currency on your next visit. It stays on your device and is never sent to us. Before you choose, the site guesses from your device's time zone, also on your device. You can clear it by clearing this site's data in your browser.
+- **sv.session_token** keeps you signed in to your account. It's set when you sign in, can't be read by scripts on the page, and lasts 30 days, renewed while you use your account. Signing out deletes it.
+- A few short-lived cookies carry you through a sign-in step, such as entering your two-factor code or coming back from Google. They expire within minutes.
+- If you tick "Trust this device" when entering a two-factor code, a cookie remembers that for 30 days so you aren't asked for a code on that device each time.
 
-The only cookies are set when someone on our team signs in to the private admin area, to keep them signed in. Visitors never see that area.
+If you choose US or AU with the region switch, your browser remembers that choice (in its local storage) so prices stay in your currency on your next visit. Before you choose, the site guesses from your device's time zone, also on your device. In the same way, your browser remembers a few small conveniences: how you last signed in, whether the dashboard sidebar is collapsed, which project steps you've already seen, the templates you looked at recently, and a contact form you haven't sent yet. Your browser also keeps a copy of a small "you're offline" page and the styles and fonts it needs, so it can show that page when your connection drops. These stay on your device and are never sent to us. You can clear them by clearing this site's data in your browser.
 
 If we ever add anything that tracks visitors with cookies, we'll ask for your consent first and update this policy at the same time.
 

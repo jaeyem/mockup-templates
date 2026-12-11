@@ -4,7 +4,7 @@ import { DeleteButton } from "@/components/admin/delete-button";
 import { ServiceForm } from "@/components/admin/service-form";
 import { AdminPageHeader, BackLink, NoDatabase } from "@/components/admin/ui";
 import { deleteService } from "@/lib/actions/services";
-import { requireAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth/session";
 import { getServiceById } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
 

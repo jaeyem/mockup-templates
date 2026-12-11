@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { VertexMark } from "@/components/site/logo";
-import { signOutAction } from "@/lib/actions/session";
+import { SignOutButton } from "@/components/auth/sign-out-button";
 
 const quiet = "text-muted transition-colors duration-150 hover:text-fg";
 
@@ -19,11 +19,7 @@ export default function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
             <Link href="/" className={quiet}>
               View site
             </Link>
-            <form action={signOutAction}>
-              <button type="submit" className={quiet}>
-                Sign out
-              </button>
-            </form>
+            <SignOutButton className={quiet} />
           </div>
         </div>
         <Suspense fallback={<div className="h-10 md:h-80" />}>
@@ -33,11 +29,7 @@ export default function AdminPanelLayout({ children }: LayoutProps<"/admin">) {
           <Link href="/" className={`block ${quiet}`}>
             View site
           </Link>
-          <form action={signOutAction}>
-            <button type="submit" className={quiet}>
-              Sign out
-            </button>
-          </form>
+          <SignOutButton className={quiet} />
         </div>
       </aside>
       <main id="main" className="min-w-0 p-5 md:p-10">

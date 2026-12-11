@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useAnimate, useReducedMotion } from "motion/react";
 import { ChevronDown, ChevronUp, Monitor, RotateCw, Smartphone, Tablet, X } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from "react";
 import { VertexMark } from "@/components/site/logo";
@@ -105,7 +105,7 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
       </h1>
       <AnimatePresence initial={false}>
         {barOpen && (
-          <motion.div
+          <m.div
             key="bar"
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -146,7 +146,7 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
                       )}
                     >
                       {device === id && (
-                        <motion.span
+                        <m.span
                           layoutId="preview-device"
                           className="absolute inset-0 rounded-full bg-fg"
                           transition={reduce ? { duration: 0 } : { type: "spring", bounce: 0.15, duration: 0.4 }}
@@ -181,7 +181,7 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
                 <ChevronUp aria-hidden strokeWidth={2} className="size-5" />
               </button>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
 

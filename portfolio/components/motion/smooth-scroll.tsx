@@ -1,10 +1,9 @@
 "use client";
 
-import { gsap } from "gsap";
 import { ReactLenis, useLenis } from "lenis/react";
+import { cancelFrame, frame, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, type ReactNode } from "react";
-import { useReducedMotion } from "motion/react";
 
 function ResetOnNavigate() {
   const pathname = usePathname();
@@ -16,34 +15,41 @@ function ResetOnNavigate() {
 }
 
 /**
- * GSAP's ticker drives Lenis, so the scroll position, ScrollTrigger and every GSAP tween advance on
- * the same frame. ScrollTrigger itself is only loaded by components that pin (they subscribe to
- * Lenis' scroll event there), which keeps it out of pages that don't need it.
+ * Motion's frame loop drives Lenis, so the page moves in the same frame step that Motion reads it in,
+ * ahead of the render step: scroll-linked values (useScroll) never lag a frame behind the page.
  */
-function GsapDrivesLenis() {
+function MotionDrivesLenis() {
   const lenis = useLenis();
   useEffect(() => {
     if (!lenis) return;
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-    return () => gsap.ticker.remove(tick);
+    const tick = ({ timestamp }: { timestamp: number }) => lenis.raf(timestamp);
+    frame.update(tick, true);
+    return () => cancelFrame(tick);
   }, [lenis]);
   return null;
 }
 
-/** Lenis smooth scrolling, switched off entirely when the visitor prefers reduced motion. */
+/**
+ * Lenis smooth scrolling, switched off entirely when the visitor prefers reduced motion. The server
+ * can't know that preference, so both branches render the same nodes (Lenis' root provider adds none):
+ * otherwise hydration would find the Suspense boundary missing.
+ */
 export function SmoothScroll({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
-  if (reduce) return <>{children}</>;
-  return (
-    <ReactLenis root options={{ lerp: 0.12, wheelMultiplier: 1, anchors: true, autoRaf: false }}>
-      <GsapDrivesLenis />
+  const content = (
+    <>
+      <MotionDrivesLenis />
       {/* Reads the path (URL data), so it gets its own Suspense boundary. */}
       <Suspense fallback={null}>
         <ResetOnNavigate />
       </Suspense>
       {children}
+    </>
+  );
+  if (reduce) return content;
+  return (
+    <ReactLenis root options={{ lerp: 0.12, wheelMultiplier: 1, anchors: true, autoRaf: false }}>
+      {content}
     </ReactLenis>
   );
 }

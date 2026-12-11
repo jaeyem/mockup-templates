@@ -1,3 +1,4 @@
+import { ScrollProgress } from "@/components/motion/scroll-progress";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
@@ -11,6 +12,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <RateProvider rate={audRate}>
       <SmoothScroll>
+        <ScrollProgress />
         <a
           id="top"
           href="#main"

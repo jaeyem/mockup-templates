@@ -8,6 +8,7 @@ import { PageTransition } from "@/components/motion/page-transition";
 import { ClosingCta } from "@/components/home/closing-cta";
 import { JsonLd } from "@/components/site/json-ld";
 import { Markdown } from "@/components/site/markdown";
+import { ShareButton } from "@/components/site/share-button";
 import { ButtonLink } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { ProjectCover } from "@/components/work/project-cover";
@@ -118,6 +119,10 @@ async function CaseStudy({ params }: { params: PageProps<"/work/[slug]">["params
                   <span className="sr-only"> (opens in a new tab)</span>
                 </ButtonLink>
               )}
+              <ShareButton
+                title={`${project.title}: a case study by ${site.name}`}
+                className="self-start lg:self-end"
+              />
             </div>
           </div>
           <div className="mt-12 overflow-hidden rounded-card border border-line">

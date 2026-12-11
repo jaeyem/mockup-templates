@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { LocalTime } from "@/components/admin/local-time";
 import { AdminPageHeader, EmptyState, NoDatabase, StatusBadge } from "@/components/admin/ui";
-import { requireAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth/session";
 import { getDashboardCounts, listInquiries } from "@/lib/db/admin-queries";
+import { listInvoices, openRequests, unreadClientMessageCount } from "@/lib/db/admin-workspace";
 import { hasDatabase } from "@/lib/db/client";
 
 /** Admin is private and per-request: navigations may block on the session check. */
@@ -11,7 +12,29 @@ export const instant = false;
 export default async function AdminOverview() {
   await requireAdminPage();
   if (!hasDatabase()) return <NoDatabase />;
-  const [counts, recent] = await Promise.all([getDashboardCounts(), listInquiries()]);
+  const [counts, recent, unreadMessages, requests, overdue] = await Promise.all([
+    getDashboardCounts(),
+    listInquiries(),
+    unreadClientMessageCount(),
+    openRequests(),
+    listInvoices("overdue"),
+  ]);
+  const attention = [
+    unreadMessages > 0 && {
+      href: "/admin/messages?filter=unread",
+      text: `${unreadMessages} unread client message${unreadMessages === 1 ? "" : "s"}`,
+    },
+    requests.length > 0 && {
+      href: requests[0].request.projectId
+        ? `/admin/client-projects/${requests[0].request.projectId}`
+        : "/admin/clients",
+      text: `${requests.length} open change request${requests.length === 1 ? "" : "s"}${requests.length === 1 ? `, from ${requests[0].clientName}` : ""}`,
+    },
+    overdue.length > 0 && {
+      href: "/admin/invoices?status=overdue",
+      text: `${overdue.length} overdue invoice${overdue.length === 1 ? "" : "s"}`,
+    },
+  ].filter(Boolean) as { href: string; text: string }[];
 
   const tiles = [
     { label: "Unread inquiries", value: counts.unread, href: "/admin/inquiries" },
@@ -24,6 +47,25 @@ export default async function AdminOverview() {
   return (
     <>
       <AdminPageHeader title="Overview" />
+      {attention.length > 0 && (
+        <section aria-labelledby="attention" className="mb-8 rounded-card border border-accent/40 bg-surface p-5">
+          <h2 id="attention" className="text-lg font-medium">
+            Needs attention
+          </h2>
+          <ul className="mt-2 space-y-1.5">
+            {attention.map((a) => (
+              <li key={a.href}>
+                <Link
+                  href={a.href}
+                  className="text-base underline decoration-line-strong underline-offset-4 hover:decoration-accent"
+                >
+                  {a.text}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {tiles.map((t) => (
           <li key={t.label}>

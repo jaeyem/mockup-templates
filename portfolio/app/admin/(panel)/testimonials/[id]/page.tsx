@@ -4,7 +4,7 @@ import { DeleteButton } from "@/components/admin/delete-button";
 import { TestimonialForm } from "@/components/admin/testimonial-form";
 import { AdminPageHeader, BackLink, NoDatabase } from "@/components/admin/ui";
 import { deleteTestimonial } from "@/lib/actions/testimonials";
-import { requireAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth/session";
 import { getTestimonialById, listProjects } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
 

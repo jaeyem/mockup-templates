@@ -4,10 +4,11 @@ import { ArrowUpRight } from "lucide-react";
 import type { Template } from "@/lib/db/schema";
 import { previewTarget } from "@/lib/previews";
 import { Money } from "@/components/site/region";
+import { SaveTemplateButton } from "@/components/site/save-template-button";
 
 /**
  * A template in a browser frame (the top of its full-page screenshot), with name, trade and price.
- * The whole card opens the template's page; "Live preview" sits above that link and opens the demo.
+ * The whole card opens the template's page; "Live preview" and the save heart sit above that link.
  */
 export function TemplateTile({ template, headingLevel = 2 }: { template: Template; headingLevel?: 2 | 3 }) {
   const Heading = headingLevel === 2 ? "h2" : "h3";
@@ -28,6 +29,7 @@ export function TemplateTile({ template, headingLevel = 2 }: { template: Templat
             sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 100vw"
             className="object-cover object-top transition-transform duration-600 ease-out group-hover:scale-[1.03]"
           />
+          <SaveTemplateButton templateId={template.id} name={template.name} className="absolute top-3 right-3 z-10" />
         </div>
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-4">

@@ -2,6 +2,7 @@
 
 import { eq } from "drizzle-orm";
 import { after } from "next/server";
+import { getCurrentUser } from "@/lib/auth/session";
 import { getDb, hasDatabase } from "@/lib/db/client";
 import { getSettings } from "@/lib/db/queries";
 import { inquiries, pricingPackages, templates } from "@/lib/db/schema";
@@ -71,9 +72,14 @@ export async function submitInquiry(input: InquiryInput): Promise<ContactResult>
     packageName = pkg?.name ?? null;
     templateName = tpl?.name ?? null;
 
+    // Signed in with the same (verified) email: the request shows up in their dashboard straight away.
+    const me = await getCurrentUser().catch(() => null);
+    const userId = me && me.email.toLowerCase() === data.email.trim().toLowerCase() ? me.id : null;
+
     [saved] = await db
       .insert(inquiries)
       .values({
+        userId,
         name: data.name,
         email: data.email,
         businessName: data.businessName || null,

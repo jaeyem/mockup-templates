@@ -1,29 +1,18 @@
-import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
-import { auth, isAdminEmail } from "@/auth";
+import { getSessionCookie } from "better-auth/cookies";
+import { NextResponse, type NextRequest } from "next/server";
 
-function toSignIn(req: NextRequest) {
-  const url = new URL("/admin/sign-in", req.url);
-  url.searchParams.set("callbackUrl", req.nextUrl.pathname);
+/**
+ * First line of defense for /admin and /dashboard: no session cookie, straight to sign-in (with a way back).
+ * This only checks that a cookie exists. Every page, Server Action and route handler checks the session, the
+ * role and ownership itself (lib/auth/session.ts), so a forged cookie gets no further than this.
+ */
+export default function proxy(req: NextRequest) {
+  if (getSessionCookie(req, { cookiePrefix: "sv" })) return NextResponse.next();
+  const url = new URL("/login", req.url);
+  url.searchParams.set("next", `${req.nextUrl.pathname}${req.nextUrl.search}`);
   return NextResponse.redirect(url);
 }
 
-const guarded = auth((req) => {
-  if (req.nextUrl.pathname.startsWith("/admin/sign-in")) return NextResponse.next();
-  if (!isAdminEmail(req.auth?.user?.email)) return toSignIn(req);
-  return NextResponse.next();
-});
-
-/**
- * First line of defense for /admin: anyone who isn't signed in as ADMIN_EMAIL is sent to
- * the sign-in page. Every admin page and server action checks again (lib/auth.ts).
- */
-export default async function proxy(req: NextRequest, event: NextFetchEvent) {
-  if (!process.env.AUTH_SECRET) {
-    return req.nextUrl.pathname.startsWith("/admin/sign-in") ? NextResponse.next() : toSignIn(req);
-  }
-  return guarded(req, event as never);
-}
-
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/admin/:path*", "/dashboard/:path*"],
 };

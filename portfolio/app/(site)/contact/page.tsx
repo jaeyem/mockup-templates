@@ -3,7 +3,9 @@ import { Suspense } from "react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { AvailabilityBadge } from "@/components/site/availability-badge";
 import { ContactForm, type ContactPrefill } from "@/components/site/contact-form";
+import { StudioStatus } from "@/components/site/studio-status";
 import { getPricing, getPublishedTemplate, getSettings } from "@/lib/db/queries";
+import { bookingUrl } from "@/lib/studio-hours";
 
 export const metadata: Metadata = {
   title: "Start a project",
@@ -60,7 +62,10 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
 
         <aside className="lg:col-span-4 lg:col-start-9" aria-labelledby="next-heading">
           <div className="space-y-10 lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
-            {settings.availabilityOn && <AvailabilityBadge text={settings.availabilityText} />}
+            <div className="space-y-4">
+              {settings.availabilityOn && <AvailabilityBadge text={settings.availabilityText} />}
+              <StudioStatus />
+            </div>
             <div className="border-t border-line pt-6">
               <h2 id="next-heading" className="text-xl font-medium">
                 What happens next
@@ -76,6 +81,20 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
                 ))}
               </ol>
             </div>
+            {bookingUrl && (
+              <div className="border-t border-line pt-6">
+                <h2 className="text-xl font-medium">Rather talk it through?</h2>
+                <p className="mt-2 text-base text-muted">Pick a time that suits you for a 20-minute video call.</p>
+                <a
+                  href={bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-block text-lg underline decoration-line-strong underline-offset-[6px] hover:decoration-accent"
+                >
+                  Book a call<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </div>
+            )}
             {settings.contactEmail && (
               <div className="border-t border-line pt-6">
                 <h2 className="text-xl font-medium">Prefer email?</h2>

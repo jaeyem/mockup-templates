@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Sans } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import { Providers } from "@/components/providers";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={instrument.variable}>
       <body className="flex min-h-dvh flex-col">
-        {children}
+        <Providers>{children}</Providers>
         {/* These scripts only exist on Vercel; elsewhere they would 404. */}
         {process.env.VERCEL && (
           <>

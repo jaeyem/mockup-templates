@@ -42,18 +42,6 @@ export function LegalPage({
   return (
     <>
       <header className="container-page pt-[clamp(3rem,7vw,6rem)] pb-[clamp(2.5rem,5vw,4rem)]">
-        {legal.draft && (
-          <p
-            role="note"
-            className="mb-8 flex w-fit max-w-full items-start gap-2.5 rounded-field border border-accent/60 bg-accent/10 px-4 py-2.5 text-base"
-          >
-            <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-accent" />
-            <span>
-              <strong className="font-medium">Draft: review before launch.</strong> Details in [brackets] still need
-              filling in.
-            </span>
-          </p>
-        )}
         <h1 className="type-display text-[clamp(3.25rem,1.5rem+7vw,7.5rem)]">{title}</h1>
         <p className="mt-6 text-lg text-muted">
           Last updated: <time dateTime={updated}>{formatLegalDate(updated)}</time>

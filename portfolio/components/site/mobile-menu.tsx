@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
@@ -50,7 +50,7 @@ export function MobileMenu({
         {open && (
           <Dialog.Portal forceMount>
             <Dialog.Content forceMount aria-describedby={undefined} asChild>
-              <motion.div
+              <m.div
                 className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-canvas"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -69,7 +69,7 @@ export function MobileMenu({
                     {navItems.map((n, i) => {
                       const active = isActive(pathname, n.href);
                       return (
-                        <motion.li key={n.href} {...item(i)}>
+                        <m.li key={n.href} {...item(i)}>
                           <Link
                             href={n.href}
                             aria-current={active ? "page" : undefined}
@@ -80,12 +80,12 @@ export function MobileMenu({
                           >
                             {n.label}
                           </Link>
-                        </motion.li>
+                        </m.li>
                       );
                     })}
                   </ul>
                 </nav>
-                <motion.div
+                <m.div
                   {...item(navItems.length)}
                   className="container-page flex shrink-0 flex-col gap-4 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]"
                 >
@@ -97,8 +97,8 @@ export function MobileMenu({
                       {email}
                     </a>
                   )}
-                </motion.div>
-              </motion.div>
+                </m.div>
+              </m.div>
             </Dialog.Content>
           </Dialog.Portal>
         )}

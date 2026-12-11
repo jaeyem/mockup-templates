@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
 import { useMemo, useState } from "react";
 import { FilterChips } from "@/components/site/filter-chips";
 import { TemplateTile } from "@/components/site/template-tile";
@@ -35,10 +35,10 @@ export function TemplateGallery({ templates }: { templates: Template[] }) {
         Showing {visible.length} {visible.length === 1 ? "template" : "templates"}
         {active === ALL ? "" : ` for ${active}`}
       </p>
-      <motion.ul layout className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <m.ul layout className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((t) => (
-            <motion.li
+            <m.li
               key={t.id}
               layout
               initial={{ opacity: 0, scale: 0.97 }}
@@ -47,10 +47,10 @@ export function TemplateGallery({ templates }: { templates: Template[] }) {
               transition={reduce ? instant : { duration: duration.base, layout: layoutTransition }}
             >
               <TemplateTile template={t} />
-            </motion.li>
+            </m.li>
           ))}
         </AnimatePresence>
-      </motion.ul>
+      </m.ul>
     </LayoutGroup>
   );
 }

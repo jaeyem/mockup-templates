@@ -16,9 +16,9 @@ are in [DESIGN.md](DESIGN.md).
 | Motion    | Motion for component animation, Lenis for smooth scroll, React `<ViewTransition>` for route changes   |
 | Data      | Neon Postgres via `@neondatabase/serverless`, Drizzle ORM and drizzle-kit                             |
 | Forms     | React Hook Form and Zod (one schema shared by form and server action), Server Actions                 |
-| Email     | Resend (notification to the studio, confirmation to the sender)                                       |
-| Images    | `next/image`, Vercel Blob for admin uploads                                                           |
-| Auth      | Auth.js v5 with Google, restricted to `ADMIN_EMAIL`                                                   |
+| Email     | Resend with React Email templates (`emails/`): inquiries, account emails, notifications               |
+| Images    | `next/image`, Vercel Blob for admin uploads and client files                                          |
+| Auth      | Better Auth (Drizzle adapter): email and password, email links, Google, two-factor; admin and client  |
 | Security  | Honeypot, minimum fill time, Postgres-backed rate limit (3 per 15 minutes per hashed IP)              |
 | Analytics | Vercel Analytics and Speed Insights (loaded only on Vercel)                                           |
 | Icons     | Lucide                                                                                                |
@@ -43,8 +43,7 @@ Placeholder content is labeled as such on the site. Everything here is editable 
 - [ ] **Settings** (`/admin/settings`): availability badge, public email, social links (GitHub included; empty links
       are hidden).
 - [ ] **Privacy and Terms** (`content/legal/privacy.mdx`, `content/legal/terms.mdx`): plain-language drafts, not
-      legal advice. Fill in `[business location]` and `[jurisdiction]` in `lib/legal.ts`, have both checked, then set
-      `LEGAL_DRAFT=false` to remove the "Draft" note. Retention periods live in `lib/legal.ts` too, and
+      legal advice. Fill in `[business location]` and `[jurisdiction]` in `lib/legal.ts` and have both checked. Retention periods live in `lib/legal.ts` too, and
       `lib/retention.ts` enforces them (see **Privacy housekeeping**).
 - [ ] **Testimonials** (`/admin/testimonials`): none are seeded. The section, and the avatar row in the hero, stay
       hidden until you add a real one with the client's permission.
@@ -94,6 +93,16 @@ previewed. The contact form and admin say that no database is connected.
 | `npm run db:seed`             | Add the placeholder content by hand. Safe to re-run: it never overwrites   |
 | `npm run db:studio`           | Browse the database in Drizzle Studio                                      |
 
+To try the client dashboard locally, give a test client a sample project (it refuses to run against anything but
+the embedded database unless `ALLOW_DEMO_SEED=1` is set):
+
+```bash
+npx tsx lib/db/seed-demo-client.ts client@example.com "A-long-password-1"
+```
+
+With `MAIL_OUTBOX=.mail-outbox` and no Resend key, every email (sign-up confirmations, sign-in links, password
+resets) is written to that folder as JSON, so you can open the links without a mail provider.
+
 ## Database (Neon)
 
 The production database is the Neon database connected to the Vercel project; the integration sets `DATABASE_URL`.
@@ -115,7 +124,14 @@ and put it in `.env.local`.
 | `testimonials`     | Real client quotes only, with optional photo and project link                                |
 | `faqs`             | Question, answer, order                                                                      |
 | `site_settings`    | One row: availability badge on/off and text, public email, social links                      |
-| `inquiries`        | Contact form messages, with optional package and template, status, notes, read flag          |
+| `inquiries`        | Contact form messages, with optional package and template, status, notes, read flag, account |
+| `user`, `session`, `account`, `verification`, `two_factor`, `rate_limit` | Better Auth's tables (`lib/db/auth-schema.ts`, generated) |
+| `client_projects`, `project_milestones` | A client's project: stage, progress, staging link, dates, revision rounds   |
+| `project_files`    | Client uploads, deliverables we share, and message attachments                               |
+| `messages`, `revision_requests` | Project threads, and change and support requests                                    |
+| `invoices`, `care_plans` | Invoices in USD (kept when an account is deleted), and care plan status                   |
+| `notifications`, `notification_preferences`, `saved_templates` | The bell, email choices, hearted templates      |
+| `activity_log`     | Sign-ins, failed attempts and security changes (deleted after 12 months)                     |
 
 ### Migrations
 
@@ -136,7 +152,16 @@ anything you've edited or deleted in existing tables is never touched. Migration
 only where those are still empty. Migration `0004` adds `team_members` (seeded with the two founders), the A$ price
 and the time zone, makes an empty preview address mean "the built-in demo", and clears browser-bar labels that still
 said `studiovertix.com`. Migration `0005` drops the old peso price column, and `0006` drops the hand-entered A$
-price and the time zone setting, which the region switch replaced.
+price and the time zone setting, which the region switch replaced. Migration `0007` adds accounts (Better Auth's
+tables) and the client workspace tables.
+
+Better Auth's tables are generated by its CLI from a small config that mirrors the real one. After changing plugins or
+user fields in `lib/auth/server.tsx`, update `scripts/auth-schema.config.ts` to match, then:
+
+```bash
+npx auth@1.7.30 generate --config scripts/auth-schema.config.ts --output lib/db/auth-schema.ts --yes
+npm run db:generate
+```
 
 After a schema change: edit `lib/db/schema.ts`, run `npm run db:generate`, and commit the new file in
 `lib/db/migrations/`. The next deploy applies it.
@@ -198,18 +223,38 @@ templates list marks it **Preview missing**. `/preview/*` and `/previews/*` may 
 "Use this template" opens `/contact?template=<slug>`, and the pricing buttons open `/contact?package=<id>`. The form
 arrives with that choice filled in, and the inquiry records it.
 
-## Admin sign-in (Google)
+## Accounts and sign-in
 
-1. [Google Cloud Console](https://console.cloud.google.com) → **APIs & Services** → **OAuth consent screen**: set it
-   up as **External** and add your Google address as a test user. Testing mode is fine, since only you sign in.
-2. **Credentials** → **Create credentials** → **OAuth client ID** → **Web application**, with these redirect URIs:
+Accounts run on [Better Auth](https://better-auth.com) (`lib/auth/server.tsx`), stored in the same database. There are
+two roles: **client** (everyone who signs up or is invited) and **admin** (the team).
+
+- **Sign-in methods**: email and password, a one-time email link, and Google (when configured). Two-factor
+  authentication (authenticator app plus backup codes) is optional for clients and **required for admins**.
+- **Pages**: `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/two-factor`, `/verify-email` and
+  `/invite/[token]` (the "Set your password" page a client gets when we start their project).
+- **Protection**: `proxy.ts` sends signed-out visitors to `/login`; every dashboard and admin page, route and
+  action checks the role and that the record belongs to the signed-in account (another client's project is a 404).
+  Sign-in, sign-up and email requests are rate-limited, and five wrong passwords pause sign-in for that email for 15
+  minutes. The session cookie (`sv.session_token`) is httpOnly and SameSite=Lax, lasts 30 days and is renewed daily
+  while in use. Clients can see their devices and sign them out in Settings.
+
+**Setup**
+
+1. Generate `BETTER_AUTH_SECRET` with `openssl rand -base64 32` (an existing `AUTH_SECRET` also works).
+2. Set `ADMIN_EMAIL` to the team's address. Every deploy creates that account with the admin role (or promotes it).
+   It starts without a password: open `/login`, choose **Forgot your password?**, set one from the email, and set up
+   two-factor when asked. Admins can only sign in with a password and an authenticator code; Google and email links
+   are refused for admin accounts, because they would skip the code.
+3. Optional, for **Continue with Google**: in [Google Cloud Console](https://console.cloud.google.com) →
+   **APIs & Services**, set up the **OAuth consent screen** (External), then **Credentials** → **OAuth client ID** →
+   **Web application** with these redirect URIs, and put the ID and secret in `GOOGLE_CLIENT_ID` and
+   `GOOGLE_CLIENT_SECRET`. Without them, the Google button is hidden.
    - `http://localhost:3000/api/auth/callback/google`
    - `https://YOUR-DOMAIN/api/auth/callback/google`
-3. Put the client ID and secret in `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`.
-4. Generate `AUTH_SECRET` with `npx auth secret`.
-5. Set `ADMIN_EMAIL` to the Google address you sign in with.
 
-Any other account is refused. Access is checked by `proxy.ts`, inside every admin page and inside every admin action.
+Account emails (confirm your email, sign-in links, password resets, invites, notifications) go through Resend, so set
+that up too. Coming from Auth.js: the old Google-only admin sign-in is gone; the `ADMIN_EMAIL` account carries over
+as described in step 2.
 
 ## Email (Resend)
 
@@ -247,7 +292,12 @@ The Privacy Policy promises how long things are kept; `lib/retention.ts` keeps t
 `lib/legal.ts` (the policy reads the same numbers):
 
 - the hashed IP stored with an inquiry (for the rate limit) is cleared after 24 hours;
-- inquiries that didn't become projects (any status but "won") are deleted after 24 months.
+- inquiries that didn't become projects (any status but "won") are deleted after 24 months;
+- the account security log is deleted after 12 months, and expired sessions and email links are removed.
+
+Clients can download everything in their account (Settings → **Download my data**, a JSON file) and delete their
+account themselves (Settings → **Delete account**). Deleting removes the profile, projects, messages, files, requests
+and security log; invoices are kept for 7 years for tax records, no longer linked to the account.
 
 It runs after each contact-form submission and on every deploy (`db:migrate`). Requests about personal data go to
 `PRIVACY_EMAIL`, or the inquiry address if that's unset.
@@ -262,9 +312,9 @@ The site lives in the `portfolio/` folder of a larger repository.
    Build Step** on: the build copies `../templates`. The repository root's `vercel.json` belongs to the static
    templates and is ignored here.
 3. **Storage**: connect the Neon database (sets `DATABASE_URL`) and add a Blob store (sets `BLOB_READ_WRITE_TOKEN`).
-4. **Environment variables**: `NEXT_PUBLIC_SITE_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET`,
-   `ADMIN_EMAIL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and optionally `NEXT_PUBLIC_CONTACT_EMAIL`, `INQUIRY_EMAIL`,
-   `PRIVACY_EMAIL` and `LEGAL_DRAFT=false` (once the legal pages are checked).
+4. **Environment variables**: `NEXT_PUBLIC_SITE_URL`, `BETTER_AUTH_SECRET`, `ADMIN_EMAIL`, `RESEND_API_KEY`,
+   `RESEND_FROM_EMAIL`, and optionally `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `BLOB_CLIENT_FILES_ACCESS`,
+   `NEXT_PUBLIC_CONTACT_EMAIL`, `INQUIRY_EMAIL`, `PRIVACY_EMAIL`. Leave `MAIL_OUTBOX` and `PAYMENTS_ENABLED` unset.
 5. **Deploy.** The build log shows what `db:migrate` did: `database is up to date`, or which tables it created and
    seeded. Then add your domain, update `NEXT_PUBLIC_SITE_URL`, add the production redirect URI in Google Cloud, and
    redeploy.
@@ -315,14 +365,19 @@ tests/                 Playwright
   pins and scroll position picks the slide; it settles on the nearest slide when scrolling stops and releases after
   the last. The rail buttons and arrow keys move between slides, and "Skip templates" jumps past it. Below `lg` it's
   a vertical scroll-snap stack with no pinning; with reduced motion it's a plain list. The mode is chosen by CSS media
-  queries, so server and client render the same markup. The deck is one GSAP timeline scrubbed by one pinned
-  ScrollTrigger. Lenis runs off GSAP's ticker (`components/motion/smooth-scroll.tsx`), so the two never disagree about
-  the scroll position. Snapping uses Lenis's scroll direction, not GSAP's own: GSAP reads the last tiny steps of the
-  Lenis ease as scrolling backwards and would pull the deck back a slide. The browser frame and the counter are in
-  `components/home/template-frame.tsx`.
-- **Motion** animates only `transform` and `opacity`, using the tokens in `lib/motion.ts` (150, 300 and 600 ms; one
-  ease-out curve; one spring). The FAQ accordion is the one exception: it animates height, because there's no
-  transform-only way to push the rest of the list down as an answer opens.
+  queries, so server and client render the same markup. The deck is a tall track with a sticky stage: Motion's
+  `useScroll` reads the position through the track, and every slide's frame, text lines and glow are `useTransform`s
+  of it. Lenis runs off Motion's frame loop (`components/motion/smooth-scroll.tsx`), so the two never disagree about
+  the scroll position. Snapping waits for Lenis to stop and uses its scroll direction. The browser frame and the
+  counter are in `components/home/template-frame.tsx`.
+- **Motion** animates only `transform`, `opacity` and `clip-path`, using the tokens and reveal variants in
+  `lib/motion.ts` (150, 300 and 600 ms; one ease-out curve; one spring). Components use `m` under one `LazyMotion`
+  with `domAnimation` (strict); `components/motion/layout-motion.tsx` fetches the layout features after the page is
+  interactive. `MotionConfig reducedMotion="user"` turns every transform into a jump and keeps the fades, so most
+  components need no reduced-motion branch. Where the preference changes markup, use `usePrefersReducedMotion`
+  (hydration-safe), not Motion's `useReducedMotion`. The FAQ opens with a clip-path unroll while the questions
+  below move with a layout (transform) animation. The case-card cover morphs into the case study with React's
+  `ViewTransition` (`layoutId` can't survive a route change in the App Router).
 - **Case studies** are Markdown. Raw HTML in them is ignored.
 - **Legal pages** are MDX files read at build time. The table of contents is built from their `##` headings
   (`lib/legal-toc.ts`), every heading gets an anchor link, and "Last updated" and the effective date come from each

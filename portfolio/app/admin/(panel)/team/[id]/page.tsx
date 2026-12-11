@@ -4,7 +4,7 @@ import { DeleteButton } from "@/components/admin/delete-button";
 import { TeamForm } from "@/components/admin/team-form";
 import { AdminPageHeader, BackLink, NoDatabase } from "@/components/admin/ui";
 import { deleteTeamMember } from "@/lib/actions/team";
-import { requireAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth/session";
 import { getTeamMemberById } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
@@ -63,7 +63,7 @@ function MobileCtaButton() {
   return (
     <AnimatePresence>
       {show && (
-        <motion.aside
+        <m.aside
           aria-label="Start a project"
           className="fixed inset-x-0 bottom-0 z-30 px-[var(--gutter)] pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
           initial={reduce ? { opacity: 0 } : { y: "120%" }}
@@ -74,7 +74,7 @@ function MobileCtaButton() {
           <ButtonLink href="/contact" size="lg" className="w-full shadow-[0_12px_40px_-8px_rgb(0_0_0/0.8)]">
             Start a project
           </ButtonLink>
-        </motion.aside>
+        </m.aside>
       )}
     </AnimatePresence>
   );

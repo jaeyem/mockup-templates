@@ -1,10 +1,7 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLenis } from "lenis/react";
-import { useReducedMotion } from "motion/react";
+import { m, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -19,13 +16,12 @@ import {
 import { ButtonLink } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { LivePreviewLink } from "@/components/site/live-preview-link";
+import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Money } from "@/components/site/region";
 import { cn } from "@/lib/utils";
 import { ModeToggle, Odometer, TemplateFrame, type CarouselTemplate, type PreviewMode } from "./template-frame";
 
 export type { CarouselTemplate } from "./template-frame";
-
-if (typeof window !== "undefined") gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /** The pinned deck runs at this size and up, when motion is allowed. Below it: the snap stack. */
 const DECK_QUERY = "(min-width: 1024px) and (prefers-reduced-motion: no-preference)";
@@ -42,16 +38,59 @@ function useMatches(query: string) {
   );
 }
 
+/* Curves for the deck. Each takes and returns 0..1. */
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const outCubic = (t: number) => 1 - (1 - t) ** 3;
+const inQuad = (t: number) => t * t;
+const inOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+const inOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+/** Progress through one stretch of a longer move: 0 before `start`, 1 after `start + length`. */
+const span = (t: number, start: number, length: number) => clamp01((t - start) / length);
+
 /**
  * One line of text that rises out of its own mask. Clipped top and bottom only, so focus rings and
  * descenders aren't cut at the sides; the padding keeps rings clear of the mask edge vertically.
+ * The phone stack reveals these with CSS once a card is in view.
  */
 function Line({ children, className, index }: { children: ReactNode; className?: string; index?: number }) {
   return (
     <div className="-my-2 overflow-x-visible overflow-y-clip py-2">
-      <div data-line className={cn("reveal-line", className)} style={{ "--i": index } as CSSProperties}>
+      <div className={cn("reveal-line", className)} style={{ "--i": index } as CSSProperties}>
         {children}
       </div>
+    </div>
+  );
+}
+
+/**
+ * A line of the deck's text, tied to the scroll. `deck` is the position through the deck in slides
+ * (1.5 is halfway from the second to the third). Lines leave upward one after another as their slide
+ * goes, and rise into place, a little later and further apart, as it comes in.
+ */
+function DeckLine({
+  deck,
+  slide,
+  index,
+  children,
+  className,
+}: {
+  deck: MotionValue<number>;
+  slide: number;
+  index: number;
+  children: ReactNode;
+  className?: string;
+}) {
+  const reveal = useTransform(deck, (p) => {
+    if (p < slide) return outCubic(span(p - (slide - 1), 0.35 + index * 0.04, 0.4)) - 1; // -1 below .. 0 in place
+    return inQuad(span(p - slide, index * 0.025, 0.3)); // 0 in place .. 1 gone above
+  });
+  const y = useTransform(reveal, (r) => `${r * -150}%`);
+  const opacity = useTransform(reveal, (r) => 1 - Math.abs(r));
+  return (
+    <div className="-my-2 overflow-x-visible overflow-y-clip py-2">
+      <m.div className={className} style={{ y, opacity }}>
+        {children}
+      </m.div>
     </div>
   );
 }
@@ -67,12 +106,162 @@ function Price({ t }: { t: CarouselTemplate }) {
 
 /* ───────────────────────── Desktop: the pinned deck ───────────────────────── */
 
+/**
+ * One slide's frame and glow, tied to the scroll. Coming in, the frame rises from below the stage,
+ * tilted back, and lands flat. Going out, it sinks into the deck behind the next one: smaller, tilted
+ * the other way, dimmed. One slide later it fades out of the stack altogether.
+ */
+function useSlideMotion(deck: MotionValue<number>, slide: number) {
+  // -1 .. 0 while coming in, 0 .. 2 while going out and leaving the stack.
+  const phase = useTransform(deck, (p) => (p < slide ? clamp01(p - (slide - 1)) - 1 : Math.min(2, p - slide)));
+  const y = useTransform(phase, (f) => {
+    if (f < 0) return `${120 * (1 - outCubic(f + 1))}%`;
+    if (f <= 1) return `${-8 * inOutQuad(f)}%`;
+    return `${-8 - 4 * span(f - 1, 0, 0.6)}%`;
+  });
+  const scale = useTransform(phase, (f) => {
+    if (f < 0) return 0.94 + 0.06 * outCubic(f + 1);
+    if (f <= 1) return 1 - 0.1 * inOutQuad(f);
+    return 0.9 - 0.04 * span(f - 1, 0, 0.6);
+  });
+  const rotateX = useTransform(phase, (f) => (f < 0 ? -8 * (1 - outCubic(f + 1)) : 6 * inOutQuad(Math.min(1, f))));
+  const opacity = useTransform(phase, (f) => {
+    if (f < 0) return span(f + 1, 0, 0.25);
+    if (f <= 1) return 1 - 0.6 * span(f, 0, 0.7);
+    return 0.4 * (1 - span(f - 1, 0, 0.6));
+  });
+  // The glow behind it cross-fades with the next slide's (opacity only).
+  const glow = useTransform(phase, (f) => (f < 0 ? span(f + 1, 0.2, 0.6) : 1 - span(f, 0.2, 0.6)));
+  return { frame: { y, scale, rotateX, opacity }, glow };
+}
+
+function DeckSlide({
+  t,
+  i,
+  total,
+  deck,
+  active,
+  playing,
+  showImage,
+  mode,
+  onMode,
+}: {
+  t: CarouselTemplate;
+  i: number;
+  total: number;
+  deck: MotionValue<number>;
+  active: number;
+  playing: boolean;
+  showImage: boolean;
+  mode: PreviewMode;
+  onMode: (mode: PreviewMode) => void;
+}) {
+  const { frame, glow } = useSlideMotion(deck, i);
+  const isActive = i === active;
+  return (
+    <div
+      role="group"
+      aria-roledescription="slide"
+      aria-label={`Template ${i + 1} of ${total}: ${t.name}`}
+      inert={!isActive}
+      // Only the slide in front takes clicks; the ones stacked behind it and those still moving don't.
+      className={cn(
+        "absolute inset-0 grid grid-cols-[minmax(0,30fr)_minmax(0,68fr)] content-center gap-x-[2.5vw]",
+        !isActive && "pointer-events-none",
+      )}
+    >
+      {/* Info: the number sits level with the top of the frame, the details with its bottom. */}
+      <div className="flex min-h-0 flex-col justify-between gap-8 py-1">
+        <p
+          className={cn(
+            "type-display flex items-baseline gap-3 text-[clamp(3.5rem,5.5vw,6rem)]",
+            !isActive && "opacity-0",
+          )}
+        >
+          <Odometer value={active + 1} />
+          <span className="nums text-base font-normal tracking-normal text-muted" aria-hidden>
+            / {String(total).padStart(2, "0")}
+          </span>
+        </p>
+        <div className="space-y-4">
+          <DeckLine deck={deck} slide={i} index={0} className="text-muted">
+            {t.businessType}
+          </DeckLine>
+          <DeckLine deck={deck} slide={i} index={1}>
+            <h3 className="type-heading text-[clamp(2rem,2.6vw,3rem)] text-balance">{t.name}</h3>
+          </DeckLine>
+          <DeckLine deck={deck} slide={i} index={2} className="line-clamp-3 text-muted">
+            {t.description}
+          </DeckLine>
+          {t.features.length > 0 && (
+            <div className="hidden xl:block">
+              <DeckLine deck={deck} slide={i} index={3}>
+                <ul className="flex flex-wrap gap-2" aria-label="Features">
+                  {t.features.slice(0, 4).map((f) => (
+                    <li key={f}>
+                      <Tag>{f}</Tag>
+                    </li>
+                  ))}
+                </ul>
+              </DeckLine>
+            </div>
+          )}
+          <DeckLine deck={deck} slide={i} index={4}>
+            <Price t={t} />
+          </DeckLine>
+          <DeckLine deck={deck} slide={i} index={5}>
+            <div className="relative z-10 flex flex-wrap gap-3 pt-1">
+              <ButtonLink href={`/contact?template=${t.slug}`}>Use this template</ButtonLink>
+              <LivePreviewLink template={t} />
+            </div>
+          </DeckLine>
+          {t.mobilePreviewImage && (
+            <DeckLine deck={deck} slide={i} index={6}>
+              <ModeToggle mode={mode} onChange={onMode} />
+            </DeckLine>
+          )}
+        </div>
+      </div>
+
+      {/* Frame, with its glow behind it. Perspective for the deck tilt. */}
+      <div className="relative flex items-center" style={{ perspective: 1600 }}>
+        <m.div
+          aria-hidden
+          className="pointer-events-none absolute -inset-x-[18%] -inset-y-[9%] [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]"
+          style={{
+            opacity: glow,
+            background: `radial-gradient(closest-side, ${t.accentColor}3d 0%, ${t.accentColor}17 50%, transparent 100%)`,
+          }}
+        />
+        <m.div
+          className="relative flex aspect-[1.47] w-[min(100%,calc((100svh-var(--header-h)-7rem)*1.47))] justify-center"
+          style={frame}
+        >
+          <TemplateFrame
+            t={t}
+            mode={mode}
+            playing={playing}
+            showImage={showImage}
+            eager
+            interactive
+            morph={isActive}
+            sizes={{ desktop: "(min-width: 1680px) 1100px, 64vw", mobile: "300px" }}
+          />
+        </m.div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * A tall track with a sticky stage inside it: one screen of scrolling per template. The scroll position
+ * through the track drives every slide's motion, and the deck settles on a template when scrolling stops.
+ */
 function Deck({ templates }: { templates: CarouselTemplate[] }) {
   const total = templates.length;
   const enabled = useMatches(DECK_QUERY);
   const lenis = useLenis();
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<ScrollTrigger | null>(null);
+  const track = useRef<HTMLDivElement>(null);
   const activeRef = useRef(0);
   const inViewRef = useRef(false);
   const [active, setActive] = useState(0);
@@ -80,116 +269,97 @@ function Deck({ templates }: { templates: CarouselTemplate[] }) {
   const [loaded, setLoaded] = useState<ReadonlySet<number>>(() => new Set([0, 1]));
   const [mode, setMode] = useState<PreviewMode>("desktop");
 
-  // Lenis moves the page; ScrollTrigger reads the position on the same frame.
-  const lenisRef = useRef(lenis);
-  useEffect(() => {
-    lenisRef.current = lenis;
-    if (!lenis) return;
-    const update = () => ScrollTrigger.update();
-    lenis.on("scroll", update);
-    return () => lenis.off("scroll", update);
-  }, [lenis]);
+  const { scrollY, scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
+  const raw = useTransform(scrollYProgress, (v) => v * (total - 1));
+  // A little weight on top of Lenis, so the deck trails the wheel slightly and lands softly.
+  const deck = useSpring(raw, { stiffness: 260, damping: 34, restDelta: 0.0005 });
+  // The first reading (say, after a reload halfway down) jumps there instead of flying through every slide.
+  const measured = useRef(false);
+  useMotionValueEvent(raw, "change", (v) => {
+    if (measured.current) return;
+    measured.current = true;
+    deck.jump(v);
+  });
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(DECK_QUERY, () => {
-        const el = root.current!;
-        const slides = gsap.utils.toArray<HTMLElement>("[data-slide]", el);
-        const frames = slides.map((s) => s.querySelector<HTMLElement>("[data-frame]")!);
-        const glows = slides.map((s) => s.querySelector<HTMLElement>("[data-glow]")!);
-        const lines = slides.map((s) => gsap.utils.toArray<HTMLElement>(s.querySelectorAll("[data-line]")));
-        const fill = el.querySelector<HTMLElement>("[data-rail-fill]")!;
+  useMotionValueEvent(deck, "change", (v) => {
+    const i = Math.max(0, Math.min(total - 1, Math.round(v)));
+    if (i === activeRef.current) return;
+    activeRef.current = i;
+    setActive(i);
+    setLoaded((prev) => {
+      const want = [i - 1, i, i + 1, i + 2].filter((n) => n >= 0 && n < total);
+      if (want.every((n) => prev.has(n))) return prev;
+      return new Set([...prev, ...want]);
+    });
+  });
 
-        gsap.set(frames.slice(1), { yPercent: 120, scale: 0.94, rotateX: -8, autoAlpha: 0 });
-        gsap.set(glows.slice(1), { autoAlpha: 0 });
-        gsap.set(lines.slice(1).flat(), { yPercent: 150, autoAlpha: 0 });
-        gsap.set(fill, { scaleY: 0, transformOrigin: "50% 0%" });
-        el.dataset.ready = "";
+  // In view: the stage is pinned (the track covers the whole screen).
+  const checkInView = useCallback(() => {
+    const el = track.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const pinned = r.height > 0 && r.top <= 1 && r.bottom >= window.innerHeight - 1;
+    if (pinned === inViewRef.current) return;
+    inViewRef.current = pinned;
+    setInView(pinned);
+  }, []);
+  useMotionValueEvent(scrollY, "change", checkInView);
+  useEffect(checkInView, [checkInView, enabled]);
 
-        // One unit of timeline per slide change; the whole deck is (total - 1) units long.
-        const tl = gsap.timeline({ defaults: { ease: "none" } });
-        for (let i = 1; i < total; i++) {
-          const at = i - 1;
-          // Outgoing: slides under the deck.
-          tl.to(frames[i - 1], { scale: 0.9, yPercent: -8, rotateX: 6, ease: "power2.inOut", duration: 1 }, at);
-          tl.to(frames[i - 1], { autoAlpha: 0.4, duration: 0.7 }, at);
-          if (i >= 2) tl.to(frames[i - 2], { autoAlpha: 0, scale: 0.86, yPercent: -12, duration: 0.6 }, at);
-          tl.to(lines[i - 1], { yPercent: -150, autoAlpha: 0, duration: 0.3, stagger: 0.025, ease: "power2.in" }, at);
-          // Incoming: rises from below and lands.
-          tl.to(frames[i], { autoAlpha: 1, duration: 0.25 }, at);
-          tl.to(frames[i], { yPercent: 0, scale: 1, rotateX: 0, ease: "power3.out", duration: 1 }, at);
-          tl.to(lines[i], { yPercent: 0, autoAlpha: 1, duration: 0.4, stagger: 0.04, ease: "power3.out" }, at + 0.35);
-          // Ambient glow cross-fades (opacity only).
-          tl.to(glows[i - 1], { autoAlpha: 0, duration: 0.6 }, at + 0.2);
-          tl.to(glows[i], { autoAlpha: 1, duration: 0.6 }, at + 0.2);
-        }
-        tl.to(fill, { scaleY: 1, duration: total - 1 }, 0);
-
-        trigger.current = ScrollTrigger.create({
-          trigger: el,
-          start: "top top",
-          end: () => `+=${(total - 1) * window.innerHeight}`,
-          pin: true,
-          anticipatePin: 1,
-          scrub: 0.8,
-          animation: tl,
-          invalidateOnRefresh: true,
-          snap: {
-            // Commit to the next slide once the visitor has moved a fifth of the way in that direction;
-            // smaller moves settle back. The direction comes from Lenis: ScrollTrigger's own reading can
-            // flip on the last sub-pixel steps of Lenis' easing and send the deck back a slide.
-            snapTo: (value) => {
-              const x = value * (total - 1);
-              const base = Math.floor(x);
-              const frac = x - base;
-              const dir = lenisRef.current?.direction ?? 0;
-              const target =
-                dir > 0 ? (frac > 0.2 ? base + 1 : base) : dir < 0 ? (frac < 0.8 ? base : base + 1) : Math.round(x);
-              return Math.max(0, Math.min(total - 1, target)) / (total - 1);
-            },
-            directional: false,
-            duration: { min: 0.3, max: 0.7 },
-            ease: "power3.inOut",
-            delay: 0.05,
-          },
-          onUpdate: (self) => {
-            const i = Math.round(self.progress * (total - 1));
-            if (i === activeRef.current) return;
-            activeRef.current = i;
-            setActive(i);
-            setLoaded((prev) => {
-              const want = [i - 1, i, i + 1, i + 2].filter((n) => n >= 0 && n < total);
-              if (want.every((n) => prev.has(n))) return prev;
-              return new Set([...prev, ...want]);
-            });
-          },
-          onToggle: (self) => {
-            inViewRef.current = self.isActive;
-            setInView(self.isActive);
-          },
-        });
-
-        return () => {
-          trigger.current = null;
-          delete el.dataset.ready;
-        };
-      });
-      return () => mm.revert();
+  /** Where the page sits when slide `i` is in front. */
+  const slideTop = useCallback(
+    (i: number) => {
+      const el = track.current!;
+      const distance = el.offsetHeight - window.innerHeight;
+      return (
+        window.scrollY + el.getBoundingClientRect().top + (Math.max(0, Math.min(total - 1, i)) / (total - 1)) * distance
+      );
     },
-    { scope: root, dependencies: [total] },
+    [total],
   );
 
   const goTo = useCallback(
     (i: number) => {
-      const st = trigger.current;
-      if (!st) return;
-      const target = st.start + (Math.max(0, Math.min(total - 1, i)) / (total - 1)) * (st.end - st.start);
-      if (lenis) lenis.scrollTo(target, { duration: 1.1 });
-      else window.scrollTo({ top: target, behavior: "smooth" });
+      if (!track.current) return;
+      if (lenis) lenis.scrollTo(slideTop(i), { duration: 1.1 });
+      else window.scrollTo({ top: slideTop(i), behavior: "smooth" });
     },
-    [lenis, total],
+    [lenis, slideTop],
   );
+
+  // Settle on a template once scrolling stops. Moving a fifth of the way in one direction commits to the
+  // next template that way; smaller moves settle back. The direction comes from Lenis.
+  useEffect(() => {
+    if (!lenis || !enabled) return;
+    let timer: number | undefined;
+    const settle = () => {
+      const el = track.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const distance = el.offsetHeight - window.innerHeight;
+      if (r.top > 0.5 || -r.top > distance - 0.5) return; // not pinned, or at either end
+      const x = (-r.top / distance) * (total - 1);
+      const base = Math.floor(x);
+      const frac = x - base;
+      if (frac < 0.002 || frac > 0.998) return;
+      const dir = lenis.direction;
+      const target =
+        dir > 0 ? (frac > 0.2 ? base + 1 : base) : dir < 0 ? (frac < 0.8 ? base : base + 1) : Math.round(x);
+      lenis.scrollTo(slideTop(target), {
+        duration: 0.3 + 0.4 * Math.min(1, Math.abs(target - x)),
+        easing: inOutCubic,
+      });
+    };
+    const onScroll = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(settle, 90);
+    };
+    lenis.on("scroll", onScroll);
+    return () => {
+      window.clearTimeout(timer);
+      lenis.off("scroll", onScroll);
+    };
+  }, [lenis, enabled, total, slideTop]);
 
   // ↑ ↓ PageUp PageDown step through the deck while it's pinned; at either end the page scrolls on.
   useEffect(() => {
@@ -207,14 +377,13 @@ function Deck({ templates }: { templates: CarouselTemplate[] }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [goTo, total]);
 
+  const fill = useTransform(deck, (v) => v / (total - 1));
   const current = templates[active];
 
   return (
-    // The pin wraps this element in a spacer, so it gets a parent of its own.
-    <div>
+    <div ref={track} className="relative" style={{ height: `calc(100svh + ${total - 1} * 100vh)` }}>
       <div
-        ref={root}
-        className="tc-stage relative h-svh overflow-hidden"
+        className="sticky top-0 h-svh overflow-hidden"
         role="region"
         aria-roledescription="carousel"
         aria-label="Ready-made templates. Use the up and down arrow keys to move between them."
@@ -225,95 +394,18 @@ function Deck({ templates }: { templates: CarouselTemplate[] }) {
         <div className="mx-auto flex h-full w-[min(94vw,105rem)] gap-[clamp(1rem,2vw,2.5rem)] pt-[var(--header-h)] pb-6">
           <div className="relative min-w-0 flex-1">
             {templates.map((t, i) => (
-              <div
+              <DeckSlide
                 key={t.id}
-                data-slide
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`Template ${i + 1} of ${total}: ${t.name}`}
-                inert={i !== active}
-                // Only the slide in front takes clicks; the ones stacked behind it and those still moving don't.
-                className={cn(
-                  "tc-slide absolute inset-0 grid grid-cols-[minmax(0,30fr)_minmax(0,68fr)] content-center gap-x-[2.5vw]",
-                  i !== active && "pointer-events-none",
-                )}
-              >
-                {/* Info: the number sits level with the top of the frame, the details with its bottom. */}
-                <div className="flex min-h-0 flex-col justify-between gap-8 py-1">
-                  <p
-                    className={cn(
-                      "type-display flex items-baseline gap-3 text-[clamp(3.5rem,5.5vw,6rem)]",
-                      i !== active && "opacity-0",
-                    )}
-                  >
-                    <Odometer value={active + 1} />
-                    <span className="nums text-base font-normal tracking-normal text-muted" aria-hidden>
-                      / {String(total).padStart(2, "0")}
-                    </span>
-                  </p>
-                  <div className="space-y-4">
-                    <Line className="text-muted">{t.businessType}</Line>
-                    <Line>
-                      <h3 className="type-heading text-[clamp(2rem,2.6vw,3rem)] text-balance">{t.name}</h3>
-                    </Line>
-                    <Line className="line-clamp-3 text-muted">{t.description}</Line>
-                    {t.features.length > 0 && (
-                      <div className="hidden xl:block">
-                        <Line>
-                          <ul className="flex flex-wrap gap-2" aria-label="Features">
-                            {t.features.slice(0, 4).map((f) => (
-                              <li key={f}>
-                                <Tag>{f}</Tag>
-                              </li>
-                            ))}
-                          </ul>
-                        </Line>
-                      </div>
-                    )}
-                    <Line>
-                      <Price t={t} />
-                    </Line>
-                    <Line>
-                      <div className="relative z-10 flex flex-wrap gap-3 pt-1">
-                        <ButtonLink href={`/contact?template=${t.slug}`}>Use this template</ButtonLink>
-                        <LivePreviewLink template={t} />
-                      </div>
-                    </Line>
-                    {t.mobilePreviewImage && (
-                      <Line>
-                        <ModeToggle mode={mode} onChange={setMode} />
-                      </Line>
-                    )}
-                  </div>
-                </div>
-
-                {/* Frame, with its glow behind it. Perspective for the deck tilt. */}
-                <div className="relative flex items-center" style={{ perspective: 1600 }}>
-                  <div
-                    data-glow
-                    aria-hidden
-                    className="pointer-events-none absolute -inset-x-[18%] -inset-y-[9%] [mask-image:linear-gradient(to_bottom,transparent,#000_18%,#000_82%,transparent)]"
-                    style={{
-                      background: `radial-gradient(closest-side, ${t.accentColor}3d 0%, ${t.accentColor}17 50%, transparent 100%)`,
-                    }}
-                  />
-                  <div
-                    data-frame
-                    className="relative flex aspect-[1.47] w-[min(100%,calc((100svh-var(--header-h)-7rem)*1.47))] justify-center"
-                  >
-                    <TemplateFrame
-                      t={t}
-                      mode={mode}
-                      playing={enabled && inView && i === active}
-                      showImage={enabled && loaded.has(i)}
-                      eager
-                      interactive
-                      morph={i === active}
-                      sizes={{ desktop: "(min-width: 1680px) 1100px, 64vw", mobile: "300px" }}
-                    />
-                  </div>
-                </div>
-              </div>
+                t={t}
+                i={i}
+                total={total}
+                deck={deck}
+                active={active}
+                playing={enabled && inView && i === active}
+                showImage={enabled && loaded.has(i)}
+                mode={mode}
+                onMode={setMode}
+              />
             ))}
           </div>
 
@@ -324,11 +416,10 @@ function Deck({ templates }: { templates: CarouselTemplate[] }) {
                 aria-hidden
                 className="pointer-events-none absolute top-3.5 bottom-3.5 left-[calc(50%-0.5px)] w-px bg-line"
               />
-              <span
+              <m.span
                 aria-hidden
-                data-rail-fill
-                className="pointer-events-none absolute top-3.5 bottom-3.5 left-[calc(50%-0.5px)] w-px bg-fg"
-                style={{ transform: "scaleY(0)", transformOrigin: "50% 0%" }}
+                className="pointer-events-none absolute top-3.5 bottom-3.5 left-[calc(50%-0.5px)] w-px origin-top bg-fg"
+                style={{ scaleY: fill }}
               />
               <ol className="relative flex flex-col gap-1.5">
                 {templates.map((x, i) => (
@@ -513,7 +604,9 @@ function List({ templates }: { templates: CarouselTemplate[] }) {
  * - reduced motion: a plain list
  */
 export function TemplateCarousel({ templates, totalCount }: { templates: CarouselTemplate[]; totalCount: number }) {
-  const reduce = useReducedMotion();
+  // Hydration-safe: the server renders all three versions (CSS shows the right one); once the client
+  // knows the visitor wants reduced motion, the deck and stack are dropped.
+  const reduce = usePrefersReducedMotion();
   if (templates.length === 0) return null;
   const single = templates.length === 1;
   return (

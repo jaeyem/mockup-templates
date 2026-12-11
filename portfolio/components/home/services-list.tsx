@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useState } from "react";
 import { TextLink } from "@/components/ui/button";
@@ -70,7 +70,7 @@ export function ServicesList({
           <div className="sticky top-[calc(var(--header-h)+2rem)] aspect-[4/5] overflow-hidden rounded-card border border-line bg-surface">
             <AnimatePresence initial={false}>
               {current.image && (
-                <motion.div
+                <m.div
                   key={current.id}
                   className="absolute inset-0"
                   initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
@@ -79,7 +79,7 @@ export function ServicesList({
                   transition={{ duration: reduce ? 0 : duration.slow, ease: easeOut }}
                 >
                   <Image src={current.image} alt="" fill sizes="480px" className="object-cover object-top" />
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>

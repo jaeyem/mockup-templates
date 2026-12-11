@@ -34,7 +34,7 @@ async function openCarousel(page: Page, isMobile: boolean) {
     await carousel.evaluate((el) => window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 64 }));
     return;
   }
-  await expect(page.locator(".tc-stage[data-ready]")).toBeAttached(); // the deck has set up its scroll
+  await page.waitForLoadState("networkidle"); // smooth scrolling and the deck are hydrated
   await page.mouse.move(200, 400);
   for (let i = 0; i < 60; i++) {
     const top = (await carousel.boundingBox())!.y;

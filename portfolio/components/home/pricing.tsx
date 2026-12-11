@@ -1,4 +1,6 @@
 import { Check } from "lucide-react";
+import { MovingBorder } from "@/components/motion/moving-border";
+import { RevealGroup, RevealItem } from "@/components/motion/reveal";
 import { ButtonLink, TextLink } from "@/components/ui/button";
 import type { PricingPackage } from "@/lib/db/schema";
 import { ConvertedNote, Money, RegionSwitch } from "@/components/site/region";
@@ -16,7 +18,7 @@ function Price({ p, size = "lg" }: { p: PricingPackage; size?: "lg" | "md" }) {
             size === "lg" ? "text-[clamp(2.75rem,2.2rem+2vw,3.75rem)] leading-none" : "text-3xl",
           )}
         >
-          <Money usd={p.priceUsd} />
+          <Money usd={p.priceUsd} rolling />
         </span>
         <span className="whitespace-nowrap text-muted">{p.billing === "monthly" ? "a month" : "one time"}</span>
       </p>
@@ -64,40 +66,47 @@ export function Pricing({ packages, headingLevel = 2 }: { packages: PricingPacka
         <RegionSwitch />
       </div>
 
-      <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {/* The cards arrive one after another. The recommended one has a light running round its border. */}
+      <RevealGroup as="ul" gap={0.1} amount={0.2} className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {plans.map((p) => (
-          <li
+          <RevealItem
+            as="li"
             key={p.id}
-            className={cn(
-              "relative flex flex-col rounded-card border p-6 md:p-8",
-              p.isHighlighted ? "border-accent bg-surface" : "border-line",
-            )}
+            className={cn("relative rounded-card", p.isHighlighted ? "p-px" : "border border-line")}
           >
-            <div className="flex items-start justify-between gap-4">
-              <CardHeading className="text-xl font-medium">{p.name}</CardHeading>
-              {p.isHighlighted && (
-                <span className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-on-accent">
-                  Most popular
-                </span>
+            {p.isHighlighted && <MovingBorder />}
+            <div
+              className={cn(
+                "relative flex h-full flex-col p-6 md:p-8",
+                p.isHighlighted && "rounded-[calc(var(--radius-card)-1px)] bg-surface",
               )}
-            </div>
-            {p.summary && <p className="mt-2 text-base text-muted">{p.summary}</p>}
-            <div className="mt-8">
-              <Price p={p} />
-            </div>
-            <div className="mt-8 flex-1 border-t border-line pt-6">
-              <Features items={p.features} />
-            </div>
-            <ButtonLink
-              href={`/contact?package=${p.id}`}
-              variant={p.isHighlighted ? "primary" : "secondary"}
-              className="mt-8 w-full"
             >
-              {p.ctaLabel}
-            </ButtonLink>
-          </li>
+              <div className="flex items-start justify-between gap-4">
+                <CardHeading className="text-xl font-medium">{p.name}</CardHeading>
+                {p.isHighlighted && (
+                  <span className="rounded-full bg-accent px-3 py-1 text-sm font-medium text-on-accent">
+                    Most popular
+                  </span>
+                )}
+              </div>
+              {p.summary && <p className="mt-2 text-base text-muted">{p.summary}</p>}
+              <div className="mt-8">
+                <Price p={p} />
+              </div>
+              <div className="mt-8 flex-1 border-t border-line pt-6">
+                <Features items={p.features} />
+              </div>
+              <ButtonLink
+                href={`/contact?package=${p.id}`}
+                variant={p.isHighlighted ? "primary" : "secondary"}
+                className="mt-8 w-full"
+              >
+                {p.ctaLabel}
+              </ButtonLink>
+            </div>
+          </RevealItem>
         ))}
-      </ul>
+      </RevealGroup>
 
       {addOns.map((p) => (
         <div

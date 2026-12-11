@@ -1,3 +1,4 @@
+import { RevealGroup, RevealLine } from "@/components/motion/reveal";
 import { TextLink } from "@/components/ui/button";
 import { CaseCard } from "@/components/work/case-card";
 import type { Project } from "@/lib/db/schema";
@@ -9,9 +10,11 @@ export function SelectedWork({ projects, total }: { projects: Project[]; total: 
     <section aria-labelledby="work-heading" className="container-page section">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-14">
         <div>
-          <h2 id="work-heading" className="type-heading text-4xl">
-            Selected work
-          </h2>
+          <RevealGroup>
+            <h2 id="work-heading" className="type-heading text-4xl">
+              <RevealLine>Selected work</RevealLine>
+            </h2>
+          </RevealGroup>
           <p className="measure mt-4 text-muted">
             A few projects, start to finish. Each one began with a short message.
           </p>

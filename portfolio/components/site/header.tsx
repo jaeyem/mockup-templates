@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { AvailabilityBadge } from "@/components/site/availability-badge";
 import { Logo } from "@/components/site/logo";
 import { MobileMenu } from "@/components/site/mobile-menu";
@@ -73,7 +73,7 @@ function HeaderView({ availability, email, pathname }: HeaderProps & { pathname:
                   >
                     {active && (
                       // One marker shared by every link, so it slides to the new page.
-                      <motion.span
+                      <m.span
                         layoutId="nav-active"
                         aria-hidden
                         className="absolute inset-0 -z-10 rounded-full bg-raised"

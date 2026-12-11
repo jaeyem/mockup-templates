@@ -36,7 +36,6 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
   --animate-pulse-dot: pulse-dot 2.4s var(--ease-out) infinite;
-  --animate-marquee: marquee var(--marquee-duration, 60s) linear infinite;
 }
 
 @keyframes pulse-dot {
@@ -48,11 +47,6 @@
   100% {
     transform: scale(2.6);
     opacity: 0;
-  }
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
   }
 }
 
@@ -145,11 +139,7 @@ html.lenis body {
 }
 
 /* A template screenshot scrolling slowly inside its frame. The frame is a size container. */
-/* Template carousel. The desktop deck hides every slide but the first until GSAP has placed them;
-   the phone stack reveals each card's lines once it scrolls into view. */
-.tc-stage:not([data-ready]) .tc-slide + .tc-slide {
-  visibility: hidden;
-}
+/* Template carousel, phone stack: each card's lines rise into view once it scrolls in. */
 [data-index] .reveal-line {
   transform: translateY(150%);
   transition: transform 700ms var(--ease-out) calc(var(--i, 0) * 60ms);
@@ -236,13 +226,6 @@ html.lenis body {
   /* Solid, not see-through: the letters overlap a little and would show darker seams. */
   color: color-mix(in oklab, var(--color-fg) 13%, var(--color-canvas));
 }
-.footer-wordmark[data-armed] span {
-  transform: translateY(105%);
-  transition: transform 1100ms var(--ease-out) calc(var(--i, 0) * 55ms);
-}
-.footer-wordmark[data-armed][data-shown] span {
-  transform: none;
-}
 
 /* "The short version" at the top of the privacy policy and terms. */
 .prose-case .short-version {
@@ -292,7 +275,6 @@ html.lenis body {
     animation: none !important;
   }
   .shot-scroll,
-  .animate-marquee,
   .animate-pulse-dot {
     animation: none !important;
   }
@@ -301,28 +283,6 @@ html.lenis body {
   *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-}
-
-/* Accordion: the one height animation on the site. Radix measures the content for us. */
-@keyframes accordion-down {
-  from {
-    height: 0;
-    opacity: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-    opacity: 1;
-  }
-}
-@keyframes accordion-up {
-  from {
-    height: var(--radix-accordion-content-height);
-    opacity: 1;
-  }
-  to {
-    height: 0;
-    opacity: 0;
   }
 }
 

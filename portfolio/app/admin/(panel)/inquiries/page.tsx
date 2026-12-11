@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LocalTime } from "@/components/admin/local-time";
 import { AdminPageHeader, EmptyState, NoDatabase, StatusBadge, statusLabels } from "@/components/admin/ui";
-import { requireAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth/session";
 import { listInquiries } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
 import type { InquiryStatus } from "@/lib/db/schema";

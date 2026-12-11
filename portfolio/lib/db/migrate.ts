@@ -7,14 +7,18 @@
  *   or only the new tables when an update adds some. Content you've deleted from the admin never
  *   comes back on a later deploy.
  * - Removes the placeholder case studies earlier versions seeded (see retiredPlaceholderProjects).
+ * - Makes sure the admin account (ADMIN_EMAIL) exists with the admin role. It starts without a password:
+ *   set one with "Forgot your password?" at /login, then set up two-factor when asked.
  * - With no DATABASE_URL (demo mode) it does nothing.
  *
  *   npm run db:migrate
  */
+import { randomUUID } from "node:crypto";
 import { config } from "dotenv";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { applyRetention } from "../retention";
 import { connect, type Database } from "./connect";
+import { activityLog, user } from "./schema";
 import { removeRetiredPlaceholders, seedDatabase, seededTables, type SeededTable } from "./seeding";
 
 config({ path: ".env.local", quiet: true });
@@ -44,6 +48,30 @@ async function applyMigrations(url: string, db: Database) {
   }
 }
 
+/**
+ * The admin used to be whoever signed in with Google as ADMIN_EMAIL, with no database record. Now admin is a
+ * role on a real account: this creates that account (verified, no password yet) or promotes an existing one.
+ */
+async function ensureAdmin(db: Database, log: (m: string) => void) {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (!email || email === "you@example.com") return;
+  const [existing] = await db.select({ id: user.id, role: user.role }).from(user).where(eq(user.email, email));
+  if (!existing) {
+    const id = randomUUID();
+    await db.insert(user).values({ id, name: "Admin", email, emailVerified: true, role: "admin" });
+    await db
+      .insert(activityLog)
+      .values({ action: "role_changed", userId: id, detail: { role: "admin", by: "deploy" } });
+    log('created the admin account for ADMIN_EMAIL. Set its password with "Forgot your password?" at /login.');
+  } else if (existing.role !== "admin") {
+    await db.update(user).set({ role: "admin", emailVerified: true }).where(eq(user.id, existing.id));
+    await db
+      .insert(activityLog)
+      .values({ action: "role_changed", userId: existing.id, detail: { role: "admin", by: "deploy" } });
+    log("gave the ADMIN_EMAIL account the admin role.");
+  }
+}
+
 async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) {
@@ -63,11 +91,13 @@ async function main() {
     await seedDatabase(db, (m) => console.log(`db:migrate: ${m}`), created);
   }
   if (before.has("projects")) await removeRetiredPlaceholders(db, (m) => console.log(`db:migrate: ${m}`));
+  await ensureAdmin(db, (m) => console.log(`db:migrate: ${m}`));
   // The retention periods promised in the privacy policy (lib/legal.ts).
-  const { ipCleared, inquiriesDeleted } = await applyRetention(db);
-  if (ipCleared || inquiriesDeleted) {
+  const { ipCleared, inquiriesDeleted, activityDeleted, sessionsDeleted } = await applyRetention(db);
+  if (ipCleared || inquiriesDeleted || activityDeleted || sessionsDeleted) {
     console.log(
-      `db:migrate: retention: cleared ${ipCleared} spam-check hashes, deleted ${inquiriesDeleted} old inquiries.`,
+      `db:migrate: retention: cleared ${ipCleared} spam-check hashes, deleted ${inquiriesDeleted} old inquiries, ` +
+        `${activityDeleted} old security log entries and ${sessionsDeleted} expired sessions.`,
     );
   }
   process.exit(0);

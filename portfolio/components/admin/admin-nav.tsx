@@ -3,10 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const groups = [
+/** The admin pages, in their nav groups. Also listed in the command palette. */
+export const adminNavGroups = [
   [
     { href: "/admin", label: "Overview", exact: true },
     { href: "/admin/inquiries", label: "Inquiries" },
+    { href: "/admin/clients", label: "Clients", also: "/admin/client-projects" },
+    { href: "/admin/messages", label: "Messages" },
+    { href: "/admin/invoices", label: "Invoices" },
+    { href: "/admin/activity", label: "Activity" },
   ],
   [
     { href: "/admin/projects", label: "Projects" },
@@ -25,9 +30,11 @@ export function AdminNav() {
   return (
     <nav aria-label="Admin">
       <ul className="flex gap-1 overflow-x-auto md:flex-col">
-        {groups.map((group, g) =>
+        {adminNavGroups.map((group, g) =>
           group.map((item, i) => {
-            const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+            const active = item.exact
+              ? pathname === item.href
+              : pathname.startsWith(item.href) || ("also" in item && !!item.also && pathname.startsWith(item.also));
             return (
               <li
                 key={item.href}

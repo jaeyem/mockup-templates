@@ -1,5 +1,7 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { Magnetic } from "@/components/motion/magnetic";
+import { Parallax } from "@/components/motion/parallax";
 import { ButtonLink } from "@/components/ui/button";
 import type { PublicTestimonial } from "@/lib/db/queries";
 import { site } from "@/lib/site";
@@ -44,21 +46,24 @@ function TrustRow({ people }: { people: PublicTestimonial[] }) {
 export function Hero({ testimonials, hasProjects }: { testimonials: PublicTestimonial[]; hasProjects: boolean }) {
   return (
     <section className="container-page pt-[clamp(2.5rem,5vw,4.5rem)] pb-[clamp(3rem,5vw,4.5rem)]">
-      <h1 className="@container">
-        {/* The wordmark is the headline. From md up it spans the full width (sized in container units, so it
+      {/* The wordmark drifts back and dims as the page scrolls past it. */}
+      <Parallax speed={0.3} fadeTo={0.35}>
+        <h1 className="@container">
+          {/* The wordmark is the headline. From md up it spans the full width (sized in container units, so it
             fits exactly); on phones it breaks into two lines. Each half rises out of its own line box, clipped top and bottom
             only: the tight tracking pushes the round of the "o" and the arm of the "x" past the box's sides. */}
-        <span className="type-display flex flex-wrap text-[clamp(5.25rem,27vw,8rem)] md:flex-nowrap md:text-[25.8cqw]">
-          <span className="overflow-x-visible overflow-y-clip pb-[0.06em]">
-            <span className="rise-line">Studio</span>
-          </span>
-          <span className="overflow-x-visible overflow-y-clip pb-[0.06em]">
-            <span className="rise-line" style={delay(90)}>
-              Vertix
+          <span className="type-display flex flex-wrap text-[clamp(5.25rem,27vw,8rem)] md:flex-nowrap md:text-[25.8cqw]">
+            <span className="overflow-x-visible overflow-y-clip pb-[0.06em]">
+              <span className="rise-line">Studio</span>
+            </span>
+            <span className="overflow-x-visible overflow-y-clip pb-[0.06em]">
+              <span className="rise-line" style={delay(90)}>
+                Vertix
+              </span>
             </span>
           </span>
-        </span>
-      </h1>
+        </h1>
+      </Parallax>
 
       {/* Role line and buttons on the left, the three promises level with them on the right. */}
       <div className="mt-6 grid gap-10 md:mt-8 md:grid-cols-12 md:items-start">
@@ -70,12 +75,16 @@ export function Hero({ testimonials, hasProjects }: { testimonials: PublicTestim
             {site.role}.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center md:mt-10">
-            <ButtonLink href={hasProjects ? "/work" : "/templates"} size="lg" className="rise" style={delay(420)}>
-              {hasProjects ? "View our work" : "Browse templates"}
-            </ButtonLink>
-            <ButtonLink href="/contact" size="lg" variant="secondary" className="rise" style={delay(480)}>
-              Get in touch
-            </ButtonLink>
+            <Magnetic className="max-sm:flex max-sm:[&>*]:flex-1">
+              <ButtonLink href={hasProjects ? "/work" : "/templates"} size="lg" className="rise" style={delay(420)}>
+                {hasProjects ? "View our work" : "Browse templates"}
+              </ButtonLink>
+            </Magnetic>
+            <Magnetic className="max-sm:flex max-sm:[&>*]:flex-1">
+              <ButtonLink href="/contact" size="lg" variant="secondary" className="rise" style={delay(480)}>
+                Get in touch
+              </ButtonLink>
+            </Magnetic>
           </div>
           <TrustRow people={testimonials} />
         </div>

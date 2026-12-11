@@ -52,3 +52,7 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# local email outbox and client uploads (development only)
+/.mail-outbox
+/.uploads

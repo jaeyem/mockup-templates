@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { m, useReducedMotion } from "motion/react";
 import { instant, spring } from "@/lib/motion";
 import { useEffect, useRef, useState } from "react";
 
@@ -68,7 +68,7 @@ export function TemplatePreview({ src, title }: { src: string; title: string }) 
             className={`relative rounded-full px-4 py-1.5 text-base transition-colors ${device === d ? "text-on-accent" : "text-muted hover:text-fg"}`}
           >
             {device === d && (
-              <motion.span
+              <m.span
                 layoutId="device-pill"
                 className="absolute inset-0 rounded-full bg-accent"
                 transition={transition}

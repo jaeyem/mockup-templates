@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, LayoutGroup, m, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FilterChips } from "@/components/site/filter-chips";
@@ -92,10 +92,10 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
         {active === ALL ? "" : ` in ${active}`}
       </p>
 
-      <motion.ul layout className="mt-10 grid gap-x-8 gap-y-16 md:grid-cols-2">
+      <m.ul layout className="mt-10 grid gap-x-8 gap-y-16 md:grid-cols-2">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((project) => (
-            <motion.li
+            <m.li
               key={project.id}
               layout
               initial={{ opacity: 0, scale: 0.97 }}
@@ -104,10 +104,10 @@ export function WorkGrid({ projects }: { projects: Project[] }) {
               transition={reduce ? instant : { duration: duration.base, layout: layoutTransition }}
             >
               <ProjectTile project={project} />
-            </motion.li>
+            </m.li>
           ))}
         </AnimatePresence>
-      </motion.ul>
+      </m.ul>
     </LayoutGroup>
   );
 }

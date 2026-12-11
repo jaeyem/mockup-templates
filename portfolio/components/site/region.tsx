@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from "react";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { regionTimeZone, regions, setRegion, useRegion, zoneCity, type Region } from "@/lib/region";
 import { formatAud, formatPrice } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -26,9 +27,10 @@ export function useLocalPrice(usd: number): { text: string; convertedFrom: strin
   return { text: formatPrice(usd), convertedFrom: null };
 }
 
-/** A price in the visitor's currency: "$300" or "A$455". */
-export function Money({ usd, className }: { usd: number; className?: string }) {
+/** A price in the visitor's currency: "$300" or "A$455". `rolling`: the digits roll into place. */
+export function Money({ usd, className, rolling = false }: { usd: number; className?: string; rolling?: boolean }) {
   const { text } = useLocalPrice(usd);
+  if (rolling) return <RollingNumber text={text} className={className} />;
   return <span className={className}>{text}</span>;
 }
 

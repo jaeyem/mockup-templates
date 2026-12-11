@@ -1,7 +1,6 @@
 "use client";
 
-import { gsap } from "gsap";
-import { motion } from "motion/react";
+import { animate, m, useMotionValue, useSpring, type AnimationPlaybackControls, type MotionValue } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, type RefObject } from "react";
@@ -19,82 +18,102 @@ export type CarouselTemplate = Template & { blur?: string; mobileBlur?: string }
 const PASS_SECONDS = 15;
 const END_PAUSE = 1.4;
 
+/** Slow at both ends, like a hand scrolling: the same curve as sine in-out. */
+const sineInOut = [0.37, 0, 0.63, 1] as const;
+
 /**
  * Scrolls a tall screenshot inside its viewport: down, pause, back up, pause, repeat. Only while
  * `playing`. When it starts playing again after being away, it jumps back to the top with a quick
  * fade. With `byHand`, hovering pauses it and the mouse wheel scrolls the screenshot instead of the
  * page (until the screenshot reaches its end, then the page takes over again).
+ *
+ * `offset` is the screenshot's translateY (zero or less); it lives as long as the frame, so the
+ * position carries over while `playing` switches on and off.
  */
 function usePreviewScroll(
   viewport: RefObject<HTMLDivElement | null>,
   shot: RefObject<HTMLDivElement | null>,
+  offset: MotionValue<number>,
+  opacity: MotionValue<number>,
   src: string,
   playing: boolean,
   byHand: boolean,
 ) {
+  const lastSrc = useRef(src);
   useEffect(() => {
     const vp = viewport.current;
     const el = shot.current;
     if (!vp || !el) return;
 
-    const state = { y: -(Number(gsap.getProperty(el, "y")) || 0) };
+    // A new screenshot (the mode changed) starts at its top.
+    if (lastSrc.current !== src) {
+      lastSrc.current = src;
+      offset.jump(0);
+      opacity.jump(1);
+    }
+
+    const pos = () => -offset.get();
+    const setPos = (y: number) => offset.jump(-y);
+    const max = () => Math.max(0, el.offsetHeight - vp.clientHeight);
     let dir = 1;
     let hovering = false;
-    let tween: gsap.core.Tween | null = null;
-    const setY = gsap.quickSetter(el, "y", "px") as (value: number) => void;
-    const max = () => Math.max(0, el.offsetHeight - vp.clientHeight);
+    let pass: AnimationPlaybackControls | null = null;
+    let fade: AnimationPlaybackControls | null = null;
 
+    const stop = () => {
+      pass?.stop();
+      pass = null;
+    };
     const run = () => {
-      tween?.kill();
-      tween = null;
+      stop();
       if (!playing || hovering) return;
       const m = max();
       if (m < 8) return;
-      if ((dir > 0 && state.y >= m - 1) || (dir < 0 && state.y <= 1)) dir = -dir;
+      const y = pos();
+      if ((dir > 0 && y >= m - 1) || (dir < 0 && y <= 1)) dir = -dir;
       const target = dir > 0 ? m : 0;
-      tween = gsap.to(state, {
-        y: target,
-        duration: Math.max(0.8, (Math.abs(target - state.y) / m) * PASS_SECONDS),
+      const current = animate(offset, -target, {
+        duration: Math.max(0.8, (Math.abs(target - y) / m) * PASS_SECONDS),
         delay: END_PAUSE,
-        ease: "sine.inOut",
-        onUpdate: () => setY(-state.y),
+        ease: sineInOut,
         onComplete: () => {
+          if (pass !== current) return;
+          pass = null;
           dir = -dir;
           run();
         },
       });
+      pass = current;
     };
 
-    let fade: gsap.core.Tween | null = null;
-    if (playing && state.y > 1) {
-      fade = gsap.to(el, {
-        autoAlpha: 0,
+    if (playing && pos() > 1) {
+      const out = animate(opacity, 0, {
         duration: 0.15,
         onComplete: () => {
-          state.y = 0;
+          if (fade !== out) return;
           dir = 1;
-          setY(0);
-          fade = gsap.to(el, { autoAlpha: 1, duration: 0.25 });
+          setPos(0);
+          fade = animate(opacity, 1, { duration: 0.25 });
           run();
         },
       });
+      fade = out;
     } else {
+      opacity.jump(1);
       run();
     }
 
     // The screenshot's height is only known once it loads (or when the frame changes size).
     const resize = new ResizeObserver(() => {
-      state.y = Math.min(state.y, max());
-      setY(-state.y);
-      if (playing && !tween && !fade?.isActive()) run();
+      setPos(Math.min(pos(), max()));
+      if (playing && !pass && opacity.get() === 1) run();
     });
     resize.observe(el);
     resize.observe(vp);
 
     const enter = () => {
       hovering = true;
-      tween?.kill();
-      tween = null;
+      stop();
     };
     const leave = () => {
       hovering = false;
@@ -102,13 +121,12 @@ function usePreviewScroll(
     };
     const wheel = (e: WheelEvent) => {
       if (!hovering) return;
-      const next = Math.min(max(), Math.max(0, state.y + e.deltaY));
-      if (next === state.y) return; // at an end: let the page scroll
+      const next = Math.min(max(), Math.max(0, pos() + e.deltaY));
+      if (next === pos()) return; // at an end: let the page scroll
       e.preventDefault();
       e.stopPropagation();
       dir = e.deltaY > 0 ? 1 : -1;
-      state.y = next;
-      setY(-state.y);
+      setPos(next);
     };
     if (byHand) {
       vp.addEventListener("pointerenter", enter);
@@ -117,32 +135,50 @@ function usePreviewScroll(
     }
 
     return () => {
-      tween?.kill();
-      fade?.kill();
+      stop();
+      fade?.stop();
+      fade = null;
       resize.disconnect();
       vp.removeEventListener("pointerenter", enter);
       vp.removeEventListener("pointerleave", leave);
       vp.removeEventListener("wheel", wheel);
     };
-  }, [viewport, shot, src, playing, byHand]);
+  }, [viewport, shot, offset, opacity, src, playing, byHand]);
 }
 
-/** "Open live preview": a pill that follows the pointer inside the frame. */
-function useFollowPill(viewport: RefObject<HTMLDivElement | null>, pill: RefObject<HTMLSpanElement | null>) {
+/**
+ * "Open live preview": a pill that trails the pointer inside the frame on a soft spring. It lands
+ * under the pointer the moment the pointer comes in, rather than flying in from the corner.
+ */
+function useFollowPill(viewport: RefObject<HTMLDivElement | null>) {
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const springX = useSpring(x, { stiffness: 420, damping: 38 });
+  const springY = useSpring(y, { stiffness: 420, damping: 38 });
   useEffect(() => {
     const vp = viewport.current;
-    const el = pill.current;
-    if (!vp || !el) return;
-    const x = gsap.quickTo(el, "x", { duration: 0.35, ease: "power3.out" });
-    const y = gsap.quickTo(el, "y", { duration: 0.35, ease: "power3.out" });
-    const move = (e: PointerEvent) => {
+    if (!vp) return;
+    const place = (e: PointerEvent, jump: boolean) => {
       const r = vp.getBoundingClientRect();
-      x(e.clientX - r.left + 14);
-      y(e.clientY - r.top + 14);
+      const px = e.clientX - r.left + 14;
+      const py = e.clientY - r.top + 14;
+      x.set(px);
+      y.set(py);
+      if (jump) {
+        springX.jump(px);
+        springY.jump(py);
+      }
     };
+    const enter = (e: PointerEvent) => place(e, true);
+    const move = (e: PointerEvent) => place(e, false);
+    vp.addEventListener("pointerenter", enter);
     vp.addEventListener("pointermove", move);
-    return () => vp.removeEventListener("pointermove", move);
-  }, [viewport, pill]);
+    return () => {
+      vp.removeEventListener("pointerenter", enter);
+      vp.removeEventListener("pointermove", move);
+    };
+  }, [viewport, x, y, springX, springY]);
+  return { x: springX, y: springY };
 }
 
 function LockIcon() {
@@ -190,19 +226,20 @@ export function TemplateFrame({
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const shot = useRef<HTMLDivElement>(null);
-  const pill = useRef<HTMLSpanElement>(null);
+  const shotY = useMotionValue(0);
+  const shotOpacity = useMotionValue(1);
   const target = previewTarget(t);
   const phone = mode === "mobile" && Boolean(t.mobilePreviewImage);
   const src = phone ? t.mobilePreviewImage! : t.previewImage;
-  usePreviewScroll(viewport, shot, src, playing, interactive);
-  useFollowPill(viewport, pill);
+  usePreviewScroll(viewport, shot, shotY, shotOpacity, src, playing, interactive);
+  const pill = useFollowPill(viewport);
 
   const blur = phone ? t.mobileBlur : t.blur;
   const layout = morph;
   const transition = { duration: 0.55, ease: easeOut };
 
   return (
-    <motion.div
+    <m.div
       layout={layout}
       transition={transition}
       className={cn(
@@ -220,7 +257,7 @@ export function TemplateFrame({
           className="absolute top-4 left-1/2 z-20 h-[1.15rem] w-[28%] -translate-x-1/2 rounded-full bg-black"
         />
       ) : (
-        <motion.div
+        <m.div
           layout={layout ? "position" : false}
           transition={transition}
           className="flex h-11 shrink-0 items-center gap-3 border-b border-line px-4"
@@ -236,10 +273,10 @@ export function TemplateFrame({
             <span className="truncate">{t.previewUrlLabel || `${site.host}/preview/${t.slug}`}</span>
           </span>
           <span className="w-12" />
-        </motion.div>
+        </m.div>
       )}
 
-      <motion.div
+      <m.div
         ref={viewport}
         layout={layout}
         transition={transition}
@@ -254,7 +291,7 @@ export function TemplateFrame({
         ) : (
           <div aria-hidden className="absolute inset-0" style={{ backgroundColor: `${t.accentColor}1f` }} />
         )}
-        <div ref={shot} key={src} className="relative">
+        <m.div ref={shot} key={src} className="relative" style={{ y: shotY, opacity: shotOpacity }}>
           {showImage && (
             <Image
               src={src}
@@ -269,7 +306,7 @@ export function TemplateFrame({
               }}
             />
           )}
-        </div>
+        </m.div>
         {/* Clicking the screenshot opens the live preview too. Hidden from the keyboard and screen readers:
             the "Live preview" button beside it is the same link. */}
         {target.kind !== "missing" && (
@@ -282,17 +319,17 @@ export function TemplateFrame({
             {...(target.kind === "external" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
           >
             {interactive && (
-              <span
-                ref={pill}
+              <m.span
+                style={pill}
                 className="pointer-events-none absolute top-0 left-0 rounded-full bg-fg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-canvas opacity-0 shadow-lg transition-opacity duration-200 group-hover/frame:opacity-100"
               >
                 Open live preview
-              </span>
+              </m.span>
             )}
           </Link>
         )}
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }
 

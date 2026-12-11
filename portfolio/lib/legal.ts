@@ -11,11 +11,6 @@ export const legal = {
   businessLocation: "[business location]",
   /** Whose law governs the terms. To be confirmed before launch. */
   jurisdiction: "[jurisdiction]",
-  /**
-   * Shows "Draft: review before launch" at the top of both pages. On unless LEGAL_DRAFT=false, so a launch
-   * can't happen by accident with unreviewed terms. Turn it off in production once they've been reviewed.
-   */
-  draft: process.env.LEGAL_DRAFT !== "false",
   retention: {
     /** Inquiries that didn't become a project are deleted after this many months. */
     inquiryMonths: 24,
@@ -23,6 +18,8 @@ export const legal = {
     ipHashHours: 24,
     /** Client records (quotes, invoices, emails) are kept this long after a project ends, for tax and accounting. */
     clientRecordYears: 7,
+    /** The account security log (sign-ins, failed attempts, security changes) is deleted after this many months. */
+    securityLogMonths: 12,
   },
   /** How long we take to answer a privacy request, at most. */
   responseDays: 30,

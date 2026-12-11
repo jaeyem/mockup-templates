@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { AdminList, AdminPageHeader, EmptyState, Flash, NoDatabase } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/ui/button";
-import { requireAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth/session";
 import { listFaqs } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
 

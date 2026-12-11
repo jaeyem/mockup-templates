@@ -1,7 +1,9 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { m } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { easeOut, staggerChildren } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /** The email address with a Copy button that confirms with "Copied". */
@@ -52,39 +54,42 @@ export function CopyEmail({ email }: { email: string }) {
     </div>
   );
 }
+const letter = {
+  hidden: { y: "105%", opacity: 0 },
+  shown: { y: "0%", opacity: 1, transition: { duration: 1.1, ease: easeOut } },
+};
 
 /**
  * The oversized wordmark. Its letters rise into place, one after another, the first time the footer
- * comes into view. Without JavaScript, or with reduced motion, it's simply there.
+ * comes into view; with reduced motion they fade in instead. Without JavaScript, or when the footer is
+ * already on screen at load, it's simply there.
  */
 export function FooterWordmark({ text, className }: { text: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const [armed, setArmed] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (el.getBoundingClientRect().top < window.innerHeight) return; // Already on screen: don't hide it.
-    el.dataset.armed = "";
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        el.dataset.shown = "";
-        io.disconnect();
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    // Reads the layout once after mount: only a wordmark still below the screen is hidden for its entrance.
+    if (el && el.getBoundingClientRect().top >= window.innerHeight) setArmed(true);
   }, []);
 
   return (
     <div ref={ref} aria-hidden className={cn("footer-wordmark @container", className)}>
-      <p className="type-display flex overflow-y-clip pb-[0.05em] leading-[0.82] whitespace-nowrap">
+      {/* Remounted once armed, so it starts from the hidden state. */}
+      <m.p
+        key={armed ? "armed" : "still"}
+        className="type-display flex overflow-y-clip pb-[0.05em] leading-[0.82] whitespace-nowrap"
+        variants={staggerChildren(0.055)}
+        initial={armed ? "hidden" : false}
+        whileInView="shown"
+        viewport={{ once: true, amount: 0.35 }}
+      >
         {[...text].map((ch, i) => (
-          <span key={i} className="inline-block" style={{ "--i": i } as CSSProperties}>
-            {ch === " " ? " " : ch}
-          </span>
+          <m.span key={i} className="inline-block" variants={letter}>
+            {ch === " " ? " " : ch}
+          </m.span>
         ))}
-      </p>
+      </m.p>
     </div>
   );
 }

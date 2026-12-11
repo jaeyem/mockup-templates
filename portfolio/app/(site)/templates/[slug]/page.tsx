@@ -6,6 +6,9 @@ import Image from "next/image";
 import { ArrowLeft, Check } from "lucide-react";
 import { PageTransition } from "@/components/motion/page-transition";
 import { LivePreviewLink } from "@/components/site/live-preview-link";
+import { RecentlyViewed, RecordTemplateView } from "@/components/site/recently-viewed";
+import { SaveTemplateButton } from "@/components/site/save-template-button";
+import { ShareButton } from "@/components/site/share-button";
 import { TemplatePreview } from "@/components/site/template-preview";
 import { TemplateTile } from "@/components/site/template-tile";
 import { ButtonLink } from "@/components/ui/button";
@@ -66,6 +69,7 @@ async function TemplateDetail({ params }: { params: PageProps<"/templates/[slug]
 
   return (
     <>
+      <RecordTemplateView id={template.id} />
       <section className="container-page pt-10 pb-[var(--section)] md:pt-14">
         <Link
           href="/templates"
@@ -93,6 +97,10 @@ async function TemplateDetail({ params }: { params: PageProps<"/templates/[slug]
                 Use this template
               </ButtonLink>
               <LivePreviewLink template={template} size="lg" />
+            </div>
+            <div className="mt-4 flex items-center gap-3">
+              <SaveTemplateButton templateId={template.id} name={template.name} className="size-11" />
+              <ShareButton title={`${template.name}, a website template for ${template.businessType.toLowerCase()}`} />
             </div>
           </div>
         </div>
@@ -142,6 +150,18 @@ async function TemplateDetail({ params }: { params: PageProps<"/templates/[slug]
           </div>
         )}
       </section>
+
+      <RecentlyViewed
+        templates={all.map((t) => ({
+          id: t.id,
+          slug: t.slug,
+          name: t.name,
+          businessType: t.businessType,
+          previewImage: t.previewImage,
+        }))}
+        excludeId={template.id}
+        className="container-page pb-[var(--section)]"
+      />
 
       {others.length > 0 && (
         <section aria-labelledby="others-heading" className="container-page pb-[var(--section)]">

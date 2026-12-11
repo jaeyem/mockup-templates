@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AdminPageHeader, EmptyState, Flash, NoDatabase, VisibilityBadge } from "@/components/admin/ui";
 import { ButtonLink } from "@/components/ui/button";
-import { requireAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth/session";
 import { listTeam } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
 

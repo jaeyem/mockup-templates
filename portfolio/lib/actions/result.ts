@@ -2,7 +2,7 @@ import "server-only";
 import { unstable_rethrow } from "next/navigation";
 import type { z } from "zod";
 import { hasDatabase } from "@/lib/db/client";
-import { requireAdminAction, UnauthorizedError } from "@/lib/auth";
+import { requireAdminAction, UnauthorizedError } from "@/lib/auth/session";
 
 export type ActionResult =
   { ok: true; message?: string; url?: string } | { ok: false; message: string; fieldErrors?: Record<string, string> };

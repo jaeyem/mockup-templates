@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { SettingsForm } from "@/components/admin/settings-form";
 import { AdminPageHeader, NoDatabase } from "@/components/admin/ui";
-import { requireAdminPage } from "@/lib/auth";
+import { requireAdminPage } from "@/lib/auth/session";
 import { getStoredSettings } from "@/lib/db/admin-queries";
 import { hasDatabase } from "@/lib/db/client";
 import { defaultSettings } from "@/lib/db/seed-data";

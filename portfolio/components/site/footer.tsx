@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { AvailabilityBadge } from "@/components/site/availability-badge";
 import { BackToTop } from "@/components/site/back-to-top";
 import { CurrentYear } from "@/components/site/current-year";
-import { CopyEmail, FooterWordmark, LiveClock } from "@/components/site/footer-parts";
+import { CopyEmail, FooterWordmark } from "@/components/site/footer-parts";
+import { RegionClock, RegionSwitch } from "@/components/site/region";
 import { ButtonLink } from "@/components/ui/button";
 import type { Socials } from "@/lib/db/schema";
 import { site } from "@/lib/site";
@@ -72,13 +73,11 @@ export function Footer({
   email,
   socials,
   availability,
-  timeZone,
 }: {
   email: string;
   socials: Socials;
   /** The availability badge text, or null when it's switched off in admin. */
   availability: string | null;
-  timeZone: string;
 }) {
   const socialLinks = (Object.keys(socialLabels) as (keyof Socials)[]).filter((k) => socials[k]);
   return (
@@ -145,8 +144,11 @@ export function Footer({
           </span>
           Serving clients in the US &amp; Australia
         </p>
-        <div className="flex items-center justify-between gap-8">
-          <LiveClock timeZone={timeZone} />
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex items-center gap-4">
+            <RegionSwitch />
+            <RegionClock />
+          </div>
           <BackToTop />
         </div>
       </div>

@@ -30,7 +30,6 @@ export default async function SettingsPage() {
             github: s.socials.github ?? "",
             tiktok: s.socials.tiktok ?? "",
           },
-          timeZone: s.timeZone,
         }}
       />
     </>

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Template } from "@/lib/db/schema";
 import { previewTarget } from "@/lib/previews";
-import { formatPrice } from "@/lib/site";
+import { Money } from "@/components/site/region";
 
 /**
  * A template in a browser frame (the top of its full-page screenshot), with name, trade and price.
@@ -38,7 +38,7 @@ export function TemplateTile({ template, headingLevel = 2 }: { template: Templat
         </Heading>
         <p className="nums shrink-0 text-base">
           <span className="text-muted">From </span>
-          {formatPrice(template.startingPrice)}
+          <Money usd={template.startingPrice} />
         </p>
       </div>
       <div className="mt-1 flex items-baseline justify-between gap-4">

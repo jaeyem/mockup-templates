@@ -90,7 +90,6 @@ export const pricingPackages = pgTable("pricing_packages", {
   /** Whole US dollars. */
   priceUsd: integer("price_usd").notNull(),
   /** Whole Australian dollars, shown as "≈ A$…" under the US price. Null hides it. */
-  priceAud: integer("price_aud"),
   /** Shows "From" before the price, for work that's quoted per project. */
   isFromPrice: boolean("is_from_price").notNull().default(false),
   billing: billing("billing").notNull().default("one_time"),
@@ -128,7 +127,6 @@ export const siteSettings = pgTable("site_settings", {
   contactEmail: varchar("contact_email", { length: 254 }).notNull().default(""),
   socials: jsonb("socials").$type<Socials>().notNull().default({}),
   /** IANA time zone for the "Our time" clock in the footer, like Asia/Manila or America/New_York. */
-  timeZone: varchar("time_zone", { length: 64 }).notNull().default("Asia/Manila"),
 });
 
 /** The people behind the studio, shown on /about and in the home page's about section. */

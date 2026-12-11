@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Copy } from "lucide-react";
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 
 /** The email address with a Copy button that confirms with "Copied". */
@@ -50,51 +50,6 @@ export function CopyEmail({ email }: { email: string }) {
             : ""}
       </span>
     </div>
-  );
-}
-
-/** Minute ticks, shared by every clock on the page. Null on the server, so the first render matches. */
-function subscribeMinute(cb: () => void) {
-  let interval: number | undefined;
-  const align = window.setTimeout(
-    () => {
-      cb();
-      interval = window.setInterval(cb, 60_000);
-    },
-    60_000 - (Date.now() % 60_000),
-  );
-  return () => {
-    window.clearTimeout(align);
-    window.clearInterval(interval);
-  };
-}
-
-/** "Our time: 9:41 PM (GMT+8)", in the studio's time zone from admin → Settings. */
-export function LiveClock({ timeZone }: { timeZone: string }) {
-  const now = useSyncExternalStore(
-    subscribeMinute,
-    () => Math.floor(Date.now() / 60_000),
-    () => null,
-  );
-  let time = "";
-  let offset = "";
-  if (now !== null) {
-    try {
-      const date = new Date(now * 60_000);
-      time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone }).format(date);
-      offset =
-        new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "shortOffset" })
-          .formatToParts(date)
-          .find((p) => p.type === "timeZoneName")?.value ?? "";
-    } catch {
-      return null;
-    }
-  }
-  return (
-    <p className="nums">
-      Our time: <time className="text-fg">{time || "–"}</time>
-      {offset && <span> ({offset})</span>}
-    </p>
   );
 }
 

@@ -33,22 +33,19 @@ Placeholder content is labeled as such on the site. Everything here is editable 
   templates, and the home page leaves out the selected-work section. Add a case study when a client project goes live.
   Its **Result** field is shown in orange on the case card: only put a number there if you measured it.
 - [ ] **Prices** (`/admin/pricing`): Starter $300, Business $650, Custom web app from $1,200, Care plan $25/month, all
-      in US dollars. Each package has an optional **Price in A$**, shown as "≈ A$…" next to the US price; it's empty
-      until you fill it in (no exchange rate is assumed). The payment terms line is `paymentTerms` in `lib/site.ts`.
+      in US dollars. Australian visitors see them converted automatically (see **Region: US or Australia**). The
+      payment terms line is `paymentTerms` in `lib/site.ts`.
 - [ ] **FAQ** (`/admin/faqs`): eight seeded answers. Check every promise in them (timelines, revisions, hosting).
 - [ ] **Template descriptions and features** (`/admin/templates`).
 - [ ] **Services** (`/admin/services`): names, descriptions and images.
 - [ ] **Team** (`/admin/team`): the two founders, with photos in `public/team/`. The story on `/about` is in
       `app/(site)/about/page.tsx`; the one-line version on the home page is in `components/home/about-teaser.tsx`.
 - [ ] **Settings** (`/admin/settings`): availability badge, public email, social links (GitHub included; empty links
-      are hidden) and **Our time zone**, which drives the clock in the footer. It's set to `Asia/Manila`; change it if
-      that's wrong.
+      are hidden).
 - [ ] **Privacy and Terms** (`content/legal/privacy.mdx`, `content/legal/terms.mdx`): plain-language drafts, not
       legal advice. Fill in `[business location]` and `[jurisdiction]` in `lib/legal.ts`, have both checked, then set
       `LEGAL_DRAFT=false` to remove the "Draft" note. Retention periods live in `lib/legal.ts` too, and
       `lib/retention.ts` enforces them (see **Privacy housekeeping**).
-- [ ] **Email address**: the site still uses `janmichael@studiovertix.com`. Change `studioEmail` in `lib/site.ts`
-      (and the Resend domain) when the AI Vertix address exists.
 - [ ] **Testimonials** (`/admin/testimonials`): none are seeded. The section, and the avatar row in the hero, stay
       hidden until you add a real one with the client's permission.
 - [ ] **Promises in the copy**: "reply within one working day" (contact page, confirmation email) and "two weeks,
@@ -113,11 +110,11 @@ and put it in `.env.local`.
 | `projects`         | Case studies: summary, Markdown content, category, platform, tech stack, result, images      |
 | `templates`        | Showcase templates: business type, description, features, price, screenshot, preview address |
 | `services`         | Name, description, image, order                                                              |
-| `pricing_packages` | USD price and optional A$ price, "from" flag, one-time or monthly, features, highlight       |
+| `pricing_packages` | USD price, "from" flag, one-time or monthly, features, highlight                             |
 | `team_members`     | Name, role, photo, short bio, order, shown or hidden (the founder cards on `/about`)         |
 | `testimonials`     | Real client quotes only, with optional photo and project link                                |
 | `faqs`             | Question, answer, order                                                                      |
-| `site_settings`    | One row: availability badge on/off and text, public email, social links, time zone           |
+| `site_settings`    | One row: availability badge on/off and text, public email, social links                      |
 | `inquiries`        | Contact form messages, with optional package and template, status, notes, read flag          |
 
 ### Migrations
@@ -138,7 +135,8 @@ anything you've edited or deleted in existing tables is never touched. Migration
 `platform`, `result_stat` and service `image` columns for the four placeholder projects and the original services,
 only where those are still empty. Migration `0004` adds `team_members` (seeded with the two founders), the A$ price
 and the time zone, makes an empty preview address mean "the built-in demo", and clears browser-bar labels that still
-said `studiovertix.com`. Migration `0005` drops the old peso price column.
+said `studiovertix.com`. Migration `0005` drops the old peso price column, and `0006` drops the hand-entered A$
+price and the time zone setting, which the region switch replaced.
 
 After a schema change: edit `lib/db/schema.ts`, run `npm run db:generate`, and commit the new file in
 `lib/db/migrations/`. The next deploy applies it.
@@ -225,6 +223,23 @@ address as reply-to. The confirmation sent to the client has the studio inbox as
 Until studiovertix.com is verified in Resend, Resend only delivers to the address on your Resend account, so neither
 the notifications nor the confirmations reach anyone else. Inquiries are saved before any email is sent, so an email
 failure never loses a message.
+
+## Region: US or Australia
+
+Visitors choose **US** or **AU** with the switch in the footer (and above the prices). The first guess comes from the
+device's time zone: an Australian zone picks AU, anything else US. The choice is kept in the browser's localStorage.
+
+- **Prices** are entered in US dollars. With AU chosen, every price on the site (carousel, template tiles and pages,
+  pricing) shows in Australian dollars, rounded to the nearest A$5, with "Converted from US$… at today's rate" under
+  the pricing amounts. The rate is the European Central Bank's, fetched by the server from
+  [Frankfurter](https://frankfurter.dev) (free, no key) and cached for a day (`lib/exchange-rate.ts`). If it can't be
+  reached, prices simply stay in US dollars.
+- **The footer clock** shows the time in the visitor's own zone when it's in the chosen region (say, Perth), or in
+  New York / Sydney otherwise.
+
+Pages are rendered for the US and switch on the visitor's device, so caching is unaffected. The share images, the
+sitemap's structured data and the contact form's budget ranges stay in US dollars. The logic is in `lib/region.ts`
+and `components/site/region.tsx`; `tests/region.spec.ts` covers it.
 
 ## Privacy housekeeping
 
@@ -314,7 +329,7 @@ tests/                 Playwright
   file's `meta` export.
 - **Footer** (`components/site/footer.tsx`): a call to action, three link columns and a contact column (email with a
   Copy button, socials, availability), the oversized wordmark that rises once when it first scrolls into view, and a
-  bottom bar with the studio's local time (from the time zone setting) and a smooth back-to-top.
+  bottom bar with the US / AU switch, a clock for the chosen region and a smooth back-to-top.
 - **SEO.** Per-page metadata and canonicals, generated share images (home, case studies, templates), a sitemap built
   from the database, and JSON-LD: `ProfessionalService` with an `Offer` per package, and `FAQPage` where the FAQ is
   shown.

@@ -6,7 +6,7 @@ A complete redesign. The fleet-livery look (blue van panel, slanted lettering, l
 
 - **Subject:** AI Vertix (renamed from StudioVertix), a two-person web studio that gets businesses in the US and
   Australia online: trades, cafés, salons, clinics, shops and local brands. Clients start from a ready-made template
-  or get something built for them. Prices are in US dollars, with an optional "≈ A$" beside them.
+  or get something built for them. Prices are set in US dollars; visitors who pick Australia see them in A$.
 - **Audience:** owner-operators. Not technical, usually on a phone, deciding on trust, clarity and price.
 - **Job:** in five seconds, say what we do, who it's for and that it's affordable. Then get one short message.
 
@@ -139,7 +139,7 @@ Desktop (1280)
 │ footer: "Have a project in mind?" [Start a project]                                                       │
 │         Studio │ Services │ Legal │ Contact: email [Copy], socials, availability                           │
 │         AI VERTIX  (oversized, dim, rises once)                                                           │
-└         © year · Serving clients in the US & Australia          Our time: 2:48 AM (GMT+8)   Back to top ↑  ┘
+└         © year · Serving clients in the US & Australia         [US|AU]  Sydney time: 2:48 AM   Back to top ↑  ┘
 
 Mobile (360)
 ┌ [◢ AI Vertix]        [Menu] ┐   full-screen menu: big links, badge, Start a project

@@ -1,13 +1,14 @@
 import { Check } from "lucide-react";
 import { ButtonLink, TextLink } from "@/components/ui/button";
 import type { PricingPackage } from "@/lib/db/schema";
-import { formatAud, formatPrice, site } from "@/lib/site";
+import { ConvertedNote, Money, RegionSwitch } from "@/components/site/region";
+import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 function Price({ p, size = "lg" }: { p: PricingPackage; size?: "lg" | "md" }) {
   return (
     <div>
-      <p className="flex items-baseline gap-2">
+      <p className="flex flex-wrap items-baseline gap-x-2">
         {p.isFromPrice && <span className="text-muted">From</span>}
         <span
           className={cn(
@@ -15,17 +16,11 @@ function Price({ p, size = "lg" }: { p: PricingPackage; size?: "lg" | "md" }) {
             size === "lg" ? "text-[clamp(2.75rem,2.2rem+2vw,3.75rem)] leading-none" : "text-3xl",
           )}
         >
-          {formatPrice(p.priceUsd)}
+          <Money usd={p.priceUsd} />
         </span>
-        <span className="text-muted">{p.billing === "monthly" ? "a month" : "one time"}</span>
+        <span className="whitespace-nowrap text-muted">{p.billing === "monthly" ? "a month" : "one time"}</span>
       </p>
-      {p.priceAud != null && (
-        <p className="nums mt-2 text-sm text-muted">
-          ≈ {formatAud(p.priceAud)}
-          {p.billing === "monthly" ? " a month" : ""}
-          <span className="sr-only"> (approximate price in Australian dollars)</span>
-        </p>
-      )}
+      <ConvertedNote usd={p.priceUsd} className="nums mt-2 text-sm text-muted" />
     </div>
   );
 }
@@ -53,17 +48,20 @@ export function Pricing({ packages, headingLevel = 2 }: { packages: PricingPacka
 
   return (
     <section aria-labelledby="pricing-heading" className="container-page section">
-      <div className="mb-10 md:mb-14">
-        <Heading
-          id="pricing-heading"
-          className={cn("type-heading", headingLevel === 1 ? "text-[clamp(3rem,2rem+5vw,6rem)]" : "text-4xl")}
-        >
-          Simple prices, no surprises
-        </Heading>
-        <p className="measure mt-4 text-muted">
-          Every price is the full price for what&apos;s listed. If you need something extra, we tell you the cost before
-          we start.
-        </p>
+      <div className="mb-10 flex flex-wrap items-end justify-between gap-6 md:mb-14">
+        <div>
+          <Heading
+            id="pricing-heading"
+            className={cn("type-heading", headingLevel === 1 ? "text-[clamp(3rem,2rem+5vw,6rem)]" : "text-4xl")}
+          >
+            Simple prices, no surprises
+          </Heading>
+          <p className="measure mt-4 text-muted">
+            Every price is the full price for what&apos;s listed. If you need something extra, we tell you the cost
+            before we start.
+          </p>
+        </div>
+        <RegionSwitch />
       </div>
 
       <ul className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

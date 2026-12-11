@@ -19,7 +19,7 @@ import {
 import { ButtonLink } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { LivePreviewLink } from "@/components/site/live-preview-link";
-import { formatPrice } from "@/lib/site";
+import { Money } from "@/components/site/region";
 import { cn } from "@/lib/utils";
 import { ModeToggle, Odometer, TemplateFrame, type CarouselTemplate, type PreviewMode } from "./template-frame";
 
@@ -60,7 +60,7 @@ function Price({ t }: { t: CarouselTemplate }) {
   return (
     <p className="text-lg">
       <span className="text-muted">From </span>
-      <span className="nums font-medium">{formatPrice(t.startingPrice)}</span>
+      <Money usd={t.startingPrice} className="nums font-medium" />
     </p>
   );
 }

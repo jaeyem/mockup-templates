@@ -327,7 +327,6 @@ export const defaultSettings: SiteSettings = {
   availabilityText: "Available for projects",
   contactEmail: "",
   socials: {},
-  timeZone: "Asia/Manila",
 };
 
 /** The founders. Photos are 4:5 portraits in public/team/, replaceable from admin → Team. */

@@ -123,7 +123,6 @@ export const pricingSchema = z.object({
   name: z.string().trim().min(1, "Enter a name.").max(80),
   summary: z.string().trim().max(200),
   priceUsd: z.number().int().min(0).max(10_000_000),
-  priceAud: z.number().int().min(0).max(10_000_000).nullable(),
   isFromPrice: z.boolean(),
   billing: z.enum(["one_time", "monthly"]),
   features: shortList,
@@ -176,19 +175,6 @@ export const settingsSchema = z.object({
     github: socialUrl,
     tiktok: socialUrl,
   }),
-  timeZone: z
-    .string()
-    .trim()
-    .min(1, "Enter a time zone, like Asia/Manila.")
-    .max(64)
-    .refine((v) => {
-      try {
-        new Intl.DateTimeFormat("en", { timeZone: v });
-        return true;
-      } catch {
-        return false;
-      }
-    }, "Use a time zone name like Asia/Manila, America/New_York or Australia/Sydney."),
 });
 export type SettingsInput = z.infer<typeof settingsSchema>;
 

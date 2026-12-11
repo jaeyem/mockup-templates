@@ -12,10 +12,6 @@ import { adminInput, FieldShell, fieldAria } from "./ui";
 
 const formSchema = pricingSchema.extend({
   features: z.string().max(4000),
-  priceAud: z
-    .string()
-    .trim()
-    .refine((v) => v === "" || /^\d+$/.test(v), "Enter a whole number, or leave it empty."),
 });
 type FormValues = z.input<typeof formSchema>;
 
@@ -33,7 +29,6 @@ export function PricingForm({ pkg }: { pkg?: PricingPackage }) {
       name: pkg?.name ?? "",
       summary: pkg?.summary ?? "",
       priceUsd: pkg?.priceUsd ?? 0,
-      priceAud: pkg?.priceAud?.toString() ?? "",
       isFromPrice: pkg?.isFromPrice ?? false,
       billing: pkg?.billing ?? "one_time",
       features: pkg?.features.join("\n") ?? "",
@@ -50,7 +45,6 @@ export function PricingForm({ pkg }: { pkg?: PricingPackage }) {
       const result = await savePackage(pkg?.id ?? null, {
         ...v,
         features: toLines(v.features),
-        priceAud: v.priceAud === "" ? null : Number(v.priceAud),
       });
       if (result.ok) return;
       setServerError(result.message);
@@ -90,19 +84,6 @@ export function PricingForm({ pkg }: { pkg?: PricingPackage }) {
             {...fieldAria("priceUsd", { hasHint: true, error: err("priceUsd") })}
             type="number"
             min={0}
-            inputMode="numeric"
-            className={adminInput}
-          />
-        </FieldShell>
-        <FieldShell
-          id="priceAud"
-          label="Price in A$ (optional)"
-          hint="Whole Australian dollars. Shown as “≈ A$…” under the US price. Leave empty to hide it."
-          error={err("priceAud")}
-        >
-          <input
-            {...register("priceAud")}
-            {...fieldAria("priceAud", { hasHint: true, error: err("priceAud") })}
             inputMode="numeric"
             className={adminInput}
           />

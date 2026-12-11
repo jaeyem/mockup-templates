@@ -11,7 +11,7 @@ import { TemplateTile } from "@/components/site/template-tile";
 import { ButtonLink } from "@/components/ui/button";
 import { getPublishedTemplate, getPublishedTemplates } from "@/lib/db/queries";
 import { previewTarget } from "@/lib/previews";
-import { formatPrice } from "@/lib/site";
+import { ConvertedNote, Money } from "@/components/site/region";
 
 const EMPTY_SLUG = "__none__";
 
@@ -84,9 +84,10 @@ async function TemplateDetail({ params }: { params: PageProps<"/templates/[slug]
           <div className="lg:col-span-5 lg:justify-self-end">
             <p className="text-lg">
               <span className="text-muted">From </span>
-              <span className="nums text-3xl font-medium">{formatPrice(template.startingPrice)}</span>
+              <Money usd={template.startingPrice} className="nums text-3xl font-medium" />
             </p>
-            <p className="mt-1 text-base text-muted">Filled in with your details and put live in about two weeks.</p>
+            <ConvertedNote usd={template.startingPrice} className="nums mt-1 text-sm text-muted" />
+            <p className="mt-3 text-base text-muted">Filled in with your details and put live in about two weeks.</p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               <ButtonLink href={`/contact?template=${template.slug}`} size="lg">
                 Use this template

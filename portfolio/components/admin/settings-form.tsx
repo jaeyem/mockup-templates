@@ -87,20 +87,6 @@ export function SettingsForm({ initial }: { initial: FormValues }) {
             className={adminInput}
           />
         </FieldShell>
-        <FieldShell
-          id="timeZone"
-          label="Our time zone"
-          hint="For the “Our time” clock in the footer. A name like Asia/Manila, America/New_York or Australia/Sydney."
-          error={errors.timeZone?.message}
-        >
-          <input
-            {...register("timeZone")}
-            {...fieldAria("timeZone", { hasHint: true, error: errors.timeZone?.message })}
-            autoComplete="off"
-            spellCheck={false}
-            className={adminInput}
-          />
-        </FieldShell>
       </fieldset>
 
       <fieldset className="space-y-5 border-t border-line pt-8">

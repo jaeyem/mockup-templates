@@ -43,6 +43,13 @@
       "when": 1796926227311,
       "tag": "0005_drop_peso_price",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796950000944,
+      "tag": "0006_drop_aud_and_time_zone",
+      "breakpoints": true
     }
   ]
 }

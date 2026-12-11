@@ -100,7 +100,6 @@ const demoPricing: PricingPackage[] = seedPricing.map((p, i) => ({
   name: p.name,
   summary: p.summary ?? "",
   priceUsd: p.priceUsd,
-  priceAud: p.priceAud ?? null,
   isFromPrice: p.isFromPrice ?? false,
   billing: p.billing ?? "one_time",
   features: p.features ?? [],

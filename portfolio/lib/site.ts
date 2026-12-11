@@ -21,7 +21,7 @@ export const site = {
   inquiryEmail: process.env.INQUIRY_EMAIL || studioEmail,
   /** Payment terms shown under the pricing. */
   paymentTerms:
-    "Half to start, half before launch. Prices are in US dollars and fixed in writing before any work begins.",
+    "Half to start, half before launch. Prices are set in US dollars (Australian amounts are converted at the day’s rate) and fixed in writing before any work begins.",
 } as const;
 
 /** What we build with, shown under the statement on the home page. */

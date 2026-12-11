@@ -68,7 +68,7 @@ export function TeamForm({ member }: { member?: TeamMember }) {
       />
       <p className="-mt-3 text-sm text-muted">
         A portrait, cropped 4:5 (for example 800 × 1000), from mid-chest up with the face in the top third. Its alt text
-        is “Name, Role at AI Vertix”.
+        is “Name, Role at StudioVertix”.
       </p>
       <FieldShell
         id="shortBio"

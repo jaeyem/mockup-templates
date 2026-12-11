@@ -12,7 +12,7 @@ export const regions: Record<Region, { label: string; name: string; fallbackZone
   au: { label: "AU", name: "Australia", fallbackZone: "Australia/Sydney" },
 };
 
-const storageKey = "aivertix-region";
+const storageKey = "studiovertix-region";
 const usZone =
   /^(America\/(New_York|Detroit|Kentucky\/.+|Indiana\/.+|Chicago|Menominee|North_Dakota\/.+|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak)|Pacific\/Honolulu)$/;
 

@@ -17,7 +17,7 @@ export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn("flex items-center gap-2.5", className)} aria-label={`${site.name}, home`}>
       <VertexMark className="h-[1.2em]" />
-      <span className="type-heading text-[1.35em] leading-none [word-spacing:0.1em]">{site.name}</span>
+      <span className="type-heading text-[1.35em] leading-none">{site.name}</span>
     </Link>
   );
 }

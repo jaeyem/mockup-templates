@@ -1,5 +1,5 @@
 /**
- * The AI Vertix mark: an inverted triangle cut into a V and an S. One path, drawn on a
+ * The StudioVertix mark: an inverted triangle cut into a V and an S. One path, drawn on a
  * 100 × 82.3 box. Every stroke has the same width and runs at one of the triangle's two angles.
  * app/icon.svg repeats this path (static file), so change both together.
  */

@@ -124,9 +124,7 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
                 aria-label={`${site.name}, home`}
               >
                 <VertexMark className="h-5" />
-                <span className="type-heading hidden text-lg leading-none [word-spacing:0.1em] md:inline">
-                  {site.name}
-                </span>
+                <span className="type-heading hidden text-lg leading-none md:inline">{site.name}</span>
               </Link>
               <span aria-hidden className="mx-1 hidden h-6 w-px bg-line sm:block" />
               <p className="min-w-0 flex-1 truncate text-base">

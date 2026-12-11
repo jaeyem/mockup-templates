@@ -7,7 +7,7 @@ import { getPublishedProjects, getSettings } from "@/lib/db/queries";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Client projects by AI Vertix: the problem each business had, what we built and what changed.",
+  description: "Client projects by StudioVertix: the problem each business had, what we built and what changed.",
   alternates: { canonical: "/work" },
 };
 

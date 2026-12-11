@@ -1,10 +1,10 @@
-# Design plan: AI Vertix, after hours
+# Design plan: StudioVertix, after hours
 
 A complete redesign. The fleet-livery look (blue van panel, slanted lettering, light page) is retired.
 
 ## Subject, audience, job
 
-- **Subject:** AI Vertix (renamed from StudioVertix), a two-person web studio that gets businesses in the US and
+- **Subject:** StudioVertix, a two-person web studio that gets businesses in the US and
   Australia online: trades, cafés, salons, clinics, shops and local brands. Clients start from a ready-made template
   or get something built for them. Prices are set in US dollars; visitors who pick Australia see them in A$.
 - **Audience:** owner-operators. Not technical, usually on a phone, deciding on trust, clarity and price.
@@ -112,9 +112,9 @@ Two deliberate exceptions:
 
 ```
 Desktop (1280)
-┌ [◢ AI Vertix]  Work Templates Services Pricing About Contact  (● Available for projects) [Start a project] ┐
+┌ [◢ StudioVertix]  Work Templates Services Pricing About Contact  (● Available for projects) [Start a project] ┐
 │                                                                                                            │
-│ AI VERTIX  (display, width 75, runs the full width)                                                        │
+│ STUDIOVERTIX  (display, width 75, runs the full width)                                                     │
 │ Websites and web apps                                         ─────────────────────────────                │
 │ for growing businesses.                                       Fast to load, even on slow signal            │
 │ [View our work] [Get in touch]                                Made for phones first                        │
@@ -138,12 +138,12 @@ Desktop (1280)
 │                   └───────────────────────────────┘                                                        │
 │ footer: "Have a project in mind?" [Start a project]                                                       │
 │         Studio │ Services │ Legal │ Contact: email [Copy], socials, availability                           │
-│         AI VERTIX  (oversized, dim, rises once)                                                           │
+│         STUDIOVERTIX  (oversized, dim, rises once)                                                        │
 └         © year · Serving clients in the US & Australia         [US|AU]  Sydney time: 2:48 AM   Back to top ↑  ┘
 
 Mobile (360)
-┌ [◢ AI Vertix]        [Menu] ┐   full-screen menu: big links, badge, Start a project
-│ AI                             │
+┌ [◢ StudioVertix]        [Menu] ┐   full-screen menu: big links, badge, Start a project
+│ STUDIO                         │
 │ VERTIX  (two lines)            │
 │ role line, CTAs stacked        │
 │ value points as a list         │

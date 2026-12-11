@@ -1,6 +1,6 @@
-# AI Vertix: studio site and template showcase
+# StudioVertix: studio site and template showcase
 
-The site for AI Vertix (formerly StudioVertix), a small web studio that builds websites and web apps for businesses in
+The site for StudioVertix, a small web studio that builds websites and web apps for businesses in
 the US and Australia. It shows selected work and the ready-made templates with a live preview of each, states prices
 (in US dollars) and the process up front, and turns a visit into a short message. Content is managed from `/admin`.
 
@@ -215,7 +215,7 @@ Any other account is refused. Access is checked by `proxy.ts`, inside every admi
 
 1. Create an API key at [resend.com](https://resend.com) and put it in `RESEND_API_KEY`.
 2. Under **Domains**, add your domain and its DNS records.
-3. Set `RESEND_FROM_EMAIL`, for example `AI Vertix <hello@studiovertix.com>`.
+3. Set `RESEND_FROM_EMAIL`, for example `StudioVertix <hello@studiovertix.com>`.
 
 New inquiries are emailed to **janmichael@studiovertix.com** (set `INQUIRY_EMAIL` to change it), with the sender's
 address as reply-to. The confirmation sent to the client has the studio inbox as its reply-to.

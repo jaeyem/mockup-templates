@@ -6,10 +6,10 @@ const studioEmail = "janmichael@studiovertix.com";
 
 /** Site-wide constants. Things the owner changes often (availability, email, socials) live in admin → Settings. */
 export const site = {
-  name: "AI Vertix",
+  name: "StudioVertix",
   role: "Websites and web apps for growing businesses",
   description:
-    "AI Vertix builds websites and web apps for small businesses in the US and Australia. Fast, made for phones and built to bring customers. Simple prices from US$300.",
+    "StudioVertix builds websites and web apps for small businesses in the US and Australia. Fast, made for phones and built to bring customers. Simple prices from US$300.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   /** The address without https://, like "www.example.com". Shown in the carousel's browser bar. */
   get host(): string {

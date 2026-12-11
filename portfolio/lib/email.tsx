@@ -41,18 +41,18 @@ export async function sendInquiryNotification(inquiry: Inquiry, context: Inquiry
   });
 }
 
-/** Sends the client a short confirmation so they know the message arrived. */
+/** Sends the client a short confirmation so they know the request arrived. */
 export async function sendInquiryAutoReply(inquiry: Inquiry): Promise<boolean> {
   return sendMail({
     to: inquiry.email,
     replyTo: site.inquiryEmail,
-    subject: "Thanks, we've got your message",
+    subject: "Thanks, we've got your request",
     react: (
       <InquiryAutoReplyEmail
         name={inquiry.name}
         businessName={inquiry.businessName}
         siteUrl={site.url}
-        signupUrl={`${site.url}/signup`}
+        dashboardUrl={`${site.url}/dashboard`}
       />
     ),
   });

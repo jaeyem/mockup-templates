@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { m, useReducedMotion } from "motion/react";
+import { AccountLink } from "@/components/site/account-link";
 import { AvailabilityBadge } from "@/components/site/availability-badge";
 import { Logo } from "@/components/site/logo";
 import { MobileMenu } from "@/components/site/mobile-menu";
@@ -90,6 +91,7 @@ function HeaderView({ availability, email, pathname }: HeaderProps & { pathname:
 
         <div className="hidden items-center gap-4 lg:flex">
           {availability && <AvailabilityBadge text={availability} className="hidden xl:inline-flex" />}
+          <AccountLink className="rounded-full px-1 py-2 text-base whitespace-nowrap text-muted hover:text-fg" />
           <ButtonLink href="/contact">Start a project</ButtonLink>
         </div>
 

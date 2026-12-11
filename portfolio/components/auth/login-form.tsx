@@ -106,7 +106,11 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
 
   return (
     <div>
-      <AuthHeading title="Sign in">Track your project, files, messages and invoices.</AuthHeading>
+      <AuthHeading title="Sign in">
+        {next.startsWith("/dashboard/start")
+          ? "Then tell us about your project."
+          : "Track your project, files, messages and invoices."}
+      </AuthHeading>
 
       <div className="space-y-4">
         {justReset && !error && (

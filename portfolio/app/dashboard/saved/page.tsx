@@ -51,7 +51,7 @@ async function Saved() {
                   </div>
                   <SaveTemplateButton templateId={t.id} name={t.name} />
                 </div>
-                <ButtonLink href={`/contact?template=${t.slug}`} className="mt-4 w-full">
+                <ButtonLink href={`/dashboard/start?template=${t.slug}`} className="mt-4 w-full">
                   Use this template
                 </ButtonLink>
               </div>

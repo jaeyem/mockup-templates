@@ -5,8 +5,9 @@ import { AnimatePresence, m, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { Dialog } from "radix-ui";
 import { useState } from "react";
+import { AccountLink } from "@/components/site/account-link";
 import { AvailabilityBadge } from "@/components/site/availability-badge";
-import { ButtonLink } from "@/components/ui/button";
+import { ButtonLink, buttonClasses } from "@/components/ui/button";
 import { duration, easeOut } from "@/lib/motion";
 import { isActive, navItems } from "@/lib/nav";
 import { cn } from "@/lib/utils";
@@ -92,6 +93,7 @@ export function MobileMenu({
                   <ButtonLink href="/contact" size="lg" className="w-full">
                     Start a project
                   </ButtonLink>
+                  <AccountLink className={cn(buttonClasses({ variant: "secondary", size: "lg" }), "w-full")} />
                   {email && (
                     <a href={`mailto:${email}`} className="text-center text-muted underline-offset-4 hover:underline">
                       {email}

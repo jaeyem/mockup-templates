@@ -204,7 +204,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/dashboard"
               title="No project yet"
               action={
                 <div className="flex flex-wrap justify-center gap-3">
-                  <ButtonLink href="/contact">Start a project</ButtonLink>
+                  <ButtonLink href="/dashboard/start">Start a project</ButtonLink>
                   <ButtonLink href="/templates" variant="secondary">
                     Browse templates
                   </ButtonLink>
@@ -218,7 +218,7 @@ async function Overview({ searchParams }: { searchParams: PageProps<"/dashboard"
           <Panel title="Your requests">
             {inquiries.length === 0 ? (
               <p className="text-base text-muted">
-                Requests you send through the contact form with this email show up here, with where they stand.
+                Project requests you send from Start a project show up here, with where they stand.
               </p>
             ) : (
               <ul className="-my-2 divide-y divide-line">

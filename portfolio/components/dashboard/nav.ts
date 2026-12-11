@@ -7,6 +7,7 @@ import {
   LifeBuoy,
   MessageSquare,
   Settings,
+  SquarePlus,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,6 +23,7 @@ export const dashNav: DashNavItem[] = [
   { href: "/dashboard/invoices", label: "Invoices", icon: CreditCard, badge: "unpaidInvoices" },
   { href: "/dashboard/care-plan", label: "Care plan", icon: LifeBuoy },
   { href: "/dashboard/saved", label: "Saved templates", icon: Heart },
+  { href: "/dashboard/start", label: "Start a project", icon: SquarePlus },
   { href: "/dashboard/settings", label: "Settings", icon: Settings },
 ];
 

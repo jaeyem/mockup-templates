@@ -27,8 +27,8 @@ async function Messages() {
     <div>
       <PageHeader title="Messages" description="One conversation per project, with everyone on our team." />
       {projects.length === 0 ? (
-        <Empty title="No conversations yet" action={<ButtonLink href="/contact">Get in touch</ButtonLink>}>
-          Each project gets its own conversation with our team. Until then, the contact form or email reaches us.
+        <Empty title="No conversations yet" action={<ButtonLink href="/dashboard/start">Start a project</ButtonLink>}>
+          Each project gets its own conversation with our team. Until then, a project request or an email reaches us.
         </Empty>
       ) : (
         <ul className="divide-y divide-line rounded-card border border-line bg-surface">

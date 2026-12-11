@@ -25,7 +25,7 @@ async function Projects() {
     <div>
       <PageHeader title="Projects" description="Every site we're building or have built with you." />
       {projects.length === 0 ? (
-        <Empty title="No projects yet" action={<ButtonLink href="/contact">Start a project</ButtonLink>}>
+        <Empty title="No projects yet" action={<ButtonLink href="/dashboard/start">Start a project</ButtonLink>}>
           Once we agree on a quote, your project appears here with its timeline, a preview link and everything we share.
         </Empty>
       ) : (

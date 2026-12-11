@@ -75,7 +75,7 @@ Before starting, this copies the template files and brings the database up to da
 http://localhost:3000.
 
 **Without any `DATABASE_URL`** the public pages still render with the placeholder content, so the design can be
-previewed. The contact form and admin say that no database is connected.
+previewed. Sign-up, the project form and admin need one.
 
 ### Scripts
 
@@ -114,24 +114,24 @@ and put it in `.env.local`.
 
 ### Tables
 
-| Table              | Holds                                                                                        |
-| ------------------ | -------------------------------------------------------------------------------------------- |
-| `projects`         | Case studies: summary, Markdown content, category, platform, tech stack, result, images      |
-| `templates`        | Showcase templates: business type, description, features, price, screenshot, preview address |
-| `services`         | Name, description, image, order                                                              |
-| `pricing_packages` | USD price, "from" flag, one-time or monthly, features, highlight                             |
-| `team_members`     | Name, role, photo, short bio, order, shown or hidden (the founder cards on `/about`)         |
-| `testimonials`     | Real client quotes only, with optional photo and project link                                |
-| `faqs`             | Question, answer, order                                                                      |
-| `site_settings`    | One row: availability badge on/off and text, public email, social links                      |
-| `inquiries`        | Contact form messages, with optional package and template, status, notes, read flag, account |
-| `user`, `session`, `account`, `verification`, `two_factor`, `rate_limit` | Better Auth's tables (`lib/db/auth-schema.ts`, generated) |
-| `client_projects`, `project_milestones` | A client's project: stage, progress, staging link, dates, revision rounds   |
-| `project_files`    | Client uploads, deliverables we share, and message attachments                               |
-| `messages`, `revision_requests` | Project threads, and change and support requests                                    |
-| `invoices`, `care_plans` | Invoices in USD (kept when an account is deleted), and care plan status                   |
-| `notifications`, `notification_preferences`, `saved_templates` | The bell, email choices, hearted templates      |
-| `activity_log`     | Sign-ins, failed attempts and security changes (deleted after 12 months)                     |
+| Table                                                                    | Holds                                                                                        |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| `projects`                                                               | Case studies: summary, Markdown content, category, platform, tech stack, result, images      |
+| `templates`                                                              | Showcase templates: business type, description, features, price, screenshot, preview address |
+| `services`                                                               | Name, description, image, order                                                              |
+| `pricing_packages`                                                       | USD price, "from" flag, one-time or monthly, features, highlight                             |
+| `team_members`                                                           | Name, role, photo, short bio, order, shown or hidden (the founder cards on `/about`)         |
+| `testimonials`                                                           | Real client quotes only, with optional photo and project link                                |
+| `faqs`                                                                   | Question, answer, order                                                                      |
+| `site_settings`                                                          | One row: availability badge on/off and text, public email, social links                      |
+| `inquiries`                                                              | Project requests, with optional package and template, status, notes, read flag, account      |
+| `user`, `session`, `account`, `verification`, `two_factor`, `rate_limit` | Better Auth's tables (`lib/db/auth-schema.ts`, generated)                                    |
+| `client_projects`, `project_milestones`                                  | A client's project: stage, progress, staging link, dates, revision rounds                    |
+| `project_files`                                                          | Client uploads, deliverables we share, and message attachments                               |
+| `messages`, `revision_requests`                                          | Project threads, and change and support requests                                             |
+| `invoices`, `care_plans`                                                 | Invoices in USD (kept when an account is deleted), and care plan status                      |
+| `notifications`, `notification_preferences`, `saved_templates`           | The bell, email choices, hearted templates                                                   |
+| `activity_log`                                                           | Sign-ins, failed attempts and security changes (deleted after 12 months)                     |
 
 ### Migrations
 
@@ -232,6 +232,11 @@ two roles: **client** (everyone who signs up or is invited) and **admin** (the t
   authentication (authenticator app plus backup codes) is optional for clients and **required for admins**.
 - **Pages**: `/signup`, `/login`, `/forgot-password`, `/reset-password`, `/two-factor`, `/verify-email` and
   `/invite/[token]` (the "Set your password" page a client gets when we start their project).
+- **Start a project** needs an account. Every "Start a project" and "Use this template" button leads to `/contact`,
+  which, signed out, is a sign-up form; confirming the email opens the project form at `/dashboard/start`, with a
+  picked template or package (`?template=`, `?package=`) still filled in. Signed in, `proxy.ts` sends `/contact`
+  straight there. A request is tied to the account and its email, and shows under Your requests on the overview.
+  The header shows **Sign in** (or **Your dashboard** / **Admin** once signed in), and the footer has a Clients column.
 - **Protection**: `proxy.ts` sends signed-out visitors to `/login`; every dashboard and admin page, route and
   action checks the role and that the record belongs to the signed-in account (another client's project is a 404).
   Sign-in, sign-up and email requests are rate-limited, and five wrong passwords pause sign-in for that email for 15
@@ -340,7 +345,7 @@ mdx-components.tsx     heading anchors, links and "The short version" box for th
 components/
   home/                one file per home page section (hero, marquee, template carousel, pricing, process…)
   work/                case cards, project cover (shared-element transition), reveal image
-  site/                header, mobile menu, footer, contact form, template and project tiles, live-preview link,
+  site/                header, mobile menu, footer, project form, template and project tiles, live-preview link,
                        team cards, legal page layout
   preview/             the preview page's frame and bar
   admin/               admin forms and UI

@@ -35,10 +35,11 @@ export function AuthCard({ children }: { children: ReactNode }) {
 }
 
 /** The heading and one line under it, at the top of each auth page. */
-export function AuthHeading({ title, children }: { title: string; children?: ReactNode }) {
+export function AuthHeading({ title, level = 1, children }: { title: string; level?: 1 | 2; children?: ReactNode }) {
+  const Heading = level === 1 ? "h1" : "h2";
   return (
     <div className="mb-8">
-      <h1 className="type-heading text-[clamp(2.25rem,1.6rem+2vw,3rem)]">{title}</h1>
+      <Heading className="type-heading text-[clamp(2.25rem,1.6rem+2vw,3rem)]">{title}</Heading>
       {children && <p className="mt-3 text-base text-muted">{children}</p>}
     </div>
   );

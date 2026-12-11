@@ -85,7 +85,7 @@ export default async function AdminOverview() {
         {recent.length === 0 ? (
           <EmptyState
             title="No inquiries yet"
-            text="When someone sends the contact form, it shows up here and in your email."
+            text="When a client sends a project request from their dashboard, it shows up here and in your email."
           />
         ) : (
           <ul className="divide-y divide-line border-y border-line">

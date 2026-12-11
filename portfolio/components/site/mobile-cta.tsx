@@ -11,7 +11,7 @@ const SHOW_AFTER_PX = 640;
 
 /**
  * Phones and tablets: "Start a project" pinned within thumb reach once the visitor has
- * scrolled past the hero. Hidden on the contact page, where the form already is, and while a
+ * scrolled past the hero. Hidden on the contact page (Start a project), which is where it leads, and while a
  * section marked `data-hides-mobile-cta` fills the middle of the screen (the template carousel,
  * whose slides carry their own "Use this template" button).
  */

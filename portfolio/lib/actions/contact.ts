@@ -21,8 +21,13 @@ async function fallbackContact(): Promise<string> {
   return contactEmail ? ` You can also email us at ${contactEmail}.` : "";
 }
 
+/** A project request, sent from the dashboard. It belongs to the signed-in client and replies go to their account email. */
 export async function submitInquiry(input: InquiryInput): Promise<ContactResult> {
-  const parsed = inquirySchema.safeParse(input);
+  const me = await getCurrentUser().catch(() => null);
+  if (!me || me.role !== "client") {
+    return { ok: false, message: "Sign in to your client account to send a project request." };
+  }
+  const parsed = inquirySchema.safeParse({ ...input, email: me.email });
   if (!parsed.success) {
     const fieldErrors: Partial<Record<keyof InquiryInput, string>> = {};
     for (const issue of parsed.error.issues) {
@@ -39,15 +44,15 @@ export async function submitInquiry(input: InquiryInput): Promise<ContactResult>
   if (!hasDatabase()) {
     return {
       ok: false,
-      message: `The contact form isn't connected to a database yet, so your message wasn't saved.${await fallbackContact()}`,
+      message: `Project requests aren't connected to a database yet, so yours wasn't saved.${await fallbackContact()}`,
     };
   }
 
   const ipHash = await getIpHash();
-  if (await isRateLimited(ipHash)) {
+  if (await isRateLimited({ userId: me.id, ipHash })) {
     return {
       ok: false,
-      message: `You've sent several messages in the last few minutes. Wait 15 minutes and try again.${await fallbackContact()}`,
+      message: `You've sent several requests in the last few minutes. Wait 15 minutes and try again.${await fallbackContact()}`,
     };
   }
 
@@ -72,16 +77,13 @@ export async function submitInquiry(input: InquiryInput): Promise<ContactResult>
     packageName = pkg?.name ?? null;
     templateName = tpl?.name ?? null;
 
-    // Signed in with the same (verified) email: the request shows up in their dashboard straight away.
-    const me = await getCurrentUser().catch(() => null);
-    const userId = me && me.email.toLowerCase() === data.email.trim().toLowerCase() ? me.id : null;
-
+    // Tied to the account, so it shows up under "Your requests" in their dashboard straight away.
     [saved] = await db
       .insert(inquiries)
       .values({
-        userId,
+        userId: me.id,
         name: data.name,
-        email: data.email,
+        email: me.email,
         businessName: data.businessName || null,
         phone: data.phone || null,
         businessType: data.businessType || null,

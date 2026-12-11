@@ -78,7 +78,7 @@ async function CarePlan() {
                 Your account doesn&apos;t have the care plan. Add it any time after launch; cancel with 30 days&apos;
                 notice.
               </p>
-              <ButtonLink href={pkg ? `/contact?package=${pkg.id}` : "/contact"} className="mt-5">
+              <ButtonLink href={pkg ? `/dashboard/start?package=${pkg.id}` : "/dashboard/start"} className="mt-5">
                 Ask about the care plan
               </ButtonLink>
             </>

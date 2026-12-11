@@ -37,6 +37,13 @@ const columns: { title: string; links: { href: string; label: string }[] }[] = [
     ],
   },
   {
+    title: "Clients",
+    links: [
+      { href: "/login", label: "Sign in" },
+      { href: "/signup", label: "Create an account" },
+    ],
+  },
+  {
     title: "Legal",
     links: [
       { href: "/privacy", label: "Privacy" },
@@ -95,7 +102,7 @@ export function Footer({
         </div>
 
         {/* Links and contact */}
-        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-3 lg:grid-cols-12">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:grid-cols-4 lg:grid-cols-12">
           {columns.map((col) => (
             <nav key={col.title} aria-labelledby={`footer-${col.title}`} className="lg:col-span-2">
               <h2 id={`footer-${col.title}`} className="text-sm text-muted">
@@ -110,7 +117,7 @@ export function Footer({
               </ul>
             </nav>
           ))}
-          <div className="col-span-2 md:col-span-3 lg:col-span-5 lg:col-start-8">
+          <div className="col-span-2 md:col-span-4 lg:col-span-4 lg:col-start-9">
             <h2 className="text-sm text-muted">Contact</h2>
             <div className="mt-2 md:mt-3">
               {email && <CopyEmail email={email} />}

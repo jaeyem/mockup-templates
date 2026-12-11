@@ -10,9 +10,7 @@ import type { z } from "zod";
 import { usePrefersReducedMotion } from "@/components/motion/use-prefers-reduced-motion";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { submitInquiry } from "@/lib/actions/contact";
-import { authClient } from "@/lib/auth/client";
 import { useUnsavedChanges } from "@/lib/hooks/use-unsaved-changes";
-import { SIGNUP_PREFILL_KEY } from "@/lib/signup-prefill";
 import { duration, easeOut, spring } from "@/lib/motion";
 import { budgetRanges, businessTypes, timelines } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -22,16 +20,8 @@ type FormInput = z.input<typeof inquirySchema>;
 
 /** localStorage: what's typed so far, so a closed tab or a slip of the back button doesn't lose it. */
 const DRAFT_KEY = "sv-contact-draft";
-const draftFields = [
-  "name",
-  "email",
-  "message",
-  "businessName",
-  "phone",
-  "businessType",
-  "budgetRange",
-  "timeline",
-] as const;
+// Not the email: it always comes from the account.
+const draftFields = ["name", "message", "businessName", "phone", "businessType", "budgetRange", "timeline"] as const;
 type Draft = Partial<Record<(typeof draftFields)[number], string>>;
 const detailFields = ["businessName", "phone", "businessType", "budgetRange", "timeline"] as const;
 const MESSAGE_MAX = 4000;
@@ -56,13 +46,16 @@ export type ContactPrefill = {
 };
 
 /**
- * The project form. Only name, email and a short message are required; everything else sits
- * behind "Add details". Arriving from "Use this template" or a pricing card fills those in.
+ * The project form, in the client dashboard (Start a project). Only a name and a short message are needed:
+ * the email is the account's, and everything else sits behind "Add details". Arriving from "Use this
+ * template" or a pricing card fills those in.
  */
 export function ContactForm({
+  account,
   packages,
   prefill = {},
 }: {
+  account: { name: string; email: string };
   packages: { id: number; name: string }[];
   prefill?: ContactPrefill;
 }) {
@@ -73,13 +66,12 @@ export function ContactForm({
   const [sentTo, setSentTo] = useState<{ name: string; fullName: string; email: string } | null>(null);
   const [draftRestored, setDraftRestored] = useState(false);
   const [hasContent, setHasContent] = useState(false);
-  const [messageLength, setMessageLength] = useState(0);
-  const { data: auth } = authClient.useSession();
-  const signedInUser = auth?.user ?? null;
   const [showDetails, setShowDetails] = useState(Boolean(prefill.packageId));
   const successHeading = useRef<HTMLHeadingElement>(null);
   const detailsId = useId();
   const { template } = prefill;
+  const startingMessage = template ? `I'd like to use the ${template.name} template.` : "";
+  const [messageLength, setMessageLength] = useState(startingMessage.length);
 
   const {
     register,
@@ -94,9 +86,9 @@ export function ContactForm({
   } = useForm<FormInput, unknown, InquiryInput>({
     resolver: zodResolver(inquirySchema),
     defaultValues: {
-      name: "",
-      email: "",
-      message: template ? `I'd like to use the ${template.name} template.` : "",
+      name: account.name,
+      email: account.email,
+      message: startingMessage,
       businessName: "",
       phone: "",
       businessType: "",
@@ -172,13 +164,6 @@ export function ContactForm({
     };
   }, [subscribe]);
 
-  // Signed in: fill in the name and email from the account, unless something's already typed.
-  useEffect(() => {
-    if (!signedInUser) return;
-    if (!getValues("name")) setValue("name", signedInUser.name);
-    if (!getValues("email")) setValue("email", signedInUser.email);
-  }, [signedInUser, getValues, setValue]);
-
   useUnsavedChanges(
     hasContent && !sentTo && !pending,
     "Your message isn't sent yet. Leave anyway? We'll keep a draft.",
@@ -188,15 +173,11 @@ export function ContactForm({
     try {
       localStorage.removeItem(DRAFT_KEY);
     } catch {}
-    reset();
+    reset(); // back to the account's name and email
     setValue("startedAt", Date.now());
-    if (signedInUser) {
-      setValue("name", signedInUser.name);
-      setValue("email", signedInUser.email);
-    }
     setDraftRestored(false);
     setHasContent(false);
-    setMessageLength(0);
+    setMessageLength(startingMessage.length);
   };
 
   const onSubmit = (values: InquiryInput) => {
@@ -232,45 +213,19 @@ export function ContactForm({
         >
           <SuccessMark reduce={Boolean(reduce)} />
           <h2 ref={successHeading} tabIndex={-1} className="type-heading mt-6 text-3xl focus:outline-none">
-            Message sent
+            Request sent
           </h2>
           <p className="measure mt-3 text-muted">
             Thanks, {sentTo.name}. We&apos;ll reply to <strong className="text-fg">{sentTo.email}</strong> within one
             working day. A confirmation is on its way to your inbox.
           </p>
           <div className="mt-8 border-t border-line pt-6">
-            {signedInUser ? (
-              <>
-                <p className="measure text-base text-muted">
-                  Your request is in your dashboard, where you can see its status.
-                </p>
-                <ButtonLink href="/dashboard" variant="secondary" className="mt-4">
-                  Open your dashboard
-                </ButtonLink>
-              </>
-            ) : (
-              <>
-                <p className="measure text-base text-muted">
-                  Create an account with the same email to see where your request stands, and to follow the project if
-                  we work together.
-                </p>
-                <ButtonLink
-                  href="/signup"
-                  variant="secondary"
-                  className="mt-4"
-                  onClick={() => {
-                    try {
-                      sessionStorage.setItem(
-                        SIGNUP_PREFILL_KEY,
-                        JSON.stringify({ name: sentTo.fullName, email: sentTo.email }),
-                      );
-                    } catch {}
-                  }}
-                >
-                  Create an account to track your request
-                </ButtonLink>
-              </>
-            )}
+            <p className="measure text-base text-muted">
+              It&apos;s listed under Your requests on your dashboard, with where it stands.
+            </p>
+            <ButtonLink href="/dashboard" variant="secondary" className="mt-4">
+              Back to your dashboard
+            </ButtonLink>
           </div>
         </m.div>
       ) : (
@@ -314,15 +269,15 @@ export function ContactForm({
             <Field label="Your name" error={errors.name}>
               {(p) => <input {...p} {...register("name")} autoComplete="name" className={inputClass} />}
             </Field>
-            <Field label="Email" error={errors.email}>
+            <Field label="Email" note="from your account" error={errors.email}>
               {(p) => (
                 <input
                   {...p}
                   {...register("email")}
                   type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  className={inputClass}
+                  readOnly
+                  aria-required={undefined}
+                  className={cn(inputClass, "cursor-default border-line text-muted hover:border-line")}
                 />
               )}
             </Field>
@@ -450,7 +405,7 @@ export function ContactForm({
 
           <div className="flex flex-wrap items-center gap-4">
             <Button type="submit" size="lg" loading={pending}>
-              {pending ? "Sending…" : "Send message"}
+              {pending ? "Sending…" : "Send request"}
             </Button>
             <p className="text-sm text-muted">Free, and there&apos;s no obligation.</p>
           </div>
@@ -475,12 +430,15 @@ type ControlProps = { id: string; "aria-invalid": boolean; "aria-describedby"?: 
 function Field({
   label,
   hint,
+  note,
   optional,
   error,
   children,
 }: {
   label: string;
   hint?: string;
+  /** A quiet aside after the label, like "(optional)". */
+  note?: string;
   optional?: boolean;
   error?: FieldError;
   children: (props: ControlProps) => ReactNode;
@@ -494,6 +452,7 @@ function Field({
       <label htmlFor={id} className="block text-base font-medium">
         {label}
         {optional && <span className="font-normal text-muted"> (optional)</span>}
+        {note && <span className="font-normal text-muted"> ({note})</span>}
       </label>
       {hint && (
         <p id={hintId} className="mt-0.5 text-sm text-muted">

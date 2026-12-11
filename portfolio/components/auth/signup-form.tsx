@@ -1,46 +1,38 @@
 "use client";
 
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { TextLink } from "@/components/ui/button";
 import { authClient, rememberMethod } from "@/lib/auth/client";
 import { authErrorMessage } from "@/lib/auth/messages";
 import { safeNext } from "@/lib/safe-next";
 import { useSearchParam } from "@/lib/use-search-param";
-// Set by the contact form's "Create an account to track your request" (see contact-form.tsx).
-import { SIGNUP_PREFILL_KEY, type SignupPrefill as Prefill } from "@/lib/signup-prefill";
 import { AuthHeading } from "./auth-card";
 import { Field, FormAlert, inputClass, PasswordField, SubmitButton, type SubmitState } from "./fields";
 import { GoogleButton, OrDivider, ResendVerification } from "./shared";
 
-const empty = "{}";
-const noop = () => () => {};
+/** Where a new account goes first when it was made to start a project. */
+export const startProjectPath = "/dashboard/start";
 
-function readPrefill(): string {
-  try {
-    return sessionStorage.getItem(SIGNUP_PREFILL_KEY) ?? empty;
-  } catch {
-    return empty;
-  }
-}
+/**
+ * Name, email and password, or Google. A confirmation email comes next; the dashboard opens once it's clicked.
+ * On its own page it reads ?next=; embedded elsewhere (Start a project), the page passes where to go and the
+ * heading level that fits it.
+ */
+export function SignupForm({
+  googleEnabled,
+  next: nextProp,
+  headingLevel = 1,
+}: {
+  googleEnabled: boolean;
+  next?: string;
+  headingLevel?: 1 | 2;
+}) {
+  const fromAddress = safeNext(useSearchParam("next"));
+  const next = nextProp ?? fromAddress;
+  const startingProject = next.startsWith(startProjectPath);
 
-function usePrefill(): Partial<Prefill> {
-  const raw = useSyncExternalStore(noop, readPrefill, () => empty);
-  try {
-    return JSON.parse(raw) as Partial<Prefill>;
-  } catch {
-    return {};
-  }
-}
-
-/** Name, email and password, or Google. A confirmation email comes next; the dashboard opens once it's clicked. */
-export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
-  const next = safeNext(useSearchParam("next"));
-  const prefill = usePrefill();
-
-  const [nameInput, setName] = useState<string | null>(null);
-  const [emailInput, setEmail] = useState<string | null>(null);
-  const name = nameInput ?? prefill.name ?? "";
-  const email = emailInput ?? prefill.email ?? "";
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [state, setState] = useState<SubmitState>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -77,9 +69,6 @@ export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
       return setError(authErrorMessage(err, "Your account couldn't be created. Try again in a moment."));
     }
     rememberMethod("password");
-    try {
-      sessionStorage.removeItem(SIGNUP_PREFILL_KEY);
-    } catch {}
     setState("done");
     setSentTo(email.trim());
   }
@@ -87,9 +76,9 @@ export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
   if (sentTo) {
     return (
       <div>
-        <AuthHeading title="Check your inbox">
+        <AuthHeading title="Check your inbox" level={headingLevel}>
           We&apos;ve sent a link to <strong className="font-medium text-fg">{sentTo}</strong>. Click it to confirm your
-          email and open your dashboard. It works for 24 hours.
+          email {startingProject ? "and tell us about your project" : "and open your dashboard"}. It works for 24 hours.
         </AuthHeading>
         <ResendVerification email={sentTo} callbackURL={verifyCallback} startCooling />
         <p className="mt-8 text-base text-muted">
@@ -111,9 +100,9 @@ export function SignupForm({ googleEnabled }: { googleEnabled: boolean }) {
 
   return (
     <div>
-      <AuthHeading title="Create your account">
-        {prefill.email
-          ? "We've filled in your details from the contact form. Your request will be waiting in your dashboard."
+      <AuthHeading title="Create your account" level={headingLevel}>
+        {startingProject
+          ? "Then tell us about your project. Our reply, and the project after it, stay in one place."
           : "Follow your project, share files and message us in one place."}
       </AuthHeading>
 

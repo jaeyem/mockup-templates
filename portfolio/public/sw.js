@@ -39,6 +39,9 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   if (request.mode === "navigate") {
+    // Keep the worker alive until the preload settles, even when the page is left or redirected before it
+    // does: otherwise Chrome cancels it and logs a warning.
+    event.waitUntil(event.preloadResponse.catch(() => {}));
     event.respondWith(
       (async () => {
         try {

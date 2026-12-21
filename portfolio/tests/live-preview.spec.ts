@@ -9,10 +9,10 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 async function expectPreviewLoaded(page: Page) {
   await expect(page).toHaveURL(/\/preview\/[a-z0-9-]+$/);
   await expect(page.getByRole("toolbar", { name: "Template preview" })).toBeVisible();
-  const frame = page.locator("iframe[title$='live preview']");
+  const frame = page.locator("iframe[title^='Live preview of']");
   await expect(frame).toBeAttached();
   await expect(frame.contentFrame().locator("body")).not.toBeEmpty({ timeout: 15_000 });
-  await expect(page.getByText("taking too long to load")).toHaveCount(0);
+  await expect(page.getByRole("group", { name: "Device" }).getByRole("button", { pressed: true })).toHaveCount(1);
 }
 
 /** Clicks a link and checks the click really reached it (nothing on top swallowed it). */

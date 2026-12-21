@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { PreviewShell } from "@/components/preview/preview-shell";
 import { getPublishedTemplate, getPublishedTemplates } from "@/lib/db/queries";
 import { previewTarget } from "@/lib/previews";
+import { getHostedTemplateInfo } from "@/lib/template-host-manifest";
 
 const EMPTY_SLUG = "__none__";
 
@@ -42,13 +43,17 @@ async function Preview({ params }: { params: PageProps<"/preview/[slug]">["param
   const target = previewTarget(template);
   if (target.kind === "external") redirect(target.href);
   if (target.kind === "missing") notFound();
+  // A template on the template host: its manifest names the fictional business for the address bars.
+  const hostSlug = target.hosted ? new URL(target.src).pathname.split("/")[2] : undefined;
+  const info = hostSlug ? await getHostedTemplateInfo(hostSlug) : null;
   return (
     <PreviewShell
       slug={template.slug}
       name={template.name}
       businessType={template.businessType}
       src={target.src}
-      screenshot={template.previewImage}
+      business={info?.business}
+      themeColor={info?.themeColor}
     />
   );
 }

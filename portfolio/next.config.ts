@@ -40,6 +40,14 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "8mb",
     },
   },
+  async rewrites() {
+    return {
+      // The demo pages are linked as /previews/<name>.html. The deployment serves static .html files without
+      // the extension (clean URLs), so /previews/<name>.html would 404 there. afterFiles rewrites only run
+      // when no file matched, so locally, where the .html file exists, nothing changes.
+      afterFiles: [{ source: "/previews/:name([a-z0-9-]+).html", destination: "/previews/:name" }],
+    };
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

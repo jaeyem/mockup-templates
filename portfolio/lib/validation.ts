@@ -97,7 +97,7 @@ export const templateSchema = z.object({
     .trim()
     .regex(/^#[0-9a-fA-F]{6}$/, "Use a six-digit hex colour, like #2AA3D8.")
     .transform((v) => v.toLowerCase()),
-  /** Empty for the template's own demo page; /previews/<file>.html for another one; https:// for an outside site. */
+  /** Empty for the template's own demo page; /previews/<file>.html for another one; https:// for the template host (framed) or an outside site (new tab). */
   livePreviewUrl: z
     .string()
     .trim()

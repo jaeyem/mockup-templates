@@ -57,6 +57,13 @@
       "when": 1796964310344,
       "tag": "0007_accounts_and_client_workspace",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797828064931,
+      "tag": "0008_hosted_templates",
+      "breakpoints": true
     }
   ]
 }

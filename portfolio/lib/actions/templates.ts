@@ -61,6 +61,11 @@ export async function saveTemplate(id: number | null, input: TemplateInput): Pro
 /** Why a template's preview won't work, or null when it does. */
 async function previewProblem(slug: string, url: string): Promise<string | null> {
   const target = previewTarget({ slug, livePreviewUrl: url });
+  if (target.kind === "internal" && target.hosted) {
+    return (await externalPreviewWorks(target.src))
+      ? null
+      : "Preview missing: that template didn't load from the template host. Check the slug in the address.";
+  }
   if (target.kind === "internal") return null;
   if (target.kind === "external") {
     return (await externalPreviewWorks(target.href))

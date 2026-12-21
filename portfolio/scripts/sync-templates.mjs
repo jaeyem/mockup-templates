@@ -66,8 +66,12 @@ const seeded = [...block.matchAll(/slug: "([a-z0-9-]+)"/g)].map((m) => m[1]);
 const available = new Set(files.map((f) => f.replace(/\.html$/, "")));
 const shots = join(root, "public", "template-shots");
 
+// Templates on the template host have no file here, but need screenshots like the rest.
+const hostedBlock = seed.slice(seed.indexOf("export const hostedTemplateRows"), seed.indexOf("export const seedHostedTemplates"));
+const hosted = [...hostedBlock.matchAll(/slug: "([a-z0-9-]+)"/g)].map((m) => m[1]);
+
 const noHtml = seeded.filter((slug) => !available.has(slug));
-const noShot = seeded.filter((slug) => !existsSync(join(shots, `${slug}.jpg`)));
+const noShot = [...seeded, ...hosted].filter((slug) => !existsSync(join(shots, `${slug}.jpg`)));
 const unseeded = [...available].filter((slug) => !seeded.includes(slug));
 
 if (noHtml.length) {
@@ -78,7 +82,7 @@ if (noShot.length) {
   console.error(`sync-templates: seeded templates with no public/template-shots/<slug>.jpg: ${noShot.join(", ")}`);
   process.exit(1);
 }
-const noMobileShot = seeded.filter((slug) => !existsSync(join(root, "public", "template-shots-mobile", `${slug}.jpg`)));
+const noMobileShot = [...seeded, ...hosted].filter((slug) => !existsSync(join(root, "public", "template-shots-mobile", `${slug}.jpg`)));
 if (noMobileShot.length) {
   console.warn(
     `sync-templates: no public/template-shots-mobile/<slug>.jpg for ${noMobileShot.join(", ")} (the carousel's Mobile view)`,

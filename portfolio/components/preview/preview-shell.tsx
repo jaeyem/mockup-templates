@@ -10,6 +10,7 @@ import { VertexMark } from "@/components/site/logo";
 import { ButtonLink } from "@/components/ui/button";
 import { cameFromSite } from "@/lib/nav-history";
 import { site } from "@/lib/site";
+import { isHostedTemplateUrl, TEMPLATE_HOST_ORIGIN } from "@/lib/template-host";
 import { cn } from "@/lib/utils";
 
 type Device = "desktop" | "tablet" | "mobile";
@@ -39,6 +40,15 @@ function useWide() {
 
 type Status = "loading" | "ready" | "failed";
 
+/** Ask a template on the template host to (re)send template-ready. */
+function sayHello(frame: HTMLIFrameElement | null) {
+  try {
+    frame?.contentWindow?.postMessage({ type: "viewer-hello" }, TEMPLATE_HOST_ORIGIN);
+  } catch {
+    /* frame went away */
+  }
+}
+
 type Props = { slug: string; name: string; businessType: string; src: string; screenshot: string };
 
 /** A template's demo page, full screen, with a slim bar to switch device size, use it, or close. */
@@ -56,6 +66,9 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const firstDevice = useRef(true);
 
+  /** A template on the template host (another origin): it tells us when it's ready by postMessage. */
+  const hosted = isHostedTemplateUrl(src);
+
   const active = wide ? device : "desktop";
   const spec = devices.find((d) => d.id === active)!;
 
@@ -70,6 +83,21 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
     const timer = window.setTimeout(() => setStatus((s) => (s === "ready" ? s : "failed")), LOAD_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
   }, [attempt]);
+
+  // Template host handshake. Its document can't be read from here, so the template posts
+  // { type: "template-ready" } once its first screen is in, and answers { type: "viewer-hello" } with it.
+  useEffect(() => {
+    if (!hosted) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== TEMPLATE_HOST_ORIGIN || event.source !== frame.current?.contentWindow) return;
+      if ((event.data as { type?: unknown } | null)?.type === "template-ready") setStatus("ready");
+    };
+    window.addEventListener("message", onMessage);
+    // The frame may have loaded before this listener existed. A frame still on its blank start page has a
+    // readable document; a loaded template's isn't readable, and then it's safe to ask it.
+    if (frame.current && frame.current.contentDocument === null) sayHello(frame.current);
+    return () => window.removeEventListener("message", onMessage);
+  }, [hosted, attempt]);
 
   // A small settle when the device changes (transform and opacity only).
   useEffect(() => {
@@ -221,7 +249,10 @@ export function PreviewShell({ slug, name, businessType, src, screenshot }: Prop
             ref={frame}
             src={src}
             title={`${name} template, live preview`}
-            onLoad={() => setStatus("ready")}
+            onLoad={() => {
+              setStatus("ready");
+              if (hosted) sayHello(frame.current);
+            }}
             className={cn(
               "block h-full w-full transition-opacity duration-300",
               status === "ready" ? "opacity-100" : "opacity-0",

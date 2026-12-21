@@ -6,6 +6,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { saveTemplate } from "@/lib/actions/templates";
 import type { Template } from "@/lib/db/schema";
+import { hostedTemplateUrl } from "@/lib/template-host";
 import { templateSchema, toLines } from "@/lib/validation";
 import { FormFooter } from "./form-footer";
 import { ImageInput } from "./image-input";
@@ -190,7 +191,7 @@ export function TemplateForm({ template }: { template?: Template }) {
         <FieldShell
           id="livePreviewUrl"
           label="Live preview address"
-          hint="Leave empty to use this template's own demo page (templates/<slug>.html). Or another demo page, like /previews/plumbing.html, or an https:// address, which opens in a new tab. A published template needs a preview that works."
+          hint={`For a template on the template host, its address, like ${hostedTemplateUrl("plumber-modern")}: it's shown framed on this site. Leave empty to use this template's own demo page (templates/<slug>.html), or another demo page like /previews/plumbing.html. Any other https:// address opens in a new tab. A published template needs a preview that works.`}
           error={err("livePreviewUrl")}
         >
           <input

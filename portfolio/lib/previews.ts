@@ -1,11 +1,16 @@
 import demos from "./template-demos.json";
+import { isHostedTemplateUrl } from "./template-host";
 
 /** The demo pages in public/previews, as listed by scripts/sync-templates.mjs at the last dev start or build. */
 const available = new Set<string>(demos.demos);
 
 export type PreviewTarget =
-  /** A demo page in this app: shown at `href` (/preview/<slug>), which frames `src` (/previews/<file>.html). */
-  | { kind: "internal"; href: string; src: string }
+  /**
+   * A demo shown framed on this site: at `href` (/preview/<slug>) and on the template's page, which frame `src`.
+   * `src` is either a demo page in this app (/previews/<file>.html) or the template on the template host
+   * (https://…/t/<slug>, see lib/template-host.ts).
+   */
+  | { kind: "internal"; href: string; src: string; hosted: boolean }
   /** A template hosted somewhere else: opened in a new tab. */
   | { kind: "external"; href: string }
   /** No demo page exists yet: the button reads "Preview coming soon". */
@@ -23,10 +28,11 @@ function demoFile(slug: string, url: string): string | null {
  */
 export function previewTarget(t: { slug: string; livePreviewUrl: string }): PreviewTarget {
   const url = t.livePreviewUrl.trim();
+  if (isHostedTemplateUrl(url)) return { kind: "internal", href: `/preview/${t.slug}`, src: url, hosted: true };
   if (/^https:\/\//.test(url)) return { kind: "external", href: url };
   const file = demoFile(t.slug, url);
   if (file && available.has(file))
-    return { kind: "internal", href: `/preview/${t.slug}`, src: `/previews/${file}.html` };
+    return { kind: "internal", href: `/preview/${t.slug}`, src: `/previews/${file}.html`, hosted: false };
   return { kind: "missing" };
 }
 

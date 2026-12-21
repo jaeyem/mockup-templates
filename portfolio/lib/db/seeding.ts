@@ -10,7 +10,7 @@ import {
   seedProjects,
   seedServices,
   seedTeam,
-  seedTemplates,
+  allSeedTemplates,
 } from "./seed-data";
 
 /** Tables that get placeholder content. Testimonials are left out on purpose: never seed quotes nobody said. */
@@ -53,7 +53,7 @@ export async function seedDatabase(
   if (want.has("templates")) {
     const rows = await db
       .insert(schema.templates)
-      .values(seedTemplates)
+      .values(allSeedTemplates)
       .onConflictDoNothing({ target: schema.templates.slug })
       .returning({ id: schema.templates.id });
     log(`Templates added: ${rows.length} (existing slugs were left alone)`);

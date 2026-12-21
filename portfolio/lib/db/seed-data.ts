@@ -18,6 +18,7 @@ import type {
   NewTemplate,
   SiteSettings,
 } from "./schema";
+import { hostedTemplateUrl } from "../template-host";
 
 /**
  * No projects are seeded: the work page only shows real client projects. Add each case study
@@ -172,6 +173,69 @@ export const seedTemplates: NewTemplate[] = templateRows.map((t, i) => ({
   // Empty: "Live preview" opens this template's own demo page at /preview/<slug>.
   livePreviewUrl: "",
   sortOrder: i + 1,
+  isPublished: true,
+}));
+
+/**
+ * Templates served live by the template host (lib/template-host.ts), not from templates/. Their previews are
+ * framed from the host; screenshots are in public/template-shots and public/template-shots-mobile as usual.
+ * Migration 0008 adds these to databases that already exist. Keep the two in step.
+ */
+export const hostedTemplateRows: Omit<NewTemplate, "previewImage" | "livePreviewUrl" | "startingPrice">[] = [
+  {
+    slug: "accounting-firm",
+    name: "Ledger",
+    businessType: "Accounting",
+    description:
+      "Calm and credible, for accountants and other professional firms. Services by client type, a fee estimator, the team and an appointment request.",
+    features: ["Fee estimator", "Services by client type", "Team profiles", "Appointment request"],
+    accentColor: "#b4373f",
+  },
+  {
+    slug: "contractor-portfolio",
+    name: "Blueprint",
+    businessType: "Construction",
+    description:
+      "Led by finished projects, for builders and remodelers. A filterable gallery where each home has its story, timeline and budget, then an estimate request.",
+    features: ["Filterable project gallery", "Project stories", "Estimate request", "Reviews"],
+    accentColor: "#c08a4d",
+  },
+  {
+    slug: "plumber-modern",
+    name: "Workhorse",
+    businessType: "Plumbing",
+    description:
+      "Bold and practical, with call buttons always in reach. Flat-rate prices, a ZIP code check for the service area and a three-step quote request.",
+    features: ["ZIP code check", "Flat-rate prices", "3-step quote form", "Sticky call bar"],
+    accentColor: "#ffc72c",
+  },
+  {
+    slug: "restaurant-classic",
+    name: "Trattoria",
+    businessType: "Restaurant",
+    description:
+      "Warm and appetite-led. A tabbed menu with dietary marks, the kitchen's story and table booking that shows the open times for the chosen night.",
+    features: ["Tabbed menu", "Table booking", "Dietary marks", "Opening hours"],
+    accentColor: "#e8a33d",
+  },
+  {
+    slug: "salon-editorial",
+    name: "Atelier",
+    businessType: "Hair salon",
+    description:
+      "An editorial one-page site for salons and spas. Prices by service, stylist profiles, a photo gallery and booking in four steps.",
+    features: ["4-step booking", "Stylist profiles", "Photo gallery", "Service prices"],
+    accentColor: "#f2d7d0",
+  },
+];
+
+export const seedHostedTemplates: NewTemplate[] = hostedTemplateRows.map((t, i) => ({
+  ...t,
+  startingPrice: 300,
+  previewImage: `/template-shots/${t.slug}.jpg`,
+  mobilePreviewImage: `/template-shots-mobile/${t.slug}.jpg`,
+  livePreviewUrl: hostedTemplateUrl(t.slug),
+  sortOrder: seedTemplates.length + i + 1,
   isPublished: true,
 }));
 
@@ -346,3 +410,6 @@ export const seedTeam: NewTeamMember[] = [
     sortOrder: 2,
   },
 ];
+
+/** Every template seeded into a new database and shown in demo mode: the templates/ designs, then the hosted ones. */
+export const allSeedTemplates: NewTemplate[] = [...seedTemplates, ...seedHostedTemplates];

@@ -28,7 +28,7 @@ import {
   seedProjects,
   seedServices,
   seedTeam,
-  seedTemplates,
+  allSeedTemplates,
 } from "./seed-data";
 
 export const tags = {
@@ -68,7 +68,7 @@ const demoProjects: Project[] = seedProjects.map((p, i) => ({
   updatedAt: demoDate,
 }));
 
-const demoTemplates: Template[] = seedTemplates.map((t, i) => ({
+const demoTemplates: Template[] = allSeedTemplates.map((t, i) => ({
   id: i + 1,
   slug: t.slug,
   name: t.name,

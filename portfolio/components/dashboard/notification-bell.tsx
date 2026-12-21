@@ -9,7 +9,7 @@ import type { NotificationType } from "@/lib/db/schema";
 import { cn } from "@/lib/utils";
 import { RelativeTime } from "./relative-time";
 
-export type BellNotification = {
+export type BellNotification = { 
   id: number;
   type: NotificationType;
   title: string;
